@@ -28,7 +28,7 @@ export function ElvoraLogo({ showTagline = false, className = "", href = "/", si
         />
       </div>
       {showTagline && (
-        <span className={`font-medium tracking-tight text-slate-500 mt-0.5 select-none ${dimensions.taglineClass}`}>
+        <span className={`font-medium tracking-tight text-[#5B5D57] mt-0.5 select-none ${dimensions.taglineClass}`}>
           Simpler Business. Smarter Growth.
         </span>
       )}

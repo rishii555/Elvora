@@ -101,14 +101,14 @@ export default function RegisterPage() {
 
   return (
     <AuthLayout activePage="register" maxWidthClass="max-w-2xl">
-      <div className="w-full rounded-2xl border border-slate-200/80 bg-white p-6 sm:p-8 md:p-10 shadow-sm">
+      <div className="w-full rounded-2xl border border-[#E3E1DC] bg-[#FAFAF7] p-6 sm:p-8 md:p-10 shadow-[0_6px_24px_rgba(24,24,22,0.06)]">
         {/* Header Branding & Auth Navigation Tabs */}
         <div className="flex flex-col items-center text-center mb-6">
           <AuthTabs activeTab="register" />
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-2xl sm:text-3xl font-medium tracking-tight text-[#1A1B19]">
             {t("auth.createAccount") || "Create Business Workspace"}
           </h1>
-          <p className="mt-1 text-xs sm:text-sm text-slate-500 max-w-md">
+          <p className="mt-1 text-xs sm:text-sm text-[#757771] max-w-md">
             {t("auth.registerSubtitle")}
           </p>
         </div>
@@ -123,16 +123,16 @@ export default function RegisterPage() {
 
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Section 1: Business & Organization Details */}
-          <div className="rounded-xl border border-slate-100 bg-slate-50/50 p-4 sm:p-5">
-            <div className="flex items-center gap-2 mb-4 pb-2 border-b border-slate-200/70">
-              <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-100 text-blue-700">
+          <div className="rounded-2xl border border-[#E3E1DC] bg-[#F5F4F0]/70 p-4 sm:p-5">
+            <div className="flex items-center gap-2 mb-4 pb-2 border-b border-[#E3E1DC]">
+              <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#EBF2ED] text-[#3A6B4C]">
                 <Building2 className="h-4 w-4" />
               </div>
               <div>
-                <h2 className="text-xs font-bold uppercase tracking-wider text-slate-800">
+                <h2 className="text-xs font-semibold text-[#1A1B19]">
                   1. Business & Company Profile
                 </h2>
-                <p className="text-[11px] text-slate-500">Legal entity information and tax jurisdiction</p>
+                <p className="text-[11px] text-[#757771]">Legal entity information and tax jurisdiction</p>
               </div>
             </div>
 
@@ -148,13 +148,13 @@ export default function RegisterPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                <label className="block text-xs font-semibold text-[#5B5D57] mb-1.5">
                   Industry / Business Type <span className="text-rose-500">*</span>
                 </label>
                 <select
                   value={form.businessSector}
                   onChange={(e) => setForm({ ...form, businessSector: e.target.value })}
-                  className="w-full h-11 rounded-xl border border-slate-300 bg-white px-3.5 text-sm text-slate-900 focus:border-blue-600 focus:ring-3 focus:ring-blue-500/10 focus:outline-none transition-all"
+                  className="w-full h-11 rounded-xl border border-[#DCD9D0] bg-[#FAFAF7] px-3.5 text-sm text-[#1A1B19] focus:border-[#3A6B4C] focus:ring-3 focus:ring-[#3A6B4C]/10 focus:outline-none transition-colors"
                 >
                   {BUSINESS_SECTORS.map((sec) => (
                     <option key={sec} value={sec}>
@@ -165,13 +165,13 @@ export default function RegisterPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                <label className="block text-xs font-semibold text-[#5B5D57] mb-1.5">
                   State / Jurisdiction <span className="text-rose-500">*</span>
                 </label>
                 <select
                   value={form.stateCode}
                   onChange={(e) => setForm({ ...form, stateCode: e.target.value })}
-                  className="w-full h-11 rounded-xl border border-slate-300 bg-white px-3.5 text-sm text-slate-900 focus:border-blue-600 focus:ring-3 focus:ring-blue-500/10 focus:outline-none transition-all"
+                  className="w-full h-11 rounded-xl border border-[#DCD9D0] bg-[#FAFAF7] px-3.5 text-sm text-[#1A1B19] focus:border-[#3A6B4C] focus:ring-3 focus:ring-[#3A6B4C]/10 focus:outline-none transition-colors"
                 >
                   {INDIAN_STATES.map((st) => (
                     <option key={st.code} value={st.code}>
@@ -203,16 +203,16 @@ export default function RegisterPage() {
           </div>
 
           {/* Section 2: Administrator & Security */}
-          <div className="rounded-xl border border-slate-100 bg-slate-50/50 p-4 sm:p-5">
-            <div className="flex items-center gap-2 mb-4 pb-2 border-b border-slate-200/70">
-              <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-100 text-blue-700">
+          <div className="rounded-2xl border border-[#E3E1DC] bg-[#F5F4F0]/70 p-4 sm:p-5">
+            <div className="flex items-center gap-2 mb-4 pb-2 border-b border-[#E3E1DC]">
+              <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#EBF2ED] text-[#3A6B4C]">
                 <User className="h-4 w-4" />
               </div>
               <div>
-                <h2 className="text-xs font-bold uppercase tracking-wider text-slate-800">
+                <h2 className="text-xs font-semibold text-[#1A1B19]">
                   2. Administrator Account
                 </h2>
-                <p className="text-[11px] text-slate-500">Master credentials for workspace ownership</p>
+                <p className="text-[11px] text-[#757771]">Master credentials for workspace ownership</p>
               </div>
             </div>
 
@@ -265,20 +265,20 @@ export default function RegisterPage() {
 
           {/* Terms & Privacy Consent */}
           <div className="pt-1">
-            <label className="flex items-start gap-2.5 text-xs text-slate-600 cursor-pointer select-none">
+            <label className="flex items-start gap-2.5 text-xs text-[#4D4F4A] cursor-pointer select-none">
               <input
                 type="checkbox"
                 checked={agreeTerms}
                 onChange={(e) => setAgreeTerms(e.target.checked)}
-                className="mt-0.5 h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500/20"
+                className="mt-0.5 h-4 w-4 rounded border-[#DCDAD3] text-[#3A6B4C] accent-[#3A6B4C] focus:ring-[#3A6B4C]/20"
               />
               <span>
                 I agree to the{" "}
-                <Link href="/terms" target="_blank" className="font-semibold text-blue-600 hover:underline">
+                <Link href="/terms" target="_blank" className="font-semibold text-[#3A6B4C] hover:underline">
                   Terms of Service
                 </Link>{" "}
                 and{" "}
-                <Link href="/privacy" target="_blank" className="font-semibold text-blue-600 hover:underline">
+                <Link href="/privacy" target="_blank" className="font-semibold text-[#3A6B4C] hover:underline">
                   Privacy Policy
                 </Link>
                 . I understand new business registrations are subject to admin approval.
@@ -291,7 +291,7 @@ export default function RegisterPage() {
             <button
               type="submit"
               disabled={loading}
-              className="flex w-full h-11 items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 font-semibold text-sm text-white shadow-xs hover:bg-blue-700 active:scale-[0.99] disabled:opacity-50 transition-all cursor-pointer"
+              className="flex w-full h-11 items-center justify-center gap-2 rounded-xl bg-[#1D1D1D] px-5 font-medium text-sm text-white shadow-[0_1px_2px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.12)] hover:bg-[#3A6B4C] active:scale-[0.98] disabled:opacity-50 transition-[background-color,transform] duration-150 cursor-pointer"
             >
               {loading ? (
                 <>
@@ -315,9 +315,9 @@ export default function RegisterPage() {
         </form>
 
         {/* Footer Redirect */}
-        <p className="mt-8 text-center text-xs text-slate-500 pt-4 border-t border-slate-100">
+        <p className="mt-8 text-center text-xs text-[#757771] pt-4 border-t border-[#ECEAE4]">
           {t("auth.alreadyHaveAccount")}{" "}
-          <Link href="/login" className="font-semibold text-blue-600 hover:text-blue-700 hover:underline">
+          <Link href="/login" className="font-semibold text-[#3A6B4C] hover:text-[#2E553D] hover:underline">
             {t("auth.signIn")}
           </Link>
         </p>

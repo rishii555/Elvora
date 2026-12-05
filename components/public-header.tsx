@@ -24,7 +24,7 @@ export function PublicHeader({ activeNav }: PublicHeaderProps) {
   ];
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-[#E2E8F0] bg-white/95 backdrop-blur-md">
+    <header className="sticky top-0 z-50 w-full border-b border-[#E3E1DC] bg-[#FAFAF7]/95 backdrop-blur-md">
       <div className="flex w-full items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
         {/* Full Left: Brand Logo + Tagline */}
         <div className="flex items-center">
@@ -32,13 +32,13 @@ export function PublicHeader({ activeNav }: PublicHeaderProps) {
         </div>
 
         {/* Center: Desktop Navigation Links */}
-        <nav className="hidden lg:flex items-center gap-6 text-xs font-semibold text-slate-600">
+        <nav className="hidden lg:flex items-center gap-6 text-xs font-semibold text-[#4D4F4A]">
           {navLinks.map((link) => (
             <Link
               key={link.href}
               href={link.href}
-              className={`transition-colors hover:text-blue-600 ${
-                activeNav === link.id ? "text-blue-600 font-bold" : ""
+              className={`transition-colors hover:text-[#3A6B4C] ${
+                activeNav === link.id ? "text-[#3A6B4C] font-bold" : ""
               }`}
             >
               {link.label}
@@ -51,16 +51,16 @@ export function PublicHeader({ activeNav }: PublicHeaderProps) {
           <LanguageSelector variant="header" />
           <Link
             href="/login"
-            className="inline-flex min-h-[40px] items-center rounded-lg px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold text-[#111827] hover:bg-slate-100 transition-colors"
+            className="inline-flex min-h-[36px] items-center rounded-lg px-3.5 py-1.5 text-xs sm:text-sm font-medium text-[#1A1B19] hover:bg-[#EAE8E3] transition-colors duration-150"
           >
             {t("auth.signIn")}
           </Link>
           <Link
             href="/register"
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[#2563EB] px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold text-white shadow-xs hover:bg-[#1D4ED8] active:bg-blue-800 transition-all"
+            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[#1D1D1D] px-4 py-1.5 text-xs sm:text-sm font-medium text-white shadow-[0_1px_2px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.12)] hover:bg-[#3A6B4C] active:scale-[0.98] transition-[background-color,transform] duration-150"
           >
             {t("auth.getStartedFree")}
-            <ArrowRight className="h-4 w-4" />
+            <ArrowRight className="h-4 w-4" strokeWidth={1.65} />
           </Link>
         </div>
       </div>

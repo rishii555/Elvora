@@ -435,10 +435,10 @@ export default function UniversalPurchasesPage() {
       {/* Brand & Page Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-2xl font-bold tracking-tight text-[#1A1B19]">
             Purchases & Supplier Management
           </h1>
-          <p className="mt-1 text-xs sm:text-sm text-slate-500">
+          <p className="mt-1 text-xs sm:text-sm text-[#757771]">
             Vendor bills, stock receipting, debit notes, ledger statements, and payment settlements
           </p>
         </div>
@@ -449,78 +449,78 @@ export default function UniversalPurchasesPage() {
             variant="outline"
             size="sm"
             onClick={() => setIsNewSupplierOpen(true)}
-            className="border-slate-200 text-slate-700 text-xs font-semibold"
+            className="border-[#E3E1DC] text-[#4D4F4A] text-xs font-semibold"
           >
-            <Building2 className="mr-1.5 h-3.5 w-3.5 text-slate-500" /> Add Supplier
+            <Building2 className="mr-1.5 h-3.5 w-3.5 text-[#757771]"/> Add Supplier
           </Button>
 
           <Button
             size="sm"
             onClick={() => setIsNewBillOpen(true)}
-            className="bg-blue-600 hover:bg-blue-700 font-semibold text-xs shadow-xs"
+            className="bg-[#3A6B4C] hover:bg-[#2E553D] font-semibold text-xs"
           >
-            <Plus className="mr-1.5 h-4 w-4" /> Enter Purchase Bill
+            <Plus className="mr-1.5 h-4 w-4"/> Enter Purchase Bill
           </Button>
         </div>
       </div>
 
       {/* KPI Cards */}
       <div className="grid gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+        <div className="rounded-3xl border border-[#E3E1DC] bg-[#FAFAF7] p-4">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Purchases</span>
-            <span className="rounded-full bg-blue-50 p-1.5 text-blue-600">
-              <FileText className="h-4 w-4" />
+            <span className="text-xs font-semibold text-[#757771]">Total Purchases</span>
+            <span className="rounded-full bg-[#EBF2ED] p-1.5 text-[#3A6B4C]">
+              <FileText className="h-4 w-4"/>
             </span>
           </div>
-          <p className="mt-2 text-2xl font-bold text-slate-900">{formatINR(totalSpend)}</p>
-          <span className="text-xs text-slate-400">Total procurement across vendors</span>
+          <p className="mt-2 text-2xl font-bold text-[#1A1B19]">{formatINR(totalSpend)}</p>
+          <span className="text-xs text-[#8E908A]">Total procurement across vendors</span>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+        <div className="rounded-3xl border border-[#E3E1DC] bg-[#FAFAF7] p-4">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Paid to Suppliers</span>
+            <span className="text-xs font-semibold text-[#757771]">Paid to Suppliers</span>
             <span className="rounded-full bg-emerald-50 p-1.5 text-emerald-600">
-              <CheckCircle className="h-4 w-4" />
+              <CheckCircle className="h-4 w-4"/>
             </span>
           </div>
           <p className="mt-2 text-2xl font-bold text-emerald-600">{formatINR(totalPaid)}</p>
-          <span className="text-xs text-slate-400">Settled vendor payments</span>
+          <span className="text-xs text-[#8E908A]">Settled vendor payments</span>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+        <div className="rounded-3xl border border-[#E3E1DC] bg-[#FAFAF7] p-4">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Pending Payables</span>
+            <span className="text-xs font-semibold text-[#757771]">Pending Payables</span>
             <span className="rounded-full bg-rose-50 p-1.5 text-rose-600">
-              <Clock className="h-4 w-4" />
+              <Clock className="h-4 w-4"/>
             </span>
           </div>
           <p className="mt-2 text-2xl font-bold text-rose-600">{formatINR(totalPayables)}</p>
-          <span className="text-xs text-slate-400">Outstanding balance owed to suppliers</span>
+          <span className="text-xs text-[#8E908A]">Outstanding balance owed to suppliers</span>
         </div>
       </div>
 
       {/* View Switcher Tabs & Filters */}
-      <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+      <div className="space-y-3 rounded-3xl border border-[#E3E1DC] bg-[#FAFAF7] p-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           {/* Tab buttons */}
-          <div className="flex items-center gap-1 rounded-xl bg-slate-100 p-1">
+          <div className="flex items-center gap-1 rounded-xl bg-[#EAE8E3] p-1">
             <button
               onClick={() => setActiveTab("BILLS")}
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
+              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                 activeTab === "BILLS"
-                  ? "bg-white text-blue-600 shadow-xs"
-                  : "text-slate-600 hover:text-slate-900"
+                  ?"bg-white text-[#3A6B4C]"
+                  :"text-[#5B5D57] hover:text-[#1A1B19]"
               }`}
             >
               Purchase Bills ({purchases.length})
             </button>
             <button
               onClick={() => setActiveTab("SUPPLIERS")}
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
+              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                 activeTab === "SUPPLIERS"
-                  ? "bg-white text-blue-600 shadow-xs"
-                  : "text-slate-600 hover:text-slate-900"
+                  ?"bg-white text-[#3A6B4C]"
+                  :"text-[#5B5D57] hover:text-[#1A1B19]"
               }`}
             >
               Suppliers Directory ({suppliers.length})
@@ -529,7 +529,7 @@ export default function UniversalPurchasesPage() {
 
           {/* Search bar */}
           <div className="relative flex-1 max-w-sm">
-            <Search className="absolute left-3.5 top-2.5 h-4 w-4 text-slate-400" />
+            <Search className="absolute left-3.5 top-2.5 h-4 w-4 text-[#8E908A]"/>
             <input
               type="text"
               placeholder={
@@ -539,7 +539,7 @@ export default function UniversalPurchasesPage() {
               }
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 pl-10 pr-4 py-2 text-xs focus:border-blue-500 focus:outline-none"
+              className="w-full rounded-xl border border-[#E3E1DC] pl-10 pr-4 py-2 text-xs focus:border-[#3A6B4C] focus:outline-none"
             />
           </div>
 
@@ -547,7 +547,7 @@ export default function UniversalPurchasesPage() {
             <select
               value={filterPayment}
               onChange={(e) => setFilterPayment(e.target.value)}
-              className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700"
+              className="rounded-2xl border border-[#E3E1DC] bg-[#FAFAF7] px-3 py-2 text-xs font-medium text-[#4D4F4A]"
             >
               <option value="ALL">All Payment Statuses</option>
               <option value="PAID">Paid</option>
@@ -580,19 +580,19 @@ export default function UniversalPurchasesPage() {
             <TableBody>
               {filteredPurchases.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={8} className="text-center py-12 text-slate-400">
-                    <Truck className="mx-auto h-8 w-8 text-slate-300 mb-2" />
-                    <p className="font-medium text-slate-700">No purchase invoices recorded yet</p>
-                    <p className="text-xs text-slate-400 mt-1">Record a purchase bill to receipt stock and track supplier dues</p>
+                  <TableCell colSpan={8} className="text-center py-12 text-[#8E908A]">
+                    <Truck className="mx-auto h-8 w-8 text-[#C5C3BC] mb-2"/>
+                    <p className="font-medium text-[#4D4F4A]">No purchase invoices recorded yet</p>
+                    <p className="text-xs text-[#8E908A] mt-1">Record a purchase bill to receipt stock and track supplier dues</p>
                   </TableCell>
                 </TableRow>
               ) : (
                 filteredPurchases.map((pur) => (
-                  <TableRow key={pur.id} className="hover:bg-slate-50/70 transition-colors">
+                  <TableRow key={pur.id} className="hover:bg-[#F3F1EC] transition-colors">
                     {/* Bill # & Date */}
                     <TableCell>
-                      <div className="font-mono font-bold text-blue-600 text-xs">{pur.invoiceNumber}</div>
-                      <span className="text-[11px] text-slate-400">
+                      <div className="font-mono font-bold text-[#3A6B4C] text-xs">{pur.invoiceNumber}</div>
+                      <span className="text-[11px] text-[#8E908A]">
                         {new Date(pur.invoiceDate).toLocaleDateString("en-IN", {
                           day: "2-digit",
                           month: "short",
@@ -603,32 +603,32 @@ export default function UniversalPurchasesPage() {
 
                     {/* Supplier */}
                     <TableCell>
-                      <div className="font-semibold text-slate-900">{pur.supplierName}</div>
-                      <div className="text-[11px] text-slate-400">
+                      <div className="font-semibold text-[#1A1B19]">{pur.supplierName}</div>
+                      <div className="text-[11px] text-[#8E908A]">
                         {pur.supplierGstin ? `GSTIN: ${pur.supplierGstin}` : "Unregistered Vendor"}
                       </div>
                     </TableCell>
 
                     {/* Tax Type */}
                     <TableCell>
-                      <span className="rounded bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700">
+                      <span className="rounded bg-[#EAE8E3] px-2 py-0.5 text-[11px] font-semibold text-[#4D4F4A]">
                         {pur.isInterState ? "IGST (Inter-State)" : "CGST + SGST (Intra-State)"}
                       </span>
                       {pur.freightAmount > 0 && (
-                        <div className="text-[10px] text-slate-500 mt-0.5">
+                        <div className="text-[10px] text-[#757771] mt-0.5">
                           Freight: {formatINR(pur.freightAmount)}
                         </div>
                       )}
                     </TableCell>
 
                     {/* Grand Total */}
-                    <TableCell className="text-right font-mono font-bold text-slate-900 text-sm">
+                    <TableCell className="text-right font-mono font-bold text-[#1A1B19] text-sm">
                       {formatINR(pur.grandTotal)}
                     </TableCell>
 
                     {/* Balance Due */}
                     <TableCell className="text-right font-mono text-xs">
-                      <span className={pur.balanceAmount > 0 ? "font-bold text-rose-600" : "text-slate-400"}>
+                      <span className={pur.balanceAmount > 0 ?"font-bold text-rose-600":"text-[#8E908A]"}>
                         {formatINR(pur.balanceAmount)}
                       </span>
                     </TableCell>
@@ -653,7 +653,7 @@ export default function UniversalPurchasesPage() {
                       <span
                         className={`inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-bold ${
                           pur.status === "RECEIVED"
-                            ? "bg-blue-50 text-blue-700 border border-blue-200"
+                            ?"bg-[#EBF2ED] text-[#3A6B4C] border border-[#D4E2D8]"
                             : "bg-rose-100 text-rose-700 border border-rose-300"
                         }`}
                       >
@@ -673,7 +673,7 @@ export default function UniversalPurchasesPage() {
                               setPaymentAmount(String(pur.balanceAmount));
                               setIsPaymentModalOpen(true);
                             }}
-                            className="h-7 text-xs text-blue-600 font-semibold hover:bg-blue-50"
+                            className="h-7 text-xs text-[#3A6B4C] font-semibold hover:bg-[#EBF2ED]"
                           >
                             Pay
                           </Button>
@@ -689,10 +689,10 @@ export default function UniversalPurchasesPage() {
                               setReturnQty(1);
                               setIsReturnModalOpen(true);
                             }}
-                            className="h-7 w-7 p-0 text-slate-400 hover:text-amber-600"
+                            className="h-7 w-7 p-0 text-[#8E908A] hover:text-amber-600"
                             title="Return to Vendor / Debit Note"
                           >
-                            <RotateCcw className="h-3.5 w-3.5" />
+                            <RotateCcw className="h-3.5 w-3.5"/>
                           </Button>
                         )}
 
@@ -706,10 +706,10 @@ export default function UniversalPurchasesPage() {
                               setCancelError("");
                               setIsCancelModalOpen(true);
                             }}
-                            className="h-7 w-7 p-0 text-slate-400 hover:text-rose-600 hover:border-rose-300"
+                            className="h-7 w-7 p-0 text-[#8E908A] hover:text-rose-600 hover:border-rose-300"
                             title="Controlled Bill Cancellation (Reverses Stock)"
                           >
-                            <Ban className="h-3.5 w-3.5" />
+                            <Ban className="h-3.5 w-3.5"/>
                           </Button>
                         )}
                       </div>
@@ -740,32 +740,32 @@ export default function UniversalPurchasesPage() {
             <TableBody>
               {filteredSuppliers.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={5} className="text-center py-12 text-slate-400">
-                    <Building2 className="mx-auto h-8 w-8 text-slate-300 mb-2" />
-                    <p className="font-medium text-slate-700">No suppliers registered yet</p>
-                    <p className="text-xs text-slate-400 mt-1">Add your first supplier to begin entering purchase orders</p>
+                  <TableCell colSpan={5} className="text-center py-12 text-[#8E908A]">
+                    <Building2 className="mx-auto h-8 w-8 text-[#C5C3BC] mb-2"/>
+                    <p className="font-medium text-[#4D4F4A]">No suppliers registered yet</p>
+                    <p className="text-xs text-[#8E908A] mt-1">Add your first supplier to begin entering purchase orders</p>
                   </TableCell>
                 </TableRow>
               ) : (
                 filteredSuppliers.map((sup) => (
-                  <TableRow key={sup.id} className="hover:bg-slate-50/70 transition-colors">
+                  <TableRow key={sup.id} className="hover:bg-[#F3F1EC] transition-colors">
                     <TableCell>
-                      <div className="font-semibold text-slate-900">{sup.name}</div>
+                      <div className="font-semibold text-[#1A1B19]">{sup.name}</div>
                       {sup.companyName && (
-                        <div className="text-[11px] text-slate-500">{sup.companyName}</div>
+                        <div className="text-[11px] text-[#757771]">{sup.companyName}</div>
                       )}
                     </TableCell>
 
                     <TableCell>
-                      <div className="font-mono text-xs text-slate-800">{sup.phone}</div>
-                      {sup.email && <div className="text-[11px] text-slate-400">{sup.email}</div>}
+                      <div className="font-mono text-xs text-[#1A1B19]">{sup.phone}</div>
+                      {sup.email && <div className="text-[11px] text-[#8E908A]">{sup.email}</div>}
                     </TableCell>
 
                     <TableCell>
-                      <div className="font-mono text-xs font-semibold text-blue-600">
+                      <div className="font-mono text-xs font-semibold text-[#3A6B4C]">
                         {sup.gstin || "Unregistered"}
                       </div>
-                      <div className="text-[11px] text-slate-400">
+                      <div className="text-[11px] text-[#8E908A]">
                         State: {getStateNameByCode(sup.stateCode)} ({sup.stateCode})
                       </div>
                     </TableCell>
@@ -773,12 +773,12 @@ export default function UniversalPurchasesPage() {
                     <TableCell className="text-right">
                       <div
                         className={`font-mono font-bold text-sm ${
-                          sup.balance > 0 ? "text-rose-600" : "text-slate-900"
+                          sup.balance > 0 ?"text-rose-600":"text-[#1A1B19]"
                         }`}
                       >
                         {formatINR(sup.balance)}
                       </div>
-                      <span className="text-[10px] text-slate-400">
+                      <span className="text-[10px] text-[#8E908A]">
                         {sup.balance > 0 ? "Payable" : "Settled"}
                       </span>
                     </TableCell>
@@ -789,9 +789,9 @@ export default function UniversalPurchasesPage() {
                           variant="outline"
                           size="sm"
                           onClick={() => handleOpenStatement(sup)}
-                          className="h-7 text-xs border-slate-200 text-slate-700 hover:bg-slate-100 font-semibold"
+                          className="h-7 text-xs border-[#E3E1DC] text-[#4D4F4A] hover:bg-[#EAE8E3] font-semibold"
                         >
-                          <History className="mr-1 h-3 w-3" /> Ledger Statement
+                          <History className="mr-1 h-3 w-3"/> Ledger Statement
                         </Button>
 
                         {sup.balance > 0 && (
@@ -804,7 +804,7 @@ export default function UniversalPurchasesPage() {
                               setPaymentAmount(String(sup.balance));
                               setIsPaymentModalOpen(true);
                             }}
-                            className="h-7 text-xs border-blue-200 text-blue-600 hover:bg-blue-50 font-semibold"
+                            className="h-7 text-xs border-[#D4E2D8] text-[#3A6B4C] hover:bg-[#EBF2ED] font-semibold"
                           >
                             Pay Dues
                           </Button>
@@ -832,16 +832,16 @@ export default function UniversalPurchasesPage() {
       >
         <div className="space-y-4 pt-2">
           {selectedSupplier && (
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+            <div className="rounded-xl border border-[#E3E1DC] bg-[#F3F1EC] p-3">
               <div className="flex justify-between items-center">
                 <div>
-                  <h4 className="font-bold text-slate-900">{selectedSupplier.name}</h4>
-                  <p className="text-xs text-slate-500">
+                  <h4 className="font-bold text-[#1A1B19]">{selectedSupplier.name}</h4>
+                  <p className="text-xs text-[#757771]">
                     GSTIN: {selectedSupplier.gstin || "Unregistered"} • Ph: {selectedSupplier.phone}
                   </p>
                 </div>
                 <div className="text-right">
-                  <span className="text-xs text-slate-500">Current Outstanding:</span>
+                  <span className="text-xs text-[#757771]">Current Outstanding:</span>
                   <p className="font-mono font-bold text-base text-rose-600">
                     {formatINR(selectedSupplier.balance)}
                   </p>
@@ -851,30 +851,30 @@ export default function UniversalPurchasesPage() {
           )}
 
           {isLoadingStatement ? (
-            <div className="py-8 text-center text-xs text-slate-400">Loading ledger statement...</div>
+            <div className="py-8 text-center text-xs text-[#8E908A]">Loading ledger statement...</div>
           ) : !statementData || !statementData.ledger?.length ? (
-            <div className="py-8 text-center text-xs text-slate-400">No transactions recorded yet.</div>
+            <div className="py-8 text-center text-xs text-[#8E908A]">No transactions recorded yet.</div>
           ) : (
             <div className="max-h-72 overflow-y-auto space-y-2 pr-1">
               {statementData.ledger.map((entry: any, idx: number) => (
                 <div
                   key={idx}
-                  className="rounded-xl border border-slate-100 bg-white p-2.5 text-xs shadow-2xs space-y-1"
+                  className="rounded-xl border border-[#ECEAE4] bg-white p-2.5 text-xs space-y-1"
                 >
                   <div className="flex justify-between items-center font-semibold">
                     <span
                       className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
-                        entry.credit > 0 ? "bg-blue-100 text-blue-800" : "bg-emerald-100 text-emerald-800"
+                        entry.credit > 0 ?"bg-[#EBF2ED] text-[#2E553D]":"bg-emerald-100 text-emerald-800"
                       }`}
                     >
                       {entry.type}
                     </span>
-                    <span className="font-mono text-slate-400">
+                    <span className="font-mono text-[#8E908A]">
                       {new Date(entry.date).toLocaleDateString()}
                     </span>
                   </div>
-                  <div className="text-slate-700 font-medium">{entry.description}</div>
-                  <div className="flex justify-between text-slate-500 text-[11px] pt-1 border-t border-slate-50 font-mono">
+                  <div className="text-[#4D4F4A] font-medium">{entry.description}</div>
+                  <div className="flex justify-between text-[#757771] text-[11px] pt-1 border-t border-slate-50 font-mono">
                     <span>
                       {entry.credit > 0 ? `Bill: ${formatINR(entry.credit)}` : `Paid: ${formatINR(entry.debit)}`}
                     </span>
@@ -885,7 +885,7 @@ export default function UniversalPurchasesPage() {
             </div>
           )}
 
-          <div className="flex justify-end pt-2 border-t border-slate-100">
+          <div className="flex justify-end pt-2 border-t border-[#ECEAE4]">
             <Button
               variant="outline"
               size="sm"
@@ -911,13 +911,13 @@ export default function UniversalPurchasesPage() {
         title="Record Supplier Payment"
       >
         <div className="space-y-4 pt-2">
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-[#757771]">
             Recording payment to <strong>{selectedPurchase?.supplierName || selectedSupplier?.name}</strong>
             {selectedPurchase && ` against Bill #${selectedPurchase.invoiceNumber}`}
           </p>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Payment Amount (INR) *</label>
+            <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">Payment Amount (INR) *</label>
             <Input
               type="number"
               required
@@ -928,11 +928,11 @@ export default function UniversalPurchasesPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Payment Mode</label>
+            <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">Payment Mode</label>
             <select
               value={paymentMode}
               onChange={(e: any) => setPaymentMode(e.target.value)}
-              className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700"
+              className="w-full rounded-xl border border-[#DCD9D0] bg-white px-3 py-2 text-xs font-medium text-[#4D4F4A]"
             >
               <option value="BANK_TRANSFER">Bank Transfer / NEFT / RTGS</option>
               <option value="UPI">UPI / QR</option>
@@ -942,7 +942,7 @@ export default function UniversalPurchasesPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">UTR / Cheque / Reference #</label>
+            <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">UTR / Cheque / Reference #</label>
             <Input
               value={paymentRef}
               onChange={(e) => setPaymentRef(e.target.value)}
@@ -950,7 +950,7 @@ export default function UniversalPurchasesPage() {
             />
           </div>
 
-          <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <div className="flex justify-end gap-2 pt-2 border-t border-[#ECEAE4]">
             <Button
               variant="outline"
               size="sm"
@@ -962,7 +962,7 @@ export default function UniversalPurchasesPage() {
             >
               Cancel
             </Button>
-            <Button size="sm" onClick={handleRecordPayment} className="bg-blue-600 hover:bg-blue-700 font-semibold">
+            <Button size="sm" onClick={handleRecordPayment} className="bg-[#3A6B4C] hover:bg-[#2E553D] font-semibold">
               Save Payment & Update Ledger
             </Button>
           </div>
@@ -980,13 +980,13 @@ export default function UniversalPurchasesPage() {
       >
         {selectedPurchase && (
           <div className="space-y-4 pt-2">
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-[#757771]">
               Return stock to <strong>{selectedPurchase.supplierName}</strong> against Bill #{selectedPurchase.invoiceNumber}.
               A sequential Debit Note (DBN-) will be issued and inventory decremented.
             </p>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Return Reason *</label>
+              <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">Return Reason *</label>
               <Input
                 required
                 value={debitNoteReason}
@@ -996,7 +996,7 @@ export default function UniversalPurchasesPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Quantity to Return</label>
+              <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">Quantity to Return</label>
               <Input
                 type="number"
                 min={1}
@@ -1005,7 +1005,7 @@ export default function UniversalPurchasesPage() {
               />
             </div>
 
-            <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
+            <div className="flex justify-end gap-2 pt-2 border-t border-[#ECEAE4]">
               <Button
                 variant="outline"
                 size="sm"
@@ -1046,18 +1046,18 @@ export default function UniversalPurchasesPage() {
             )}
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Cancellation Reason *</label>
+              <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">Cancellation Reason *</label>
               <textarea
                 rows={3}
                 required
                 value={cancelReason}
                 onChange={(e) => setCancelReason(e.target.value)}
                 placeholder="e.g. Duplicate entry made by mistake, order rejected by QC"
-                className="w-full rounded-xl border border-slate-300 p-2 text-xs focus:border-rose-500 focus:outline-none"
+                className="w-full rounded-xl border border-[#DCD9D0] p-2 text-xs focus:border-rose-500 focus:outline-none"
               />
             </div>
 
-            <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
+            <div className="flex justify-end gap-2 pt-2 border-t border-[#ECEAE4]">
               <Button
                 variant="outline"
                 size="sm"
@@ -1085,7 +1085,7 @@ export default function UniversalPurchasesPage() {
         <form onSubmit={handleCreateSupplier} className="space-y-4 pt-2">
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Supplier / Trade Name *</label>
+              <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">Supplier / Trade Name *</label>
               <Input
                 required
                 value={newSupName}
@@ -1095,7 +1095,7 @@ export default function UniversalPurchasesPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Company Legal Name</label>
+              <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">Company Legal Name</label>
               <Input
                 value={newSupCompany}
                 onChange={(e) => setNewSupCompany(e.target.value)}
@@ -1104,7 +1104,7 @@ export default function UniversalPurchasesPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Supplier GSTIN</label>
+              <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">Supplier GSTIN</label>
               <Input
                 value={newSupGstin}
                 onChange={(e) => setNewSupGstin(e.target.value.toUpperCase())}
@@ -1113,11 +1113,11 @@ export default function UniversalPurchasesPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">State / GST State Code *</label>
+              <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">State / GST State Code *</label>
               <select
                 value={newSupState}
                 onChange={(e) => setNewSupState(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700"
+                className="w-full rounded-xl border border-[#DCD9D0] bg-white px-3 py-2 text-xs font-medium text-[#4D4F4A]"
               >
                 {Object.entries(INDIAN_GST_STATE_CODES).map(([code, name]) => (
                   <option key={code} value={code}>
@@ -1128,7 +1128,7 @@ export default function UniversalPurchasesPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Phone Number *</label>
+              <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">Phone Number *</label>
               <Input
                 required
                 value={newSupPhone}
@@ -1138,7 +1138,7 @@ export default function UniversalPurchasesPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Email Address</label>
+              <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">Email Address</label>
               <Input
                 type="email"
                 value={newSupEmail}
@@ -1148,7 +1148,7 @@ export default function UniversalPurchasesPage() {
             </div>
 
             <div className="sm:col-span-2">
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Address / Plant Location</label>
+              <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">Address / Plant Location</label>
               <Input
                 value={newSupAddress}
                 onChange={(e) => setNewSupAddress(e.target.value)}
@@ -1157,7 +1157,7 @@ export default function UniversalPurchasesPage() {
             </div>
 
             <div className="sm:col-span-2">
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Opening Balance (INR)</label>
+              <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">Opening Balance (INR)</label>
               <Input
                 type="number"
                 value={newSupBalance}
@@ -1167,11 +1167,11 @@ export default function UniversalPurchasesPage() {
             </div>
           </div>
 
-          <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <div className="flex justify-end gap-2 pt-2 border-t border-[#ECEAE4]">
             <Button variant="outline" size="sm" type="button" onClick={() => setIsNewSupplierOpen(false)}>
               Cancel
             </Button>
-            <Button type="submit" size="sm" className="bg-blue-600 hover:bg-blue-700 font-semibold">
+            <Button type="submit" size="sm" className="bg-[#3A6B4C] hover:bg-[#2E553D] font-semibold">
               Register Supplier
             </Button>
           </div>
@@ -1187,12 +1187,12 @@ export default function UniversalPurchasesPage() {
         <form onSubmit={handleCreatePurchase} className="space-y-4 pt-2">
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Select Supplier *</label>
+              <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">Select Supplier *</label>
               <select
                 required
                 value={billSupplierId}
                 onChange={(e) => setBillSupplierId(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700"
+                className="w-full rounded-xl border border-[#DCD9D0] bg-white px-3 py-2 text-xs font-medium text-[#4D4F4A]"
               >
                 {suppliers.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -1203,7 +1203,7 @@ export default function UniversalPurchasesPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Supplier Invoice # *</label>
+              <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">Supplier Invoice # *</label>
               <Input
                 required
                 value={billNumber}
@@ -1213,7 +1213,7 @@ export default function UniversalPurchasesPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Bill Date *</label>
+              <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">Bill Date *</label>
               <Input
                 type="date"
                 required
@@ -1223,7 +1223,7 @@ export default function UniversalPurchasesPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Due Date</label>
+              <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">Due Date</label>
               <Input
                 type="date"
                 value={billDueDate}
@@ -1233,17 +1233,17 @@ export default function UniversalPurchasesPage() {
           </div>
 
           {/* Line Items */}
-          <div className="border-t border-slate-100 pt-3">
+          <div className="border-t border-[#ECEAE4] pt-3">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-bold text-slate-800">Items to Receipt</span>
-              <span className="text-[11px] text-slate-400">Updates stock and cost prices</span>
+              <span className="text-xs font-bold text-[#1A1B19]">Items to Receipt</span>
+              <span className="text-[11px] text-[#8E908A]">Updates stock and cost prices</span>
             </div>
 
             {billItems.map((bi, idx) => (
-              <div key={idx} className="grid grid-cols-12 gap-2 rounded-xl bg-slate-50 p-2.5 items-center text-xs mb-2">
+              <div key={idx} className="grid grid-cols-12 gap-2 rounded-xl bg-[#F3F1EC] p-2.5 items-center text-xs mb-2">
                 <div className="col-span-4">
-                  <span className="font-semibold text-slate-800 block truncate">{bi.name}</span>
-                  <span className="font-mono text-[10px] text-slate-400">{bi.sku}</span>
+                  <span className="font-semibold text-[#1A1B19] block truncate">{bi.name}</span>
+                  <span className="font-mono text-[10px] text-[#8E908A]">{bi.sku}</span>
                 </div>
                 <div className="col-span-2">
                   <Input
@@ -1270,7 +1270,7 @@ export default function UniversalPurchasesPage() {
                     placeholder="Cost"
                   />
                 </div>
-                <div className="col-span-2 text-right font-mono font-bold text-slate-900">
+                <div className="col-span-2 text-right font-mono font-bold text-[#1A1B19]">
                   {formatINR(bi.quantity * bi.unitCost)}
                 </div>
                 <div className="col-span-1 text-center">
@@ -1281,9 +1281,9 @@ export default function UniversalPurchasesPage() {
                         setBillItems(billItems.filter((_, i) => i !== idx));
                       }
                     }}
-                    className="text-slate-400 hover:text-rose-600"
+                    className="text-[#8E908A] hover:text-rose-600"
                   >
-                    <Trash2 className="h-4 w-4" />
+                    <Trash2 className="h-4 w-4"/>
                   </button>
                 </div>
               </div>
@@ -1291,9 +1291,9 @@ export default function UniversalPurchasesPage() {
           </div>
 
           {/* Freight & Payment */}
-          <div className="grid gap-3 sm:grid-cols-3 border-t border-slate-100 pt-3">
+          <div className="grid gap-3 sm:grid-cols-3 border-t border-[#ECEAE4] pt-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Freight Charges (INR)</label>
+              <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">Freight Charges (INR)</label>
               <Input
                 type="number"
                 value={billFreight}
@@ -1303,7 +1303,7 @@ export default function UniversalPurchasesPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Paid on Receipt (INR)</label>
+              <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">Paid on Receipt (INR)</label>
               <Input
                 type="number"
                 value={billPaidAmount}
@@ -1313,11 +1313,11 @@ export default function UniversalPurchasesPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Payment Mode</label>
+              <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">Payment Mode</label>
               <select
                 value={billPaymentMode}
                 onChange={(e: any) => setBillPaymentMode(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700"
+                className="w-full rounded-xl border border-[#DCD9D0] bg-white px-3 py-2 text-xs font-medium text-[#4D4F4A]"
               >
                 <option value="BANK_TRANSFER">Bank Transfer / NEFT</option>
                 <option value="UPI">UPI / QR</option>
@@ -1328,45 +1328,45 @@ export default function UniversalPurchasesPage() {
           </div>
 
           {/* Totals Summary */}
-          <div className="rounded-xl bg-slate-100 p-3 text-xs space-y-1 font-mono">
-            <div className="flex justify-between text-slate-600">
+          <div className="rounded-xl bg-[#EAE8E3] p-3 text-xs space-y-1 font-mono">
+            <div className="flex justify-between text-[#5B5D57]">
               <span>Taxable Value:</span>
               <span>{formatINR(Number(liveBillSummary.taxable))}</span>
             </div>
             {Number(liveBillSummary.cgst) > 0 ? (
               <>
-                <div className="flex justify-between text-slate-500">
+                <div className="flex justify-between text-[#757771]">
                   <span>CGST Total:</span>
                   <span>{formatINR(Number(liveBillSummary.cgst))}</span>
                 </div>
-                <div className="flex justify-between text-slate-500">
+                <div className="flex justify-between text-[#757771]">
                   <span>SGST Total:</span>
                   <span>{formatINR(Number(liveBillSummary.sgst))}</span>
                 </div>
               </>
             ) : (
-              <div className="flex justify-between text-slate-500">
+              <div className="flex justify-between text-[#757771]">
                 <span>IGST Total:</span>
                 <span>{formatINR(Number(liveBillSummary.igst))}</span>
               </div>
             )}
             {liveBillSummary.freight > 0 && (
-              <div className="flex justify-between text-slate-500">
+              <div className="flex justify-between text-[#757771]">
                 <span>Freight:</span>
                 <span>{formatINR(liveBillSummary.freight)}</span>
               </div>
             )}
-            <div className="flex justify-between font-bold text-sm text-slate-900 pt-1 border-t border-slate-200">
+            <div className="flex justify-between font-bold text-sm text-[#1A1B19] pt-1 border-t border-[#E3E1DC]">
               <span>Grand Total:</span>
               <span>{formatINR(liveBillSummary.grandTotal)}</span>
             </div>
           </div>
 
-          <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <div className="flex justify-end gap-2 pt-2 border-t border-[#ECEAE4]">
             <Button variant="outline" size="sm" type="button" onClick={() => setIsNewBillOpen(false)}>
               Cancel
             </Button>
-            <Button type="submit" size="sm" className="bg-blue-600 hover:bg-blue-700 font-semibold text-xs">
+            <Button type="submit" size="sm" className="bg-[#3A6B4C] hover:bg-[#2E553D] font-semibold text-xs">
               Save Bill & Receipt Inventory
             </Button>
           </div>

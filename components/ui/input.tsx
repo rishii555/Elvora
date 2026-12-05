@@ -16,13 +16,13 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
     return (
       <div className="w-full">
         {label && (
-          <label htmlFor={generatedId} className="mb-1 block text-xs font-semibold text-slate-700">
+          <label htmlFor={generatedId} className="mb-1.5 block text-xs font-semibold text-[#4D4F4A]">
             {label}
           </label>
         )}
         <div className="relative flex items-center">
           {prefixElement && (
-            <div className="pointer-events-none absolute left-3 flex items-center text-slate-400">
+            <div className="pointer-events-none absolute left-3.5 flex items-center text-[#757771]">
               {prefixElement}
             </div>
           )}
@@ -30,7 +30,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             id={generatedId}
             ref={ref}
             className={cn(
-              "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 transition-colors placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500",
+              "w-full rounded-xl border border-[#DCDAD3] bg-[#F5F4F0] px-3.5 py-2 text-sm text-[#1A1B19] transition-colors placeholder:text-[#8E908A] focus:border-[#3A6B4C] focus:bg-[#FAFAF7] focus:outline-none focus:ring-2 focus:ring-[#3A6B4C]/20 disabled:cursor-not-allowed disabled:bg-[#EAE8E3] disabled:text-[#757771]",
               prefixElement && "pl-9",
               suffixElement && "pr-9",
               error && "border-rose-400 focus:border-rose-500 focus:ring-rose-500/20",
@@ -39,7 +39,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             {...props}
           />
           {suffixElement && (
-            <div className="pointer-events-none absolute right-3 flex items-center text-slate-400">
+            <div className="pointer-events-none absolute right-3.5 flex items-center text-[#757771]">
               {suffixElement}
             </div>
           )}
@@ -47,7 +47,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
         {error ? (
           <p className="mt-1 text-xs text-rose-600">{error}</p>
         ) : helperText ? (
-          <p className="mt-1 text-xs text-slate-500">{helperText}</p>
+          <p className="mt-1 text-xs text-[#757771]">{helperText}</p>
         ) : null}
       </div>
     );

@@ -47,6 +47,10 @@ export default function LoginPage() {
         throw new Error(data.error || "Invalid email or password");
       }
 
+      try {
+        sessionStorage.setItem("elvora_play_login_intro", "1");
+        sessionStorage.setItem("elvora_login_intro_ts", String(Date.now()));
+      } catch {}
       router.push("/dashboard");
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Invalid credentials");
@@ -57,12 +61,12 @@ export default function LoginPage() {
 
   return (
     <AuthLayout activePage="login" maxWidthClass="max-w-md">
-      <div className="w-full rounded-2xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-sm">
+      <div className="w-full rounded-2xl border border-[#E3E1DC] bg-[#FAFAF7] p-6 sm:p-8 shadow-[0_6px_24px_rgba(24,24,22,0.06)]">
         {/* Header Branding & Auth Navigation Tabs */}
         <div className="flex flex-col items-center text-center mb-6">
           <AuthTabs activeTab="login" />
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">{t("auth.welcomeBack") || "Welcome Back"}</h1>
-          <p className="mt-1 text-xs sm:text-sm text-slate-500">
+          <h1 className="text-2xl font-medium tracking-tight text-[#1A1B19]">{t("auth.welcomeBack") || "Welcome Back"}</h1>
+          <p className="mt-1 text-xs sm:text-sm text-[#757771]">
             {t("auth.loginSubtitle")}
           </p>
         </div>
@@ -98,7 +102,7 @@ export default function LoginPage() {
             rightElement={
               <Link
                 href="/forgot-password"
-                className="text-xs font-semibold text-blue-600 hover:text-blue-700 hover:underline transition-colors"
+                className="text-xs font-semibold text-[#3A6B4C] hover:text-[#2E553D] hover:underline transition-colors"
               >
                 {t("auth.forgotPassword") || "Forgot password?"}
               </Link>
@@ -106,12 +110,12 @@ export default function LoginPage() {
           />
 
           <div className="flex items-center justify-between pt-1">
-            <label className="flex items-center gap-2 text-xs font-medium text-slate-600 cursor-pointer select-none">
+            <label className="flex items-center gap-2 text-xs font-medium text-[#4D4F4A] cursor-pointer select-none">
               <input
                 type="checkbox"
                 checked={form.rememberMe}
                 onChange={(e) => setForm({ ...form, rememberMe: e.target.checked })}
-                className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500/20"
+                className="h-4 w-4 rounded border-[#DCDAD3] text-[#3A6B4C] accent-[#3A6B4C] focus:ring-[#3A6B4C]/20"
               />
               {t("auth.rememberMe") || "Remember me"}
             </label>
@@ -121,7 +125,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="flex w-full h-11 items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 font-semibold text-sm text-white shadow-xs hover:bg-blue-700 active:scale-[0.99] disabled:opacity-50 transition-all cursor-pointer"
+              className="flex w-full h-11 items-center justify-center gap-2 rounded-xl bg-[#1D1D1D] px-5 font-medium text-sm text-white shadow-[0_1px_2px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.12)] hover:bg-[#3A6B4C] active:scale-[0.98] disabled:opacity-50 transition-[background-color,transform] duration-150 cursor-pointer"
             >
               {loading ? (
                 <>
@@ -146,9 +150,9 @@ export default function LoginPage() {
         />
 
         {/* Footer Redirect */}
-        <p className="mt-6 text-center text-xs text-slate-500">
+        <p className="mt-6 text-center text-xs text-[#757771]">
           {t("auth.dontHaveAccount")}{" "}
-          <Link href="/register" className="font-semibold text-blue-600 hover:text-blue-700 hover:underline">
+          <Link href="/register" className="font-semibold text-[#3A6B4C] hover:text-[#2E553D] hover:underline">
             {t("auth.createAccount")}
           </Link>
         </p>

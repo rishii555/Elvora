@@ -79,8 +79,8 @@ export default function PaymentsPage() {
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Payments & Collections</h1>
-          <p className="text-xs sm:text-sm text-slate-500">
+          <h1 className="text-2xl font-bold text-[#1A1B19]">Payments & Collections</h1>
+          <p className="text-xs sm:text-sm text-[#757771]">
             Record customer counter receipts, bank settlements, and reconcile udhar khata balances
           </p>
         </div>
@@ -92,32 +92,32 @@ export default function PaymentsPage() {
             }
           }}
           disabled={customersWithDue.length === 0}
-          className="bg-blue-600 hover:bg-blue-700 font-bold"
+          className="bg-[#3A6B4C] hover:bg-[#2E553D] font-bold"
         >
-          <Plus className="h-4 w-4 mr-1" /> Receive Payment
+          <Plus className="h-4 w-4 mr-1"/> Receive Payment
         </Button>
       </div>
 
       {/* Summary KPI Cards */}
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-          <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+        <div className="rounded-3xl border border-[#E3E1DC] bg-[#FAFAF7] p-4">
+          <span className="text-xs font-semibold text-[#757771]">
             Pending Customer Dues
           </span>
-          <p className="mt-2 text-2xl font-extrabold text-rose-600">{formatINR(totalDue)}</p>
-          <span className="text-xs text-slate-400">
+          <p className="mt-2 text-2xl font-semibold text-rose-600">{formatINR(totalDue)}</p>
+          <span className="text-xs text-[#8E908A]">
             Across {customersWithDue.length} credit client account(s)
           </span>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-          <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+        <div className="rounded-3xl border border-[#E3E1DC] bg-[#FAFAF7] p-4">
+          <span className="text-xs font-semibold text-[#757771]">
             Collections Today
           </span>
-          <p className="mt-2 text-2xl font-extrabold text-emerald-600">
+          <p className="mt-2 text-2xl font-semibold text-emerald-600">
             {formatINR(recentReceipts.reduce((sum, r) => sum + r.amount, 0))}
           </p>
-          <span className="text-xs text-slate-400">
+          <span className="text-xs text-[#8E908A]">
             {recentReceipts.length} collection transaction(s) recorded
           </span>
         </div>
@@ -125,7 +125,7 @@ export default function PaymentsPage() {
 
       {/* Clients with pending dues */}
       <div className="space-y-3">
-        <h3 className="text-sm font-bold text-slate-800">Parties with Outstanding Dues</h3>
+        <h3 className="text-sm font-bold text-[#1A1B19]">Parties with Outstanding Dues</h3>
         {isLoading && !data ? (
           <TableSkeleton rows={4} cols={4} />
         ) : (
@@ -142,7 +142,7 @@ export default function PaymentsPage() {
             <TableBody>
               {isLoading ? (
                 <TableRow>
-                  <TableCell colSpan={4} className="py-8 text-center text-xs text-slate-400">
+                  <TableCell colSpan={4} className="py-8 text-center text-xs text-[#8E908A]">
                     Checking customer balances...
                   </TableCell>
                 </TableRow>
@@ -150,9 +150,9 @@ export default function PaymentsPage() {
                 <TableRow>
                   <TableCell colSpan={4} className="py-10 text-center">
                     <div className="flex flex-col items-center justify-center">
-                      <Users className="h-8 w-8 text-slate-300 mb-1.5" />
-                      <p className="text-xs font-semibold text-slate-700">No Outstanding Customer Dues</p>
-                      <p className="text-[11px] text-slate-400 mt-0.5">
+                      <Users className="h-8 w-8 text-[#C5C3BC] mb-1.5"/>
+                      <p className="text-xs font-semibold text-[#4D4F4A]">No Outstanding Customer Dues</p>
+                      <p className="text-[11px] text-[#8E908A] mt-0.5">
                         All customer accounts are clear, or no credit invoices have been billed yet.
                       </p>
                     </div>
@@ -162,10 +162,10 @@ export default function PaymentsPage() {
                 customersWithDue.map((c) => (
                   <TableRow key={c.id}>
                     <TableCell>
-                      <p className="font-semibold text-slate-900">{c.name}</p>
-                      <p className="text-xs text-slate-400">{c.companyName || "Direct Client"}</p>
+                      <p className="font-semibold text-[#1A1B19]">{c.name}</p>
+                      <p className="text-xs text-[#8E908A]">{c.companyName ||"Direct Client"}</p>
                     </TableCell>
-                    <TableCell className="text-xs text-slate-600">{c.phone}</TableCell>
+                    <TableCell className="text-xs text-[#5B5D57]">{c.phone}</TableCell>
                     <TableCell className="text-right font-bold text-rose-600">
                       {formatINR(c.outstandingBalance)}
                     </TableCell>
@@ -193,7 +193,7 @@ export default function PaymentsPage() {
 
       {/* Recent Receipts Section */}
       <div className="space-y-3">
-        <h3 className="text-sm font-bold text-slate-800">Recent Collection Receipts</h3>
+        <h3 className="text-sm font-bold text-[#1A1B19]">Recent Collection Receipts</h3>
         <TableContainer>
           <Table>
             <TableHeader>
@@ -209,19 +209,19 @@ export default function PaymentsPage() {
             <TableBody>
               {recentReceipts.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={6} className="py-8 text-center text-xs text-slate-400">
-                    <Receipt className="h-6 w-6 text-slate-300 mx-auto mb-1" />
+                  <TableCell colSpan={6} className="py-8 text-center text-xs text-[#8E908A]">
+                    <Receipt className="h-6 w-6 text-[#C5C3BC] mx-auto mb-1"/>
                     No receipts recorded in this session.
                   </TableCell>
                 </TableRow>
               ) : (
                 recentReceipts.map((r) => (
                   <TableRow key={r.id}>
-                    <TableCell className="font-mono text-xs font-semibold text-blue-600">
+                    <TableCell className="font-mono text-xs font-semibold text-[#3A6B4C]">
                       {r.receiptNo}
                     </TableCell>
-                    <TableCell className="text-xs text-slate-500">{r.date}</TableCell>
-                    <TableCell className="font-medium text-slate-800 text-xs">
+                    <TableCell className="text-xs text-[#757771]">{r.date}</TableCell>
+                    <TableCell className="font-medium text-[#1A1B19] text-xs">
                       {r.customerName}
                     </TableCell>
                     <TableCell>
@@ -229,7 +229,7 @@ export default function PaymentsPage() {
                         {r.mode}
                       </Badge>
                     </TableCell>
-                    <TableCell className="text-xs text-slate-500">{r.reference}</TableCell>
+                    <TableCell className="text-xs text-[#757771]">{r.reference}</TableCell>
                     <TableCell className="text-right font-bold text-emerald-600 text-xs">
                       {formatINR(r.amount)}
                     </TableCell>
@@ -262,11 +262,11 @@ export default function PaymentsPage() {
             />
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Payment Mode</label>
+              <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">Payment Mode</label>
               <select
                 value={paymentMode}
                 onChange={(e) => setPaymentMode(e.target.value as any)}
-                className="w-full rounded-xl border border-slate-300 p-2.5 text-xs text-slate-700 focus:border-blue-500 focus:outline-none"
+                className="w-full rounded-xl border border-[#DCD9D0] p-2.5 text-xs text-[#4D4F4A] focus:border-[#3A6B4C] focus:outline-none"
               >
                 <option value="UPI">UPI (GooglePay / PhonePe / Paytm)</option>
                 <option value="CASH">Cash at Counter</option>
@@ -282,7 +282,7 @@ export default function PaymentsPage() {
               placeholder="e.g. UPI Ref #901248"
             />
 
-            <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
+            <div className="flex justify-end gap-2 pt-3 border-t border-[#ECEAE4]">
               <Button type="button" variant="outline" onClick={() => setIsCollectModalOpen(false)}>
                 Cancel
               </Button>

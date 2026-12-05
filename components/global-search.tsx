@@ -1,18 +1,43 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Search, Boxes, Users, Receipt, ArrowRight } from "lucide-react";
+import {
+  Search,
+  Boxes,
+  Users,
+  Receipt,
+  ArrowRight,
+  LayoutDashboard,
+  BarChart3,
+  FileText,
+  Landmark,
+  Settings,
+  Bot,
+  Truck,
+} from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Dialog } from "./ui/dialog";
 import { MOCK_PRODUCTS, MOCK_CUSTOMERS, MOCK_INVOICES } from "@/lib/mock/universal-data";
 import { formatINR } from "@/lib/utils/format";
+
+const JUMP_TO_PAGES = [
+  { label: "Dashboard", sub: "Overview", href: "/dashboard", icon: LayoutDashboard },
+  { label: "Counter POS", sub: "F2 billing", href: "/pos", icon: Receipt },
+  { label: "Sales Invoices", sub: "GST bills", href: "/invoices", icon: FileText },
+  { label: "Analytics", sub: "Revenue and KPIs", href: "/analytics", icon: BarChart3 },
+  { label: "Inventory", sub: "Products and stock", href: "/inventory", icon: Boxes },
+  { label: "Purchases", sub: "Supplier bills", href: "/purchases", icon: Truck },
+  { label: "Customers", sub: "Khata and dues", href: "/customers", icon: Users },
+  { label: "Accounting", sub: "Ledger and P&L", href: "/accounting", icon: Landmark },
+  { label: "Elvori Assistant", sub: "Business help", href: "/assistant", icon: Bot },
+  { label: "Settings", sub: "Preferences", href: "/settings", icon: Settings },
+];
 
 export function GlobalSearch() {
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState("");
   const router = useRouter();
 
-  // Listen for Ctrl+K or Cmd+K
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === "k") {
@@ -25,6 +50,14 @@ export function GlobalSearch() {
   }, []);
 
   const trimmed = query.trim().toLowerCase();
+
+  const matchingPages = trimmed
+    ? JUMP_TO_PAGES.filter(
+        (p) =>
+          p.label.toLowerCase().includes(trimmed) ||
+          p.sub.toLowerCase().includes(trimmed)
+      )
+    : JUMP_TO_PAGES;
 
   const matchingProducts = trimmed
     ? MOCK_PRODUCTS.filter(
@@ -62,95 +95,133 @@ export function GlobalSearch() {
   return (
     <>
       <button
+        type="button"
         onClick={() => setIsOpen(true)}
-        className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50/80 px-3 py-1.5 text-xs text-slate-500 hover:border-slate-300 hover:bg-slate-100 transition-colors sm:w-64"
+        className="group flex h-9 items-center justify-between gap-3 rounded-xl border border-[#DCDAD3] bg-[#FAFAF7] pl-3 pr-1.5 text-xs text-[#757771] shadow-[0_1px_2px_rgba(24,24,22,0.04)] hover:border-[#C5C2B8] transition-[border-color,color] duration-150 sm:w-64"
       >
-        <Search className="h-3.5 w-3.5 text-slate-400" />
-        <span className="flex-1 text-left">Search items, bills, khata...</span>
-        <kbd className="hidden sm:inline-flex rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-semibold text-slate-400">
-          Ctrl K
+        <span className="flex items-center gap-2 truncate text-left font-normal text-[#757771] group-hover:text-[#1A1B19]">
+          <Search className="h-3.5 w-3.5 shrink-0 text-[#757771]" strokeWidth={1.65} />
+          <span>Search</span>
+        </span>
+        <kbd className="inline-flex items-center rounded border border-[#E3E1DC] bg-[#F2F0EB] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[#757771]">
+          ⌘K
         </kbd>
       </button>
 
       <Dialog
         isOpen={isOpen}
         onClose={() => setIsOpen(false)}
-        title="Quick Search & Navigation"
-        description="Search products, customer accounts, and counter bills"
+        title="Quick Search"
+        description="Jump to a module or look up products, customers, and invoices"
         maxWidth="xl"
       >
         <div className="space-y-4">
           <div className="relative">
-            <Search className="absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
+            <Search className="absolute left-3.5 top-3 h-4 w-4 text-[#757771]" strokeWidth={1.65} />
             <input
               type="text"
               autoFocus
-              placeholder="Search by product name, brand, HSN, customer phone, or bill #..."
+              placeholder="Search pages, products, HSN, phone, or bill number"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              className="w-full rounded-xl border border-slate-300 pl-10 pr-4 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+              className="w-full rounded-xl border border-[#DCDAD3] bg-[#F5F4F0] pl-10 pr-4 py-2.5 text-sm text-[#1A1B19] placeholder:text-[#8E908A] focus:border-[#3A6B4C] focus:bg-[#FAFAF7] focus:outline-none focus:ring-2 focus:ring-[#3A6B4C]/20"
             />
           </div>
 
-          {!trimmed ? (
-            <div className="py-6 text-center text-xs text-slate-400">
-              Type to search products, customers, or invoices across your shop...
+          {matchingPages.length > 0 && (
+            <div>
+              <h4 className="text-xs font-medium text-[#757771] mb-2">
+                Jump to
+              </h4>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1">
+                {matchingPages.slice(0, 8).map((page) => {
+                  const Icon = page.icon;
+                  return (
+                    <button
+                      key={page.href}
+                      onClick={() => handleSelect(page.href)}
+                      className="flex items-center justify-between rounded-lg border border-transparent px-3 py-2 text-left hover:bg-[#EFECE6] hover:border-[#E3E1DC] transition-colors duration-150"
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#EEECE6] text-[#4D4F4A]">
+                          <Icon className="h-4 w-4" strokeWidth={1.6} />
+                        </span>
+                        <div>
+                          <p className="text-xs font-medium text-[#1A1B19]">{page.label}</p>
+                          <p className="text-[11px] text-[#757771]">{page.sub}</p>
+                        </div>
+                      </div>
+                      <ArrowRight className="h-3.5 w-3.5 text-[#757771]" strokeWidth={1.6} />
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          ) : matchingProducts.length === 0 &&
+          )}
+
+          {trimmed &&
+            matchingProducts.length === 0 &&
             matchingCustomers.length === 0 &&
-            matchingInvoices.length === 0 ? (
-            <div className="py-8 text-center text-xs text-slate-500">
-              No results found matching &quot;{query}&quot;.
-            </div>
-          ) : (
+            matchingInvoices.length === 0 &&
+            matchingPages.length === 0 && (
+              <div className="py-8 text-center text-xs text-[#757771]">
+                No results found matching &quot;{query}&quot;
+              </div>
+            )}
+
+          {trimmed && (
             <div className="space-y-4">
-              {/* Products Section */}
               {matchingProducts.length > 0 && (
                 <div>
-                  <h4 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
-                    <Boxes className="h-3.5 w-3.5" /> Products ({matchingProducts.length})
+                  <h4 className="flex items-center gap-1.5 text-xs font-medium text-[#757771] mb-2">
+                    <Boxes className="h-3.5 w-3.5" strokeWidth={1.6} /> Products ({matchingProducts.length})
                   </h4>
                   <div className="space-y-1">
                     {matchingProducts.map((p) => (
                       <button
                         key={p.id}
                         onClick={() => handleSelect("/inventory")}
-                        className="flex w-full items-center justify-between rounded-lg p-2 text-left hover:bg-slate-50 transition-colors"
+                        className="flex w-full items-center justify-between rounded-lg p-2.5 text-left hover:bg-[#EFECE6] transition-colors duration-150"
                       >
                         <div>
-                          <p className="text-sm font-semibold text-slate-800">{p.name}</p>
-                          <p className="text-xs text-slate-500">
-                            {p.category} • SKU: {p.code} • {p.tracksStock ? `Stock: ${p.stock} ${p.uom}` : "Service"}
+                          <p className="text-xs font-medium text-[#1A1B19]">{p.name}</p>
+                          <p className="text-[11px] text-[#757771] font-mono">
+                            {p.code} · HSN {p.hsnOrSac} · {p.category}
                           </p>
                         </div>
-                        <span className="text-sm font-bold text-slate-900">{formatINR(p.sellingPrice)}</span>
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-medium text-[#3A6B4C] tabular-nums">{formatINR(p.sellingPrice)}</span>
+                          <ArrowRight className="h-3.5 w-3.5 text-[#757771]" strokeWidth={1.6} />
+                        </div>
                       </button>
                     ))}
                   </div>
                 </div>
               )}
 
-              {/* Customers Section */}
               {matchingCustomers.length > 0 && (
-                <div className="border-t border-slate-100 pt-3">
-                  <h4 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
-                    <Users className="h-3.5 w-3.5" /> Customers & Udhar ({matchingCustomers.length})
+                <div>
+                  <h4 className="flex items-center gap-1.5 text-xs font-medium text-[#757771] mb-2">
+                    <Users className="h-3.5 w-3.5" strokeWidth={1.6} /> Customers ({matchingCustomers.length})
                   </h4>
                   <div className="space-y-1">
                     {matchingCustomers.map((c) => (
                       <button
                         key={c.id}
                         onClick={() => handleSelect("/customers")}
-                        className="flex w-full items-center justify-between rounded-lg p-2 text-left hover:bg-slate-50 transition-colors"
+                        className="flex w-full items-center justify-between rounded-lg p-2.5 text-left hover:bg-[#EFECE6] transition-colors duration-150"
                       >
                         <div>
-                          <p className="text-sm font-semibold text-slate-800">{c.name}</p>
-                          <p className="text-xs text-slate-500">{c.phone} • {c.city}</p>
+                          <p className="text-xs font-medium text-[#1A1B19]">{c.name}</p>
+                          <p className="text-[11px] text-[#757771] font-mono">
+                            {c.phone} {c.gstin ? `· ${c.gstin}` : ""}
+                          </p>
                         </div>
-                        <div className="text-right">
-                          <span className="text-xs font-semibold text-amber-700">
-                            Due: {formatINR(c.outstandingBalance)}
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-medium text-amber-800 tabular-nums">
+                            {c.outstandingBalance > 0 ? `${formatINR(c.outstandingBalance)} due` : "Clear"}
                           </span>
+                          <ArrowRight className="h-3.5 w-3.5 text-[#757771]" strokeWidth={1.6} />
                         </div>
                       </button>
                     ))}
@@ -158,24 +229,28 @@ export function GlobalSearch() {
                 </div>
               )}
 
-              {/* Invoices Section */}
               {matchingInvoices.length > 0 && (
-                <div className="border-t border-slate-100 pt-3">
-                  <h4 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
-                    <Receipt className="h-3.5 w-3.5" /> Invoices ({matchingInvoices.length})
+                <div>
+                  <h4 className="flex items-center gap-1.5 text-xs font-medium text-[#757771] mb-2">
+                    <Receipt className="h-3.5 w-3.5" strokeWidth={1.6} /> Invoices ({matchingInvoices.length})
                   </h4>
                   <div className="space-y-1">
                     {matchingInvoices.map((inv) => (
                       <button
                         key={inv.id}
-                        onClick={() => handleSelect(`/invoices`)}
-                        className="flex w-full items-center justify-between rounded-lg p-2 text-left hover:bg-slate-50 transition-colors"
+                        onClick={() => handleSelect("/invoices")}
+                        className="flex w-full items-center justify-between rounded-lg p-2.5 text-left hover:bg-[#EFECE6] transition-colors duration-150"
                       >
                         <div>
-                          <p className="text-sm font-semibold text-slate-800">{inv.invoiceNumber}</p>
-                          <p className="text-xs text-slate-500">{inv.customerName} • {inv.date}</p>
+                          <p className="text-xs font-medium font-mono text-[#3A6B4C]">{inv.invoiceNumber}</p>
+                          <p className="text-[11px] text-[#757771]">
+                            {inv.customerName} · {inv.date}
+                          </p>
                         </div>
-                        <span className="text-sm font-bold text-slate-900">{formatINR(inv.grandTotal)}</span>
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-medium text-[#1A1B19] tabular-nums">{formatINR(inv.grandTotal)}</span>
+                          <ArrowRight className="h-3.5 w-3.5 text-[#757771]" strokeWidth={1.6} />
+                        </div>
                       </button>
                     ))}
                   </div>
@@ -183,16 +258,6 @@ export function GlobalSearch() {
               )}
             </div>
           )}
-
-          <div className="border-t border-slate-100 pt-3 flex items-center justify-between text-[11px] text-slate-400">
-            <span>Press ESC to close</span>
-            <button
-              onClick={() => handleSelect("/pos")}
-              className="text-blue-600 font-semibold hover:underline inline-flex items-center gap-1"
-            >
-              Open Counter POS <ArrowRight className="h-3 w-3" />
-            </button>
-          </div>
         </div>
       </Dialog>
     </>

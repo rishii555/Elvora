@@ -2,7 +2,8 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ShieldCheck, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import { BrandEmblem } from "@/components/brand-emblem";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 
@@ -42,8 +43,8 @@ export default function PlatformAdminLoginPage() {
     <div className="flex min-h-screen flex-col items-center justify-center bg-slate-950 p-4">
       <div className="w-full max-w-md space-y-6 rounded-3xl border border-slate-800 bg-slate-900 p-8 shadow-2xl">
         <div className="text-center space-y-2">
-          <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-600/20 text-blue-400 border border-blue-500/30">
-            <ShieldCheck className="h-6 w-6" />
+          <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-white/10 p-1.5 border border-white/15">
+            <BrandEmblem size={36} variant="color" />
           </div>
           <h1 className="text-2xl font-bold text-white tracking-tight">Platform Administration</h1>
           <p className="text-xs text-slate-400">

@@ -58,10 +58,10 @@ function ResetPasswordForm() {
   };
 
   return (
-    <div className="w-full rounded-2xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-sm">
+    <div className="w-full rounded-3xl border border-[#E3E1DC] bg-[#FAFAF7] p-6 sm:p-8 shadow-[0_6px_28px_rgba(24,24,22,0.06)]">
       <div className="flex flex-col items-center text-center mb-6">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Set New Password</h1>
-        <p className="mt-1 text-xs sm:text-sm text-slate-500">
+        <h1 className="text-2xl font-bold tracking-tight text-[#1A1B19]">Set New Password</h1>
+        <p className="mt-1 text-xs sm:text-sm text-[#757771]">
           Choose a secure, strong password for your Elvora workspace
         </p>
       </div>
@@ -85,7 +85,7 @@ function ResetPasswordForm() {
           <div className="mt-6">
             <Link
               href="/login"
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 text-xs font-semibold text-white shadow-xs hover:bg-blue-700 transition-colors"
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#1D1D1D] px-6 text-xs font-semibold text-white hover:bg-[#3A6B4C] transition-colors"
             >
               Sign In to Counter
               <ArrowRight className="h-4 w-4" />
@@ -116,7 +116,7 @@ function ResetPasswordForm() {
             <button
               type="submit"
               disabled={loading}
-              className="flex w-full h-11 items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 font-semibold text-sm text-white shadow-xs hover:bg-blue-700 active:scale-[0.99] disabled:opacity-50 transition-all cursor-pointer"
+              className="flex w-full h-11 items-center justify-center gap-2 rounded-full bg-[#1D1D1D] px-5 font-semibold text-sm text-white hover:bg-[#3A6B4C] disabled:opacity-50 transition-colors cursor-pointer"
             >
               {loading ? (
                 <>

@@ -523,12 +523,12 @@ export default function UniversalInventoryPage() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+            <h1 className="text-2xl font-bold tracking-tight text-[#1A1B19]">
               Catalog & Stock Management
             </h1>
-            {isLoading && <RefreshCw className="h-3.5 w-3.5 animate-spin text-blue-500" />}
+            {isLoading && <RefreshCw className="h-3.5 w-3.5 animate-spin text-[#3A6B4C]"/>}
           </div>
-          <p className="mt-1 text-xs sm:text-sm text-slate-500">
+          <p className="mt-1 text-xs sm:text-sm text-[#757771]">
             Real-time multi-location tracking, stock transfers, reservations, HSN tax classifications, and audit ledger
           </p>
         </div>
@@ -539,146 +539,146 @@ export default function UniversalInventoryPage() {
             variant="outline"
             size="sm"
             onClick={() => setIsTransferModalOpen(true)}
-            className="border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-medium"
+            className="border-[#E3E1DC] text-[#4D4F4A] hover:bg-[#F3F1EC] text-xs font-medium"
           >
-            <ArrowRightLeft className="mr-1.5 h-3.5 w-3.5 text-blue-600" /> Transfer Stock
+            <ArrowRightLeft className="mr-1.5 h-3.5 w-3.5 text-[#3A6B4C]"/> Transfer Stock
           </Button>
 
           <Button
             variant="outline"
             size="sm"
             onClick={() => setIsReserveModalOpen(true)}
-            className="border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-medium"
+            className="border-[#E3E1DC] text-[#4D4F4A] hover:bg-[#F3F1EC] text-xs font-medium"
           >
-            <BookmarkCheck className="mr-1.5 h-3.5 w-3.5 text-amber-600" /> Reserve Stock
+            <BookmarkCheck className="mr-1.5 h-3.5 w-3.5 text-amber-600"/> Reserve Stock
           </Button>
 
           <Button
             variant="outline"
             size="sm"
             onClick={() => (window.location.href = "/api/inventory/export")}
-            className="border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-medium"
+            className="border-[#E3E1DC] text-[#4D4F4A] hover:bg-[#F3F1EC] text-xs font-medium"
           >
-            <Download className="mr-1.5 h-3.5 w-3.5 text-slate-500" /> Export CSV
+            <Download className="mr-1.5 h-3.5 w-3.5 text-[#757771]"/> Export CSV
           </Button>
 
           <Button
             variant="outline"
             size="sm"
             onClick={() => setIsImportModalOpen(true)}
-            className="border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-medium"
+            className="border-[#E3E1DC] text-[#4D4F4A] hover:bg-[#F3F1EC] text-xs font-medium"
           >
-            <Upload className="mr-1.5 h-3.5 w-3.5 text-slate-500" /> Import CSV
+            <Upload className="mr-1.5 h-3.5 w-3.5 text-[#757771]"/> Import CSV
           </Button>
 
           <Button
             onClick={() => setIsAddModalOpen(true)}
             size="sm"
-            className="bg-blue-600 hover:bg-blue-700 font-semibold text-xs shadow-xs"
+            className="bg-[#3A6B4C] hover:bg-[#2E553D] font-semibold text-xs"
           >
-            <Plus className="mr-1.5 h-4 w-4" /> Add Product / Item
+            <Plus className="mr-1.5 h-4 w-4"/> Add Product / Item
           </Button>
         </div>
       </div>
 
       {/* Navigation Tabs */}
-      <div className="flex border-b border-slate-200 gap-1 overflow-x-auto text-xs sm:text-sm font-medium">
+      <div className="flex border-b border-[#E3E1DC] gap-1 overflow-x-auto text-xs sm:text-sm font-medium">
         <button
           onClick={() => setActiveTab("catalog")}
           className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors whitespace-nowrap ${
             activeTab === "catalog"
-              ? "border-blue-600 text-blue-600 font-semibold"
-              : "border-transparent text-slate-500 hover:text-slate-800"
+              ?"border-[#3A6B4C] text-[#3A6B4C] font-semibold"
+              :"border-transparent text-[#757771] hover:text-[#1A1B19]"
           }`}
         >
-          <Package className="h-4 w-4" /> Catalog & Stock
+          <Package className="h-4 w-4"/> Catalog & Stock
         </button>
 
         <button
           onClick={() => setActiveTab("warehouses")}
           className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors whitespace-nowrap ${
             activeTab === "warehouses"
-              ? "border-blue-600 text-blue-600 font-semibold"
-              : "border-transparent text-slate-500 hover:text-slate-800"
+              ?"border-[#3A6B4C] text-[#3A6B4C] font-semibold"
+              :"border-transparent text-[#757771] hover:text-[#1A1B19]"
           }`}
         >
-          <Building2 className="h-4 w-4" /> Warehouses ({locationsList.length})
+          <Building2 className="h-4 w-4"/> Warehouses ({locationsList.length})
         </button>
 
         <button
           onClick={() => setActiveTab("transfers")}
           className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors whitespace-nowrap ${
             activeTab === "transfers"
-              ? "border-blue-600 text-blue-600 font-semibold"
-              : "border-transparent text-slate-500 hover:text-slate-800"
+              ?"border-[#3A6B4C] text-[#3A6B4C] font-semibold"
+              :"border-transparent text-[#757771] hover:text-[#1A1B19]"
           }`}
         >
-          <ArrowRightLeft className="h-4 w-4" /> Transfers ({transfersData?.totalCount || 0})
+          <ArrowRightLeft className="h-4 w-4"/> Transfers ({transfersData?.totalCount || 0})
         </button>
 
         <button
           onClick={() => setActiveTab("low-stock")}
           className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors whitespace-nowrap ${
             activeTab === "low-stock"
-              ? "border-blue-600 text-blue-600 font-semibold"
-              : "border-transparent text-slate-500 hover:text-slate-800"
+              ?"border-[#3A6B4C] text-[#3A6B4C] font-semibold"
+              :"border-transparent text-[#757771] hover:text-[#1A1B19]"
           }`}
         >
-          <AlertTriangle className="h-4 w-4 text-amber-500" /> Low Stock & Reorders ({lowStockData?.totalLowStock || valuationData.lowStockCount})
+          <AlertTriangle className="h-4 w-4 text-amber-500"/> Low Stock & Reorders ({lowStockData?.totalLowStock || valuationData.lowStockCount})
         </button>
 
         <button
           onClick={() => setActiveTab("reservations")}
           className={`flex items-center gap-2 px-4 py-2.5 border-b-2 transition-colors whitespace-nowrap ${
             activeTab === "reservations"
-              ? "border-blue-600 text-blue-600 font-semibold"
-              : "border-transparent text-slate-500 hover:text-slate-800"
+              ?"border-[#3A6B4C] text-[#3A6B4C] font-semibold"
+              :"border-transparent text-[#757771] hover:text-[#1A1B19]"
           }`}
         >
-          <BookmarkCheck className="h-4 w-4 text-emerald-600" /> Reservations ({reservationsData?.totalCount || 0})
+          <BookmarkCheck className="h-4 w-4 text-emerald-600"/> Reservations ({reservationsData?.totalCount || 0})
         </button>
       </div>
 
       {/* KPI Cards */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {/* Total SKUs */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+        <div className="rounded-3xl border border-[#E3E1DC] bg-[#FAFAF7] p-4">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <span className="text-xs font-semibold text-[#757771]">
               Catalog SKUs
             </span>
-            <span className="rounded-full bg-slate-100 p-1.5 text-slate-600">
-              <Package className="h-4 w-4" />
+            <span className="rounded-full bg-[#EAE8E3] p-1.5 text-[#5B5D57]">
+              <Package className="h-4 w-4"/>
             </span>
           </div>
-          <p className="mt-2 text-2xl font-bold text-slate-900">{valuationData.totalSkus}</p>
-          <span className="text-xs text-slate-400">Total active products in inventory</span>
+          <p className="mt-2 text-2xl font-bold text-[#1A1B19]">{valuationData.totalSkus}</p>
+          <span className="text-xs text-[#8E908A]">Total active products in inventory</span>
         </div>
 
         {/* Total Units */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+        <div className="rounded-3xl border border-[#E3E1DC] bg-[#FAFAF7] p-4">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <span className="text-xs font-semibold text-[#757771]">
               Units on Hand
             </span>
             <span className="rounded-full bg-emerald-50 p-1.5 text-emerald-600">
-              <Layers className="h-4 w-4" />
+              <Layers className="h-4 w-4"/>
             </span>
           </div>
-          <p className="mt-2 text-2xl font-bold text-slate-900">{valuationData.totalUnits} <span className="text-sm font-normal text-slate-500">units</span></p>
-          <span className="text-xs text-slate-400">
+          <p className="mt-2 text-2xl font-bold text-[#1A1B19]">{valuationData.totalUnits} <span className="text-sm font-normal text-[#757771]">units</span></p>
+          <span className="text-xs text-[#8E908A]">
             {selectedLocation === "ALL" ? "Across all warehouses" : `Filtered by selected location`}
           </span>
         </div>
 
         {/* Low Stock Alerts */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+        <div className="rounded-3xl border border-[#E3E1DC] bg-[#FAFAF7] p-4">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <span className="text-xs font-semibold text-[#757771]">
               Low Stock Alerts
             </span>
             <span className="rounded-full bg-amber-50 p-1.5 text-amber-600">
-              <AlertTriangle className="h-4 w-4" />
+              <AlertTriangle className="h-4 w-4"/>
             </span>
           </div>
           <p className="mt-2 text-2xl font-bold text-amber-600">{valuationData.lowStockCount}</p>
@@ -690,26 +690,26 @@ export default function UniversalInventoryPage() {
         </div>
 
         {/* Inventory Valuation */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+        <div className="rounded-3xl border border-[#E3E1DC] bg-[#FAFAF7] p-4">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <span className="text-xs font-semibold text-[#757771]">
               Stock Valuation
             </span>
-            <span className="rounded-full bg-blue-50 p-1.5 text-blue-600">
-              <ShieldCheck className="h-4 w-4" />
+            <span className="rounded-full bg-[#EBF2ED] p-1.5 text-[#3A6B4C]">
+              <ShieldCheck className="h-4 w-4"/>
             </span>
           </div>
           {valuationData.isValuationMasked ? (
-            <div className="mt-2 flex items-center gap-1.5 text-slate-400">
-              <EyeOff className="h-4 w-4" />
+            <div className="mt-2 flex items-center gap-1.5 text-[#8E908A]">
+              <EyeOff className="h-4 w-4"/>
               <span className="text-sm font-semibold tracking-wide">CONFIDENTIAL</span>
             </div>
           ) : (
-            <p className="mt-2 text-2xl font-bold text-blue-600">
+            <p className="mt-2 text-2xl font-bold text-[#3A6B4C]">
               {formatINR(valuationData.totalValuation || 0)}
             </p>
           )}
-          <span className="text-xs text-slate-400">
+          <span className="text-xs text-[#8E908A]">
             {valuationData.isValuationMasked ? "Requires cost view permission" : "Weighted avg purchase cost"}
           </span>
         </div>
@@ -719,23 +719,23 @@ export default function UniversalInventoryPage() {
       {activeTab === "catalog" && (
         <div className="space-y-4">
           {/* Search & Location Filter Bar */}
-          <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+          <div className="space-y-3 rounded-3xl border border-[#E3E1DC] bg-[#FAFAF7] p-4">
             <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
               <div className="relative flex-1">
-                <Search className="absolute left-3.5 top-2.5 h-4 w-4 text-slate-400" />
+                <Search className="absolute left-3.5 top-2.5 h-4 w-4 text-[#8E908A]"/>
                 <input
                   type="text"
                   placeholder="Search by product, SKU, model, finish, brand, or barcode..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 pl-10 pr-4 py-2 text-xs sm:text-sm focus:border-blue-500 focus:outline-none"
+                  className="w-full rounded-xl border border-[#E3E1DC] pl-10 pr-4 py-2 text-xs sm:text-sm focus:border-[#3A6B4C] focus:outline-none"
                 />
                 {searchTerm && (
                   <button
                     onClick={() => setSearchTerm("")}
-                    className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600"
+                    className="absolute right-3 top-2.5 text-[#8E908A] hover:text-[#5B5D57]"
                   >
-                    <X className="h-4 w-4" />
+                    <X className="h-4 w-4"/>
                   </button>
                 )}
               </div>
@@ -746,7 +746,7 @@ export default function UniversalInventoryPage() {
                 <select
                   value={selectedLocation}
                   onChange={(e) => setSelectedLocation(e.target.value)}
-                  className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-blue-700 bg-blue-50/50"
+                  className="rounded-2xl border border-[#E3E1DC] bg-[#FAFAF7] px-3 py-2 text-xs sm:text-sm font-semibold text-[#3A6B4C] bg-[#EBF2ED]"
                 >
                   <option value="ALL">🏢 All Warehouses</option>
                   {locationsList.map((loc: any) => (
@@ -759,7 +759,7 @@ export default function UniversalInventoryPage() {
                 <select
                   value={selectedCategory}
                   onChange={(e) => setSelectedCategory(e.target.value)}
-                  className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs sm:text-sm font-medium text-slate-700"
+                  className="rounded-2xl border border-[#E3E1DC] bg-[#FAFAF7] px-3 py-2 text-xs sm:text-sm font-medium text-[#4D4F4A]"
                 >
                   {categories.map((c) => (
                     <option key={c} value={c}>
@@ -771,7 +771,7 @@ export default function UniversalInventoryPage() {
                 <select
                   value={selectedStockStatus}
                   onChange={(e: any) => setSelectedStockStatus(e.target.value)}
-                  className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs sm:text-sm font-medium text-slate-700"
+                  className="rounded-2xl border border-[#E3E1DC] bg-[#FAFAF7] px-3 py-2 text-xs sm:text-sm font-medium text-[#4D4F4A]"
                 >
                   <option value="ALL">All Stock Levels</option>
                   <option value="LOW_STOCK">Low Stock Alert</option>
@@ -782,16 +782,16 @@ export default function UniversalInventoryPage() {
             </div>
 
             {finishes.length > 1 && (
-              <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-slate-100">
-                <span className="text-[11px] font-semibold text-slate-400 mr-1">Variants:</span>
+              <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-[#ECEAE4]">
+                <span className="text-[11px] font-semibold text-[#8E908A] mr-1">Variants:</span>
                 {finishes.map((fin) => (
                   <button
                     key={fin}
                     onClick={() => setSelectedFinish(fin)}
                     className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors ${
                       selectedFinish === fin
-                        ? "bg-blue-600 text-white font-semibold"
-                        : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                        ?"bg-[#3A6B4C] text-white font-semibold"
+                        :"bg-[#EAE8E3] text-[#5B5D57] hover:bg-[#E3E1DC]"
                     }`}
                   >
                     {fin === "ALL" ? "All Variants" : fin}
@@ -826,10 +826,10 @@ export default function UniversalInventoryPage() {
                   </TableRow>
                 ) : filteredItems.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={9} className="text-center py-12 text-slate-400">
-                      <Package className="mx-auto h-8 w-8 text-slate-300 mb-2" />
-                      <p className="font-medium text-slate-700">No matching products found</p>
-                      <p className="text-xs text-slate-400 mt-1">Try adjusting your filters or search keywords</p>
+                    <TableCell colSpan={9} className="text-center py-12 text-[#8E908A]">
+                      <Package className="mx-auto h-8 w-8 text-[#C5C3BC] mb-2"/>
+                      <p className="font-medium text-[#4D4F4A]">No matching products found</p>
+                      <p className="text-xs text-[#8E908A] mt-1">Try adjusting your filters or search keywords</p>
                     </TableCell>
                   </TableRow>
                 ) : (
@@ -839,16 +839,16 @@ export default function UniversalInventoryPage() {
                     const available = item.availableStock ?? Math.max(0, physical - reserved);
 
                     return (
-                      <TableRow key={item.id} className="hover:bg-slate-50/70 transition-colors">
+                      <TableRow key={item.id} className="hover:bg-[#F3F1EC] transition-colors">
                         <TableCell>
-                          <div className="font-semibold text-slate-900">{item.productName}</div>
+                          <div className="font-semibold text-[#1A1B19]">{item.productName}</div>
                           <div className="flex items-center gap-1.5 mt-0.5">
-                            <span className="font-mono text-[11px] text-blue-600 font-semibold">{item.sku}</span>
-                            <span className="text-slate-300">•</span>
-                            <span className="text-[11px] text-slate-500 font-medium">{item.brand}</span>
+                            <span className="font-mono text-[11px] text-[#3A6B4C] font-semibold">{item.sku}</span>
+                            <span className="text-[#C5C3BC]">•</span>
+                            <span className="text-[11px] text-[#757771] font-medium">{item.brand}</span>
                           </div>
                           {item.model && (
-                            <span className="inline-block mt-1 text-[11px] text-slate-500 italic">
+                            <span className="inline-block mt-1 text-[11px] text-[#757771] italic">
                               Model: {item.model}
                             </span>
                           )}
@@ -857,14 +857,14 @@ export default function UniversalInventoryPage() {
                         <TableCell>
                           <div className="flex flex-col gap-1 items-start">
                             {item.colorFinish ? (
-                              <span className="inline-flex items-center rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700 border border-slate-200">
+                              <span className="inline-flex items-center rounded-md bg-[#EAE8E3] px-2 py-0.5 text-[11px] font-semibold text-[#4D4F4A] border border-[#E3E1DC]">
                                 {item.colorFinish}
                               </span>
                             ) : (
-                              <span className="text-xs text-slate-400">-</span>
+                              <span className="text-xs text-[#8E908A]">-</span>
                             )}
                             {item.size && (
-                              <span className="text-[11px] text-slate-500 font-mono">
+                              <span className="text-[11px] text-[#757771] font-mono">
                                 Size: {item.size}
                               </span>
                             )}
@@ -872,26 +872,26 @@ export default function UniversalInventoryPage() {
                         </TableCell>
 
                         <TableCell>
-                          <div className="font-mono text-xs text-slate-800 font-semibold">
+                          <div className="font-mono text-xs text-[#1A1B19] font-semibold">
                             HSN {item.hsnCode}
                           </div>
-                          <span className="text-[11px] text-slate-400">GST {item.gstRate}%</span>
+                          <span className="text-[11px] text-[#8E908A]">GST {item.gstRate}%</span>
                         </TableCell>
 
                         <TableCell className="text-right">
                           {item.purchasePrice !== null ? (
-                            <span className="text-xs text-slate-600 font-medium">
+                            <span className="text-xs text-[#5B5D57] font-medium">
                               {formatINR(item.purchasePrice)}
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1 text-[11px] text-slate-400 italic">
-                              <EyeOff className="h-3 w-3" /> [Hidden]
+                            <span className="inline-flex items-center gap-1 text-[11px] text-[#8E908A] italic">
+                              <EyeOff className="h-3 w-3"/> [Hidden]
                             </span>
                           )}
                         </TableCell>
 
                         <TableCell className="text-right">
-                          <div className="font-bold text-slate-900 text-sm">
+                          <div className="font-bold text-[#1A1B19] text-sm">
                             {formatINR(item.sellingPrice)}
                           </div>
                           {item.margin !== null && (
@@ -902,7 +902,7 @@ export default function UniversalInventoryPage() {
                         </TableCell>
 
                         {/* Physical Stock */}
-                        <TableCell className="text-center font-mono text-xs font-semibold text-slate-800">
+                        <TableCell className="text-center font-mono text-xs font-semibold text-[#1A1B19]">
                           {physical} {item.uom}
                         </TableCell>
 
@@ -922,7 +922,7 @@ export default function UniversalInventoryPage() {
                                 : "bg-emerald-50 text-emerald-700 border border-emerald-200"
                             }`}
                           >
-                            {available <= item.minStockAlert && <AlertTriangle className="h-3 w-3" />}
+                            {available <= item.minStockAlert && <AlertTriangle className="h-3 w-3"/>}
                             {available} {item.uom}
                           </span>
                         </TableCell>
@@ -941,9 +941,9 @@ export default function UniversalInventoryPage() {
                                 setAdjustmentError("");
                                 setIsAdjustModalOpen(true);
                               }}
-                              className="h-7 text-xs border-slate-200 text-blue-600 hover:bg-blue-50 font-semibold"
+                              className="h-7 text-xs border-[#E3E1DC] text-[#3A6B4C] hover:bg-[#EBF2ED] font-semibold"
                             >
-                              <ArrowUpDown className="mr-1 h-3 w-3" /> Adjust
+                              <ArrowUpDown className="mr-1 h-3 w-3"/> Adjust
                             </Button>
 
                             <Button
@@ -959,20 +959,20 @@ export default function UniversalInventoryPage() {
                                 });
                                 setIsTransferModalOpen(true);
                               }}
-                              className="h-7 text-xs border-slate-200 text-slate-600 hover:bg-slate-100"
+                              className="h-7 text-xs border-[#E3E1DC] text-[#5B5D57] hover:bg-[#EAE8E3]"
                               title="Transfer stock between warehouses"
                             >
-                              <ArrowRightLeft className="h-3 w-3 text-blue-600" />
+                              <ArrowRightLeft className="h-3 w-3 text-[#3A6B4C]"/>
                             </Button>
 
                             <Button
                               variant="outline"
                               size="sm"
                               onClick={() => handleOpenMovementHistory(item)}
-                              className="h-7 text-xs border-slate-200 text-slate-600 hover:bg-slate-100"
+                              className="h-7 text-xs border-[#E3E1DC] text-[#5B5D57] hover:bg-[#EAE8E3]"
                               title="View stock movement audit history"
                             >
-                              <History className="h-3 w-3" />
+                              <History className="h-3 w-3"/>
                             </Button>
                           </div>
                         </TableCell>
@@ -989,10 +989,10 @@ export default function UniversalInventoryPage() {
       {/* TAB 2: WAREHOUSES MANAGEMENT */}
       {activeTab === "warehouses" && (
         <div className="space-y-4">
-          <div className="flex items-center justify-between bg-white p-4 rounded-2xl border border-slate-200">
+          <div className="flex items-center justify-between bg-white p-4 rounded-2xl border border-[#E3E1DC]">
             <div>
-              <h2 className="text-lg font-bold text-slate-900">Inventory Locations & Warehouses</h2>
-              <p className="text-xs text-slate-500">
+              <h2 className="text-lg font-bold text-[#1A1B19]">Inventory Locations & Warehouses</h2>
+              <p className="text-xs text-[#757771]">
                 Manage physical storage facilities, central godowns, and shop counters
               </p>
             </div>
@@ -1003,9 +1003,9 @@ export default function UniversalInventoryPage() {
                 setIsAddWarehouseOpen(true);
               }}
               size="sm"
-              className="bg-blue-600 hover:bg-blue-700 text-xs font-semibold"
+              className="bg-[#3A6B4C] hover:bg-[#2E553D] text-xs font-semibold"
             >
-              <Plus className="mr-1.5 h-4 w-4" /> Add Warehouse
+              <Plus className="mr-1.5 h-4 w-4"/> Add Warehouse
             </Button>
           </div>
 
@@ -1013,38 +1013,38 @@ export default function UniversalInventoryPage() {
             {locationsList.map((loc: any) => (
               <div
                 key={loc.id}
-                className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-3 relative hover:border-blue-300 transition-colors"
+                className="rounded-3xl border border-[#E3E1DC] bg-[#FAFAF7] p-5 space-y-3 relative hover:border-[#A7C4B1] transition-colors"
               >
                 <div className="flex items-start justify-between">
                   <div>
                     <div className="flex items-center gap-1.5">
-                      <span className="font-bold text-slate-900 text-base">{loc.name}</span>
+                      <span className="font-bold text-[#1A1B19] text-base">{loc.name}</span>
                       {loc.isDefault && (
-                        <span className="rounded bg-blue-100 text-blue-700 text-[10px] font-bold px-1.5 py-0.5">
+                        <span className="rounded bg-[#EBF2ED] text-[#3A6B4C] text-[10px] font-bold px-1.5 py-0.5">
                           Default
                         </span>
                       )}
                     </div>
-                    {loc.code && <span className="font-mono text-xs text-slate-500 font-semibold">{loc.code}</span>}
+                    {loc.code && <span className="font-mono text-xs text-[#757771] font-semibold">{loc.code}</span>}
                   </div>
                   <span
                     className={`rounded-md px-2 py-0.5 text-[10px] font-semibold ${
-                      loc.isActive ? "bg-emerald-50 text-emerald-700 border border-emerald-200" : "bg-slate-100 text-slate-500 border border-slate-200"
+                      loc.isActive ?"bg-emerald-50 text-emerald-700 border border-emerald-200":"bg-[#EAE8E3] text-[#757771] border border-[#E3E1DC]"
                     }`}
                   >
                     {loc.isActive ? "Active" : "Archived"}
                   </span>
                 </div>
 
-                <div className="text-xs text-slate-600 space-y-1">
+                <div className="text-xs text-[#5B5D57] space-y-1">
                   <div>📍 Address: {loc.address || "Not specified"}</div>
-                  <div className="flex justify-between pt-2 border-t border-slate-100 font-medium">
-                    <span>SKUs: <strong className="text-slate-800">{loc.totalSkus || 0}</strong></span>
-                    <span>Total Stock: <strong className="text-slate-800">{loc.totalUnits || 0} units</strong></span>
+                  <div className="flex justify-between pt-2 border-t border-[#ECEAE4] font-medium">
+                    <span>SKUs: <strong className="text-[#1A1B19]">{loc.totalSkus || 0}</strong></span>
+                    <span>Total Stock: <strong className="text-[#1A1B19]">{loc.totalUnits || 0} units</strong></span>
                   </div>
                 </div>
 
-                <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                <div className="flex justify-end gap-2 pt-2 border-t border-[#ECEAE4]">
                   <Button
                     variant="outline"
                     size="sm"
@@ -1058,9 +1058,9 @@ export default function UniversalInventoryPage() {
                       });
                       setIsEditWarehouseOpen(true);
                     }}
-                    className="h-7 text-xs border-slate-200 text-slate-700 hover:bg-slate-50"
+                    className="h-7 text-xs border-[#E3E1DC] text-[#4D4F4A] hover:bg-[#F3F1EC]"
                   >
-                    <Edit3 className="mr-1 h-3 w-3" /> Edit
+                    <Edit3 className="mr-1 h-3 w-3"/> Edit
                   </Button>
                   <Button
                     variant="outline"
@@ -1069,7 +1069,7 @@ export default function UniversalInventoryPage() {
                     className="h-7 text-xs border-rose-200 text-rose-600 hover:bg-rose-50"
                     title="Safely archive location (requires 0 active stock)"
                   >
-                    <Archive className="mr-1 h-3 w-3" /> Archive
+                    <Archive className="mr-1 h-3 w-3"/> Archive
                   </Button>
                 </div>
               </div>
@@ -1081,10 +1081,10 @@ export default function UniversalInventoryPage() {
       {/* TAB 3: STOCK TRANSFERS */}
       {activeTab === "transfers" && (
         <div className="space-y-4">
-          <div className="flex items-center justify-between bg-white p-4 rounded-2xl border border-slate-200">
+          <div className="flex items-center justify-between bg-white p-4 rounded-2xl border border-[#E3E1DC]">
             <div>
-              <h2 className="text-lg font-bold text-slate-900">Warehouse Transfers Log</h2>
-              <p className="text-xs text-slate-500">
+              <h2 className="text-lg font-bold text-[#1A1B19]">Warehouse Transfers Log</h2>
+              <p className="text-xs text-[#757771]">
                 Traceable audit trail of inter-facility stock movements with immutable balances
               </p>
             </div>
@@ -1102,9 +1102,9 @@ export default function UniversalInventoryPage() {
                 setIsTransferModalOpen(true);
               }}
               size="sm"
-              className="bg-blue-600 hover:bg-blue-700 text-xs font-semibold"
+              className="bg-[#3A6B4C] hover:bg-[#2E553D] text-xs font-semibold"
             >
-              <ArrowRightLeft className="mr-1.5 h-4 w-4" /> New Transfer
+              <ArrowRightLeft className="mr-1.5 h-4 w-4"/> New Transfer
             </Button>
           </div>
 
@@ -1125,38 +1125,38 @@ export default function UniversalInventoryPage() {
               <TableBody>
                 {transfersData?.transfers?.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={8} className="text-center py-12 text-slate-400">
-                      <ArrowRightLeft className="mx-auto h-8 w-8 text-slate-300 mb-2" />
-                      <p className="font-medium text-slate-700">No stock transfers recorded yet</p>
-                      <p className="text-xs text-slate-400 mt-1">Execute your first inter-warehouse transfer above</p>
+                    <TableCell colSpan={8} className="text-center py-12 text-[#8E908A]">
+                      <ArrowRightLeft className="mx-auto h-8 w-8 text-[#C5C3BC] mb-2"/>
+                      <p className="font-medium text-[#4D4F4A]">No stock transfers recorded yet</p>
+                      <p className="text-xs text-[#8E908A] mt-1">Execute your first inter-warehouse transfer above</p>
                     </TableCell>
                   </TableRow>
                 ) : (
                   transfersData?.transfers?.map((t: any) => (
-                    <TableRow key={t.id} className="text-xs hover:bg-slate-50/70">
-                      <TableCell className="font-mono font-semibold text-blue-600">{t.transferId || t.id.slice(-6)}</TableCell>
-                      <TableCell className="font-semibold text-slate-800">{t.locationName}</TableCell>
+                    <TableRow key={t.id} className="text-xs hover:bg-[#F3F1EC]">
+                      <TableCell className="font-mono font-semibold text-[#3A6B4C]">{t.transferId || t.id.slice(-6)}</TableCell>
+                      <TableCell className="font-semibold text-[#1A1B19]">{t.locationName}</TableCell>
                       <TableCell>
-                        <div className="font-medium text-slate-900">{t.productName}</div>
-                        <div className="text-[11px] font-mono text-slate-500">{t.sku}</div>
+                        <div className="font-medium text-[#1A1B19]">{t.productName}</div>
+                        <div className="text-[11px] font-mono text-[#757771]">{t.sku}</div>
                       </TableCell>
                       <TableCell className="text-center">
                         <span
                           className={`rounded px-2 py-0.5 text-[10px] font-bold ${
-                            t.reason?.includes("IN") ? "bg-emerald-100 text-emerald-800" : "bg-blue-100 text-blue-800"
+                            t.reason?.includes("IN") ?"bg-emerald-100 text-emerald-800":"bg-[#EBF2ED] text-[#2E553D]"
                           }`}
                         >
                           {t.reason || t.type}
                         </span>
                       </TableCell>
-                      <TableCell className="text-right font-mono font-bold text-slate-900">
+                      <TableCell className="text-right font-mono font-bold text-[#1A1B19]">
                         {t.quantity} {t.uom}
                       </TableCell>
-                      <TableCell className="text-right font-mono font-semibold text-slate-600">
+                      <TableCell className="text-right font-mono font-semibold text-[#5B5D57]">
                         {t.balanceAfter} {t.uom}
                       </TableCell>
-                      <TableCell className="text-slate-500 italic max-w-xs truncate">{t.notes || "—"}</TableCell>
-                      <TableCell className="text-slate-400 font-mono">
+                      <TableCell className="text-[#757771] italic max-w-xs truncate">{t.notes ||"—"}</TableCell>
+                      <TableCell className="text-[#8E908A] font-mono">
                         {new Date(t.createdAt).toLocaleDateString()}
                       </TableCell>
                     </TableRow>
@@ -1171,17 +1171,17 @@ export default function UniversalInventoryPage() {
       {/* TAB 4: LOW STOCK & REORDERS */}
       {activeTab === "low-stock" && (
         <div className="space-y-4">
-          <div className="flex items-center justify-between bg-white p-4 rounded-2xl border border-slate-200">
+          <div className="flex items-center justify-between bg-white p-4 rounded-2xl border border-[#E3E1DC]">
             <div>
-              <h2 className="text-lg font-bold text-slate-900">Low Stock & Intelligent Reorders</h2>
-              <p className="text-xs text-slate-500">
+              <h2 className="text-lg font-bold text-[#1A1B19]">Low Stock & Intelligent Reorders</h2>
+              <p className="text-xs text-[#757771]">
                 Monitors physical on-hand vs reserved commitments, identifying stockouts and replenishment quantities
               </p>
             </div>
             <select
               value={selectedLocation}
               onChange={(e) => setSelectedLocation(e.target.value)}
-              className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-blue-700 bg-blue-50/50"
+              className="rounded-2xl border border-[#E3E1DC] bg-[#FAFAF7] px-3 py-2 text-xs font-semibold text-[#3A6B4C] bg-[#EBF2ED]"
             >
               <option value="ALL">🏢 All Warehouses</option>
               {locationsList.map((loc: any) => (
@@ -1201,7 +1201,7 @@ export default function UniversalInventoryPage() {
                   <TableHead className="text-right">Reserved Stock</TableHead>
                   <TableHead className="text-right">Available Stock</TableHead>
                   <TableHead className="text-right">Safety Threshold</TableHead>
-                  <TableHead className="text-center font-bold text-blue-700">Recommended Reorder</TableHead>
+                  <TableHead className="text-center font-bold text-[#3A6B4C]">Recommended Reorder</TableHead>
                   <TableHead className="text-center">Status</TableHead>
                   <TableHead className="text-center">Action</TableHead>
                 </TableRow>
@@ -1209,18 +1209,18 @@ export default function UniversalInventoryPage() {
               <TableBody>
                 {lowStockData?.lowStockItems?.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={8} className="text-center py-12 text-slate-400">
-                      <CheckCircle2 className="mx-auto h-8 w-8 text-emerald-500 mb-2" />
-                      <p className="font-medium text-slate-700">All stock levels are healthy!</p>
-                      <p className="text-xs text-slate-400 mt-1">No items are currently below their minimum safety thresholds.</p>
+                    <TableCell colSpan={8} className="text-center py-12 text-[#8E908A]">
+                      <CheckCircle2 className="mx-auto h-8 w-8 text-emerald-500 mb-2"/>
+                      <p className="font-medium text-[#4D4F4A]">All stock levels are healthy!</p>
+                      <p className="text-xs text-[#8E908A] mt-1">No items are currently below their minimum safety thresholds.</p>
                     </TableCell>
                   </TableRow>
                 ) : (
                   lowStockData?.lowStockItems?.map((ls: any) => (
-                    <TableRow key={ls.variantId} className="text-xs hover:bg-slate-50/70">
+                    <TableRow key={ls.variantId} className="text-xs hover:bg-[#F3F1EC]">
                       <TableCell>
-                        <div className="font-semibold text-slate-900">{ls.productName}</div>
-                        <div className="font-mono text-[11px] text-blue-600 font-semibold">{ls.sku}</div>
+                        <div className="font-semibold text-[#1A1B19]">{ls.productName}</div>
+                        <div className="font-mono text-[11px] text-[#3A6B4C] font-semibold">{ls.sku}</div>
                       </TableCell>
                       <TableCell className="text-right font-mono font-semibold">{ls.physicalStock} {ls.uom}</TableCell>
                       <TableCell className="text-right font-mono text-amber-600 font-semibold">
@@ -1229,9 +1229,9 @@ export default function UniversalInventoryPage() {
                       <TableCell className="text-right font-mono font-bold text-rose-600">
                         {ls.availableStock} {ls.uom}
                       </TableCell>
-                      <TableCell className="text-right font-mono text-slate-500">{ls.threshold} {ls.uom}</TableCell>
+                      <TableCell className="text-right font-mono text-[#757771]">{ls.threshold} {ls.uom}</TableCell>
                       <TableCell className="text-center">
-                        <span className="rounded-md bg-blue-100 px-2.5 py-1 text-xs font-bold text-blue-800">
+                        <span className="rounded-md bg-[#EBF2ED] px-2.5 py-1 text-xs font-bold text-[#2E553D]">
                           +{ls.suggestedReorder} {ls.uom}
                         </span>
                       </TableCell>
@@ -1257,7 +1257,7 @@ export default function UniversalInventoryPage() {
                               setIsAdjustModalOpen(true);
                             }
                           }}
-                          className="h-7 text-xs border-slate-200 text-blue-600 font-semibold"
+                          className="h-7 text-xs border-[#E3E1DC] text-[#3A6B4C] font-semibold"
                         >
                           Replenish
                         </Button>
@@ -1274,10 +1274,10 @@ export default function UniversalInventoryPage() {
       {/* TAB 5: STOCK RESERVATIONS */}
       {activeTab === "reservations" && (
         <div className="space-y-4">
-          <div className="flex items-center justify-between bg-white p-4 rounded-2xl border border-slate-200">
+          <div className="flex items-center justify-between bg-white p-4 rounded-2xl border border-[#E3E1DC]">
             <div>
-              <h2 className="text-lg font-bold text-slate-900">Stock Reservations</h2>
-              <p className="text-xs text-slate-500">
+              <h2 className="text-lg font-bold text-[#1A1B19]">Stock Reservations</h2>
+              <p className="text-xs text-[#757771]">
                 Pending order allocations preventing overselling before invoice finalization
               </p>
             </div>
@@ -1295,9 +1295,9 @@ export default function UniversalInventoryPage() {
                 setIsReserveModalOpen(true);
               }}
               size="sm"
-              className="bg-blue-600 hover:bg-blue-700 text-xs font-semibold"
+              className="bg-[#3A6B4C] hover:bg-[#2E553D] text-xs font-semibold"
             >
-              <BookmarkCheck className="mr-1.5 h-4 w-4" /> New Reservation
+              <BookmarkCheck className="mr-1.5 h-4 w-4"/> New Reservation
             </Button>
           </div>
 
@@ -1318,23 +1318,23 @@ export default function UniversalInventoryPage() {
               <TableBody>
                 {reservationsData?.reservations?.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={8} className="text-center py-12 text-slate-400">
-                      <BookmarkCheck className="mx-auto h-8 w-8 text-slate-300 mb-2" />
-                      <p className="font-medium text-slate-700">No stock reservations on file</p>
-                      <p className="text-xs text-slate-400 mt-1">Reserve inventory for sales orders or estimates above</p>
+                    <TableCell colSpan={8} className="text-center py-12 text-[#8E908A]">
+                      <BookmarkCheck className="mx-auto h-8 w-8 text-[#C5C3BC] mb-2"/>
+                      <p className="font-medium text-[#4D4F4A]">No stock reservations on file</p>
+                      <p className="text-xs text-[#8E908A] mt-1">Reserve inventory for sales orders or estimates above</p>
                     </TableCell>
                   </TableRow>
                 ) : (
                   reservationsData?.reservations?.map((r: any) => (
-                    <TableRow key={r.id} className="text-xs hover:bg-slate-50/70">
-                      <TableCell className="font-mono font-semibold text-slate-800">
+                    <TableRow key={r.id} className="text-xs hover:bg-[#F3F1EC]">
+                      <TableCell className="font-mono font-semibold text-[#1A1B19]">
                         {r.referenceType}: {r.referenceId}
                       </TableCell>
                       <TableCell>
-                        <div className="font-semibold text-slate-900">{r.variant?.name || "Standard Item"}</div>
-                        <div className="font-mono text-[11px] text-blue-600">{r.variant?.sku}</div>
+                        <div className="font-semibold text-[#1A1B19]">{r.variant?.name ||"Standard Item"}</div>
+                        <div className="font-mono text-[11px] text-[#3A6B4C]">{r.variant?.sku}</div>
                       </TableCell>
-                      <TableCell className="text-slate-600">{r.location?.name || "All Locations"}</TableCell>
+                      <TableCell className="text-[#5B5D57]">{r.location?.name ||"All Locations"}</TableCell>
                       <TableCell className="text-right font-mono font-bold text-amber-600">
                         {r.quantity} {r.variant?.product?.uom}
                       </TableCell>
@@ -1344,15 +1344,15 @@ export default function UniversalInventoryPage() {
                             r.status === "CONFIRMED"
                               ? "bg-emerald-100 text-emerald-800"
                               : r.status === "RELEASED"
-                              ? "bg-slate-100 text-slate-500"
-                              : "bg-blue-100 text-blue-800"
+                              ?"bg-[#EAE8E3] text-[#757771]"
+                              :"bg-[#EBF2ED] text-[#2E553D]"
                           }`}
                         >
                           {r.status}
                         </span>
                       </TableCell>
-                      <TableCell className="text-slate-500 italic max-w-xs truncate">{r.notes || "—"}</TableCell>
-                      <TableCell className="text-slate-400 font-mono">
+                      <TableCell className="text-[#757771] italic max-w-xs truncate">{r.notes ||"—"}</TableCell>
+                      <TableCell className="text-[#8E908A] font-mono">
                         {new Date(r.createdAt).toLocaleDateString()}
                       </TableCell>
                       <TableCell className="text-center">
@@ -1387,15 +1387,15 @@ export default function UniversalInventoryPage() {
       >
         {adjustingItem && (
           <div className="space-y-4 pt-2">
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-              <div className="font-semibold text-slate-800">{adjustingItem.productName}</div>
-              <div className="text-xs text-slate-500 mt-0.5">
-                SKU: <span className="font-mono font-bold text-slate-700">{adjustingItem.sku}</span> • Model:{" "}
+            <div className="rounded-xl border border-[#E3E1DC] bg-[#F3F1EC] p-3">
+              <div className="font-semibold text-[#1A1B19]">{adjustingItem.productName}</div>
+              <div className="text-xs text-[#757771] mt-0.5">
+                SKU: <span className="font-mono font-bold text-[#4D4F4A]">{adjustingItem.sku}</span> • Model:{""}
                 {adjustingItem.model || "Standard"}
               </div>
               <div className="mt-2 flex items-center justify-between text-xs font-semibold">
-                <span className="text-slate-500">Current Stock:</span>
-                <span className="text-slate-900 font-bold">
+                <span className="text-[#757771]">Current Stock:</span>
+                <span className="text-[#1A1B19] font-bold">
                   {adjustingItem.currentStock} {adjustingItem.uom}
                 </span>
               </div>
@@ -1408,13 +1408,13 @@ export default function UniversalInventoryPage() {
             )}
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">
                 Warehouse Location (Optional)
               </label>
               <select
                 value={adjustmentLocationId}
                 onChange={(e) => setAdjustmentLocationId(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700"
+                className="w-full rounded-xl border border-[#DCD9D0] bg-white px-3 py-2 text-xs font-medium text-[#4D4F4A]"
               >
                 <option value="">Default Location</option>
                 {locationsList.map((loc: any) => (
@@ -1426,7 +1426,7 @@ export default function UniversalInventoryPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">
                 Quantity Delta ({adjustingItem.uom})
               </label>
               <div className="flex items-center gap-2">
@@ -1437,20 +1437,20 @@ export default function UniversalInventoryPage() {
                   onChange={(e) => setAdjustmentDelta(parseFloat(e.target.value) || 0)}
                   placeholder="Enter positive or negative quantity"
                 />
-                <div className="text-xs text-slate-500 font-semibold whitespace-nowrap">
-                  New: <span className="font-mono text-slate-900">{adjustingItem.currentStock + adjustmentDelta}</span>
+                <div className="text-xs text-[#757771] font-semibold whitespace-nowrap">
+                  New: <span className="font-mono text-[#1A1B19]">{adjustingItem.currentStock + adjustmentDelta}</span>
                 </div>
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">
                 Audit Reason *
               </label>
               <select
                 value={adjustmentReason}
                 onChange={(e: any) => setAdjustmentReason(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700"
+                className="w-full rounded-xl border border-[#DCD9D0] bg-white px-3 py-2 text-xs font-medium text-[#4D4F4A]"
               >
                 <option value="AUDIT_CORRECTION">Audit Correction (Physical Count Discrepancy)</option>
                 <option value="OPENING_STOCK">Opening Stock Batch</option>
@@ -1462,7 +1462,7 @@ export default function UniversalInventoryPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">
                 Adjustment Notes (Optional)
               </label>
               <Input
@@ -1473,7 +1473,7 @@ export default function UniversalInventoryPage() {
               />
             </div>
 
-            <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
+            <div className="flex justify-end gap-2 pt-2 border-t border-[#ECEAE4]">
               <Button
                 variant="outline"
                 size="sm"
@@ -1487,7 +1487,7 @@ export default function UniversalInventoryPage() {
               <Button
                 size="sm"
                 onClick={handleApplyAdjustment}
-                className="bg-blue-600 hover:bg-blue-700 font-semibold"
+                className="bg-[#3A6B4C] hover:bg-[#2E553D] font-semibold"
               >
                 Save Adjustment & Log Ledger
               </Button>
@@ -1510,7 +1510,7 @@ export default function UniversalInventoryPage() {
           )}
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Location Name *</label>
+            <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">Location Name *</label>
             <Input
               required
               value={warehouseForm.name}
@@ -1520,7 +1520,7 @@ export default function UniversalInventoryPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Warehouse Code</label>
+            <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">Warehouse Code</label>
             <Input
               value={warehouseForm.code}
               onChange={(e) => setWarehouseForm({ ...warehouseForm, code: e.target.value })}
@@ -1529,7 +1529,7 @@ export default function UniversalInventoryPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Address / Landmark</label>
+            <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">Address / Landmark</label>
             <Input
               value={warehouseForm.address}
               onChange={(e) => setWarehouseForm({ ...warehouseForm, address: e.target.value })}
@@ -1543,18 +1543,18 @@ export default function UniversalInventoryPage() {
               id="wh-default"
               checked={warehouseForm.isDefault}
               onChange={(e) => setWarehouseForm({ ...warehouseForm, isDefault: e.target.checked })}
-              className="rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+              className="rounded border-[#DCD9D0] text-[#3A6B4C] focus:ring-[#3A6B4C]/20"
             />
-            <label htmlFor="wh-default" className="text-xs text-slate-700 font-medium">
+            <label htmlFor="wh-default" className="text-xs text-[#4D4F4A] font-medium">
               Set as primary default location for this tenant
             </label>
           </div>
 
-          <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <div className="flex justify-end gap-2 pt-2 border-t border-[#ECEAE4]">
             <Button variant="outline" size="sm" type="button" onClick={() => setIsAddWarehouseOpen(false)}>
               Cancel
             </Button>
-            <Button type="submit" size="sm" className="bg-blue-600 hover:bg-blue-700 font-semibold">
+            <Button type="submit" size="sm" className="bg-[#3A6B4C] hover:bg-[#2E553D] font-semibold">
               Create Warehouse
             </Button>
           </div>
@@ -1578,7 +1578,7 @@ export default function UniversalInventoryPage() {
           )}
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Location Name *</label>
+            <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">Location Name *</label>
             <Input
               required
               value={warehouseForm.name}
@@ -1587,7 +1587,7 @@ export default function UniversalInventoryPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Warehouse Code</label>
+            <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">Warehouse Code</label>
             <Input
               value={warehouseForm.code}
               onChange={(e) => setWarehouseForm({ ...warehouseForm, code: e.target.value })}
@@ -1595,7 +1595,7 @@ export default function UniversalInventoryPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Address</label>
+            <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">Address</label>
             <Input
               value={warehouseForm.address}
               onChange={(e) => setWarehouseForm({ ...warehouseForm, address: e.target.value })}
@@ -1608,14 +1608,14 @@ export default function UniversalInventoryPage() {
               id="wh-edit-default"
               checked={warehouseForm.isDefault}
               onChange={(e) => setWarehouseForm({ ...warehouseForm, isDefault: e.target.checked })}
-              className="rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+              className="rounded border-[#DCD9D0] text-[#3A6B4C] focus:ring-[#3A6B4C]/20"
             />
-            <label htmlFor="wh-edit-default" className="text-xs text-slate-700 font-medium">
+            <label htmlFor="wh-edit-default" className="text-xs text-[#4D4F4A] font-medium">
               Set as primary default location
             </label>
           </div>
 
-          <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <div className="flex justify-end gap-2 pt-2 border-t border-[#ECEAE4]">
             <Button
               variant="outline"
               size="sm"
@@ -1627,7 +1627,7 @@ export default function UniversalInventoryPage() {
             >
               Cancel
             </Button>
-            <Button type="submit" size="sm" className="bg-blue-600 hover:bg-blue-700 font-semibold">
+            <Button type="submit" size="sm" className="bg-[#3A6B4C] hover:bg-[#2E553D] font-semibold">
               Save Changes
             </Button>
           </div>
@@ -1654,12 +1654,12 @@ export default function UniversalInventoryPage() {
 
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Source Warehouse *</label>
+              <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">Source Warehouse *</label>
               <select
                 required
                 value={transferForm.sourceLocationId}
                 onChange={(e) => setTransferForm({ ...transferForm, sourceLocationId: e.target.value })}
-                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700"
+                className="w-full rounded-xl border border-[#DCD9D0] bg-white px-3 py-2 text-xs font-medium text-[#4D4F4A]"
               >
                 <option value="">Select Source Location</option>
                 {locationsList.map((loc: any) => (
@@ -1671,12 +1671,12 @@ export default function UniversalInventoryPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Destination Warehouse *</label>
+              <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">Destination Warehouse *</label>
               <select
                 required
                 value={transferForm.destinationLocationId}
                 onChange={(e) => setTransferForm({ ...transferForm, destinationLocationId: e.target.value })}
-                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700"
+                className="w-full rounded-xl border border-[#DCD9D0] bg-white px-3 py-2 text-xs font-medium text-[#4D4F4A]"
               >
                 <option value="">Select Destination Location</option>
                 {locationsList.map((loc: any) => (
@@ -1689,12 +1689,12 @@ export default function UniversalInventoryPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Product Variant *</label>
+            <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">Product Variant *</label>
             <select
               required
               value={transferForm.variantId}
               onChange={(e) => setTransferForm({ ...transferForm, variantId: e.target.value })}
-              className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700"
+              className="w-full rounded-xl border border-[#DCD9D0] bg-white px-3 py-2 text-xs font-medium text-[#4D4F4A]"
             >
               <option value="">Select Item to Transfer</option>
               {items.map((it) => (
@@ -1706,7 +1706,7 @@ export default function UniversalInventoryPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Transfer Quantity *</label>
+            <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">Transfer Quantity *</label>
             <Input
               required
               type="number"
@@ -1718,7 +1718,7 @@ export default function UniversalInventoryPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Transfer Notes (Optional)</label>
+            <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">Transfer Notes (Optional)</label>
             <Input
               value={transferForm.notes}
               onChange={(e) => setTransferForm({ ...transferForm, notes: e.target.value })}
@@ -1726,11 +1726,11 @@ export default function UniversalInventoryPage() {
             />
           </div>
 
-          <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <div className="flex justify-end gap-2 pt-2 border-t border-[#ECEAE4]">
             <Button variant="outline" size="sm" type="button" onClick={() => setIsTransferModalOpen(false)}>
               Cancel
             </Button>
-            <Button type="submit" size="sm" className="bg-blue-600 hover:bg-blue-700 font-semibold">
+            <Button type="submit" size="sm" className="bg-[#3A6B4C] hover:bg-[#2E553D] font-semibold">
               Execute Atomic Transfer
             </Button>
           </div>
@@ -1751,12 +1751,12 @@ export default function UniversalInventoryPage() {
           )}
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Product Variant *</label>
+            <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">Product Variant *</label>
             <select
               required
               value={reserveForm.variantId}
               onChange={(e) => setReserveForm({ ...reserveForm, variantId: e.target.value })}
-              className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700"
+              className="w-full rounded-xl border border-[#DCD9D0] bg-white px-3 py-2 text-xs font-medium text-[#4D4F4A]"
             >
               <option value="">Select Variant</option>
               {items.map((it) => (
@@ -1768,11 +1768,11 @@ export default function UniversalInventoryPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Warehouse (Optional)</label>
+            <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">Warehouse (Optional)</label>
             <select
               value={reserveForm.locationId}
               onChange={(e) => setReserveForm({ ...reserveForm, locationId: e.target.value })}
-              className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700"
+              className="w-full rounded-xl border border-[#DCD9D0] bg-white px-3 py-2 text-xs font-medium text-[#4D4F4A]"
             >
               <option value="">All Warehouses</option>
               {locationsList.map((loc: any) => (
@@ -1785,7 +1785,7 @@ export default function UniversalInventoryPage() {
 
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Quantity *</label>
+              <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">Quantity *</label>
               <Input
                 required
                 type="number"
@@ -1796,7 +1796,7 @@ export default function UniversalInventoryPage() {
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Reference ID *</label>
+              <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">Reference ID *</label>
               <Input
                 required
                 value={reserveForm.referenceId}
@@ -1806,7 +1806,7 @@ export default function UniversalInventoryPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Notes (Optional)</label>
+            <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">Notes (Optional)</label>
             <Input
               value={reserveForm.notes}
               onChange={(e) => setReserveForm({ ...reserveForm, notes: e.target.value })}
@@ -1814,11 +1814,11 @@ export default function UniversalInventoryPage() {
             />
           </div>
 
-          <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <div className="flex justify-end gap-2 pt-2 border-t border-[#ECEAE4]">
             <Button variant="outline" size="sm" type="button" onClick={() => setIsReserveModalOpen(false)}>
               Cancel
             </Button>
-            <Button type="submit" size="sm" className="bg-blue-600 hover:bg-blue-700 font-semibold">
+            <Button type="submit" size="sm" className="bg-[#3A6B4C] hover:bg-[#2E553D] font-semibold">
               Confirm Reservation
             </Button>
           </div>
@@ -1836,23 +1836,23 @@ export default function UniversalInventoryPage() {
       >
         <div className="space-y-4 pt-2">
           {historyItem && (
-            <div className="text-xs text-slate-500">
-              SKU: <span className="font-mono font-bold text-slate-800">{historyItem.sku}</span> •
+            <div className="text-xs text-[#757771]">
+              SKU: <span className="font-mono font-bold text-[#1A1B19]">{historyItem.sku}</span> •
               Current Stock:{" "}
               <span className="font-bold text-emerald-600">{historyItem.currentStock} {historyItem.uom}</span>
             </div>
           )}
 
           {isLoadingMovements ? (
-            <div className="py-8 text-center text-xs text-slate-400">Loading ledger movements...</div>
+            <div className="py-8 text-center text-xs text-[#8E908A]">Loading ledger movements...</div>
           ) : movementsList.length === 0 ? (
-            <div className="py-8 text-center text-xs text-slate-400">No stock movements recorded yet.</div>
+            <div className="py-8 text-center text-xs text-[#8E908A]">No stock movements recorded yet.</div>
           ) : (
             <div className="max-h-80 overflow-y-auto space-y-2 pr-1">
               {movementsList.map((m) => (
                 <div
                   key={m.id}
-                  className="rounded-xl border border-slate-100 bg-slate-50/80 p-3 text-xs space-y-1"
+                  className="rounded-xl border border-[#ECEAE4] bg-[#F3F1EC] p-3 text-xs space-y-1"
                 >
                   <div className="flex items-center justify-between font-semibold">
                     <span
@@ -1860,40 +1860,40 @@ export default function UniversalInventoryPage() {
                         m.type.includes("IN") || m.type === "PURCHASE"
                           ? "bg-emerald-100 text-emerald-800"
                           : m.type === "TRANSFER"
-                          ? "bg-blue-100 text-blue-800"
+                          ?"bg-[#EBF2ED] text-[#2E553D]"
                           : "bg-rose-100 text-rose-800"
                       }`}
                     >
                       {m.type}
                     </span>
-                    <span className="font-mono text-slate-500">
+                    <span className="font-mono text-[#757771]">
                       {new Date(m.createdAt).toLocaleDateString()}
                     </span>
                   </div>
-                  <div className="flex items-center justify-between text-slate-700">
+                  <div className="flex items-center justify-between text-[#4D4F4A]">
                     <span>
-                      Quantity: <strong className="font-mono">{m.quantity}</strong> (Balance:{" "}
+                      Quantity: <strong className="font-mono">{m.quantity}</strong> (Balance:{""}
                       <strong className="font-mono">{m.balanceAfter}</strong>)
                     </span>
                     {m.unitCost !== null && (
-                      <span className="text-slate-500">Cost: {formatINR(m.unitCost)}</span>
+                      <span className="text-[#757771]">Cost: {formatINR(m.unitCost)}</span>
                     )}
                   </div>
-                  <div className="text-[11px] text-slate-600 font-medium">
+                  <div className="text-[11px] text-[#5B5D57] font-medium">
                     Warehouse: {m.locationName || "Default Warehouse"}
                   </div>
                   {m.reason && (
-                    <div className="text-[11px] text-slate-500">
-                      Reason: <span className="font-medium text-slate-700">{m.reason}</span>
+                    <div className="text-[11px] text-[#757771]">
+                      Reason: <span className="font-medium text-[#4D4F4A]">{m.reason}</span>
                     </div>
                   )}
-                  {m.notes && <div className="text-[11px] text-slate-400 italic">Notes: {m.notes}</div>}
+                  {m.notes && <div className="text-[11px] text-[#8E908A] italic">Notes: {m.notes}</div>}
                 </div>
               ))}
             </div>
           )}
 
-          <div className="flex justify-end pt-2 border-t border-slate-100">
+          <div className="flex justify-end pt-2 border-t border-[#ECEAE4]">
             <Button
               variant="outline"
               size="sm"
@@ -1915,7 +1915,7 @@ export default function UniversalInventoryPage() {
         title="Import Product Catalog CSV"
       >
         <div className="space-y-4 pt-2">
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-[#757771]">
             Paste CSV formatted data below with headers: <code>Product Name, SKU, Brand, Category, Model, Size, Finish, UOM, HSN, Tax, Cost, Price, MRP, Stock</code>
           </p>
 
@@ -1925,7 +1925,7 @@ export default function UniversalInventoryPage() {
             onChange={(e) => setCsvInput(e.target.value)}
             placeholder={`Product Name,SKU,Brand,Category,Model,Size,Finish,UOM,HSN Code,GST Rate,Purchase Cost,Selling Price,MRP,Current Stock,Min Stock Alert
 Wireless Optical Mouse,MOU-WL-01,Logitech,Electronics,M185,Standard,Black,PCS,8471,18,450,750,850,25,5`}
-            className="w-full rounded-xl border border-slate-200 p-2.5 font-mono text-xs focus:border-blue-500 focus:outline-none"
+            className="w-full rounded-xl border border-[#E3E1DC] p-2.5 font-mono text-xs focus:border-[#3A6B4C] focus:outline-none"
           />
 
           {importStatus && (
@@ -1941,21 +1941,21 @@ Wireless Optical Mouse,MOU-WL-01,Logitech,Electronics,M185,Standard,Black,PCS,84
           )}
 
           {importErrors.length > 0 && (
-            <div className="max-h-32 overflow-y-auto space-y-1 rounded-xl bg-slate-50 p-2 text-[11px] text-rose-600 font-mono">
+            <div className="max-h-32 overflow-y-auto space-y-1 rounded-xl bg-[#F3F1EC] p-2 text-[11px] text-rose-600 font-mono">
               {importErrors.map((err, i) => (
                 <div key={i}>• {err}</div>
               ))}
             </div>
           )}
 
-          <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <div className="flex justify-end gap-2 pt-2 border-t border-[#ECEAE4]">
             <Button variant="outline" size="sm" onClick={() => setIsImportModalOpen(false)}>
               Cancel
             </Button>
             <Button
               size="sm"
               onClick={handleImportCsv}
-              className="bg-blue-600 hover:bg-blue-700 font-semibold"
+              className="bg-[#3A6B4C] hover:bg-[#2E553D] font-semibold"
             >
               Start Validation & Import
             </Button>
@@ -1972,7 +1972,7 @@ Wireless Optical Mouse,MOU-WL-01,Logitech,Electronics,M185,Standard,Black,PCS,84
         <form onSubmit={handleCreateProduct} className="space-y-4 pt-2">
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="sm:col-span-2">
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">
                 Product Name *
               </label>
               <Input
@@ -1984,7 +1984,7 @@ Wireless Optical Mouse,MOU-WL-01,Logitech,Electronics,M185,Standard,Black,PCS,84
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">
                 SKU / Item Code *
               </label>
               <Input
@@ -1996,7 +1996,7 @@ Wireless Optical Mouse,MOU-WL-01,Logitech,Electronics,M185,Standard,Black,PCS,84
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">
                 Barcode / EAN
               </label>
               <Input
@@ -2007,7 +2007,7 @@ Wireless Optical Mouse,MOU-WL-01,Logitech,Electronics,M185,Standard,Black,PCS,84
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Brand</label>
+              <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">Brand</label>
               <Input
                 value={newItem.brand}
                 onChange={(e) => setNewItem({ ...newItem, brand: e.target.value })}
@@ -2016,7 +2016,7 @@ Wireless Optical Mouse,MOU-WL-01,Logitech,Electronics,M185,Standard,Black,PCS,84
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Category</label>
+              <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">Category</label>
               <Input
                 value={newItem.category}
                 onChange={(e) => setNewItem({ ...newItem, category: e.target.value })}
@@ -2025,7 +2025,7 @@ Wireless Optical Mouse,MOU-WL-01,Logitech,Electronics,M185,Standard,Black,PCS,84
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">
                 Model / Edition
               </label>
               <Input
@@ -2036,7 +2036,7 @@ Wireless Optical Mouse,MOU-WL-01,Logitech,Electronics,M185,Standard,Black,PCS,84
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Size / Dimension / Spec</label>
+              <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">Size / Dimension / Spec</label>
               <Input
                 value={newItem.size}
                 onChange={(e) => setNewItem({ ...newItem, size: e.target.value })}
@@ -2045,7 +2045,7 @@ Wireless Optical Mouse,MOU-WL-01,Logitech,Electronics,M185,Standard,Black,PCS,84
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Variant / Color / Attribute</label>
+              <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">Variant / Color / Attribute</label>
               <Input
                 value={newItem.colorFinish}
                 onChange={(e) => setNewItem({ ...newItem, colorFinish: e.target.value })}
@@ -2054,11 +2054,11 @@ Wireless Optical Mouse,MOU-WL-01,Logitech,Electronics,M185,Standard,Black,PCS,84
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Unit of Measure (UOM)</label>
+              <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">Unit of Measure (UOM)</label>
               <select
                 value={newItem.uom}
                 onChange={(e: any) => setNewItem({ ...newItem, uom: e.target.value })}
-                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700"
+                className="w-full rounded-xl border border-[#DCD9D0] bg-white px-3 py-2 text-xs font-medium text-[#4D4F4A]"
               >
                 <option value="PCS">PCS (Pieces / Units)</option>
                 <option value="SET">SET (Sets)</option>
@@ -2070,7 +2070,7 @@ Wireless Optical Mouse,MOU-WL-01,Logitech,Electronics,M185,Standard,Black,PCS,84
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Material / Body</label>
+              <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">Material / Body</label>
               <Input
                 value={newItem.material}
                 onChange={(e) => setNewItem({ ...newItem, material: e.target.value })}
@@ -2079,7 +2079,7 @@ Wireless Optical Mouse,MOU-WL-01,Logitech,Electronics,M185,Standard,Black,PCS,84
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Mounting Type</label>
+              <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">Mounting Type</label>
               <Input
                 value={newItem.mountingType}
                 onChange={(e) => setNewItem({ ...newItem, mountingType: e.target.value })}
@@ -2088,7 +2088,7 @@ Wireless Optical Mouse,MOU-WL-01,Logitech,Electronics,M185,Standard,Black,PCS,84
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Warranty (Years)</label>
+              <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">Warranty (Years)</label>
               <Input
                 value={newItem.warrantyDuration}
                 onChange={(e) => setNewItem({ ...newItem, warrantyDuration: e.target.value })}
@@ -2097,7 +2097,7 @@ Wireless Optical Mouse,MOU-WL-01,Logitech,Electronics,M185,Standard,Black,PCS,84
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">HSN Code</label>
+              <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">HSN Code</label>
               <Input
                 value={newItem.hsnCode}
                 onChange={(e) => setNewItem({ ...newItem, hsnCode: e.target.value })}
@@ -2106,7 +2106,7 @@ Wireless Optical Mouse,MOU-WL-01,Logitech,Electronics,M185,Standard,Black,PCS,84
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">GST Rate (%)</label>
+              <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">GST Rate (%)</label>
               <Input
                 type="number"
                 value={newItem.gstRate}
@@ -2116,7 +2116,7 @@ Wireless Optical Mouse,MOU-WL-01,Logitech,Electronics,M185,Standard,Black,PCS,84
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">
                 Purchase Cost (INR)
               </label>
               <Input
@@ -2128,7 +2128,7 @@ Wireless Optical Mouse,MOU-WL-01,Logitech,Electronics,M185,Standard,Black,PCS,84
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">
                 Selling Price (INR) *
               </label>
               <Input
@@ -2141,7 +2141,7 @@ Wireless Optical Mouse,MOU-WL-01,Logitech,Electronics,M185,Standard,Black,PCS,84
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">MRP (INR)</label>
+              <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">MRP (INR)</label>
               <Input
                 type="number"
                 value={newItem.mrp}
@@ -2151,7 +2151,7 @@ Wireless Optical Mouse,MOU-WL-01,Logitech,Electronics,M185,Standard,Black,PCS,84
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Opening Stock</label>
+              <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">Opening Stock</label>
               <Input
                 type="number"
                 step={["KG", "MTR"].includes(newItem.uom) ? "0.001" : "1"}
@@ -2162,7 +2162,7 @@ Wireless Optical Mouse,MOU-WL-01,Logitech,Electronics,M185,Standard,Black,PCS,84
             </div>
 
             <div className="sm:col-span-2">
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">
                 Min Stock Alert Level
               </label>
               <Input
@@ -2174,11 +2174,11 @@ Wireless Optical Mouse,MOU-WL-01,Logitech,Electronics,M185,Standard,Black,PCS,84
             </div>
           </div>
 
-          <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <div className="flex justify-end gap-2 pt-2 border-t border-[#ECEAE4]">
             <Button variant="outline" size="sm" type="button" onClick={() => setIsAddModalOpen(false)}>
               Cancel
             </Button>
-            <Button type="submit" size="sm" className="bg-blue-600 hover:bg-blue-700 font-semibold">
+            <Button type="submit" size="sm" className="bg-[#3A6B4C] hover:bg-[#2E553D] font-semibold">
               Save Product & Variant
             </Button>
           </div>

@@ -118,17 +118,17 @@ export default function BusinessIntelligencePage() {
       {/* Top Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-2xl font-bold tracking-tight text-[#1A1B19]">
             Business Intelligence & Analytics Cockpit
           </h1>
-          <p className="text-sm text-slate-500 mt-1">
+          <p className="text-sm text-[#757771] mt-1">
             Real-time multi-dimensional analytics, deterministic forecasting, margins, and decision intelligence.
           </p>
         </div>
 
         {/* Period Selector */}
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-lg border border-slate-200 bg-white p-0.5 text-xs font-medium">
+          <div className="inline-flex rounded-lg border border-[#E3E1DC] bg-white p-0.5 text-xs font-medium">
             {(
               [
                 { key: "daily", label: "Today" },
@@ -142,7 +142,7 @@ export default function BusinessIntelligencePage() {
                 key={p.key}
                 onClick={() => setPeriod(p.key)}
                 className={`px-3 py-1.5 rounded-md transition-colors ${
-                  period === p.key ? "bg-blue-600 text-white shadow-sm" : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+                  period === p.key ?"bg-[#3A6B4C] text-white shadow-sm":"text-[#5B5D57] hover:text-[#1A1B19] hover:bg-[#EAE8E3]"
                 }`}
               >
                 {p.label}
@@ -157,7 +157,7 @@ export default function BusinessIntelligencePage() {
             disabled={isExporting !== null}
             className="flex items-center gap-1.5"
           >
-            <Download className="w-4 h-4 text-slate-600" />
+            <Download className="w-4 h-4 text-[#5B5D57]"/>
             {isExporting ? "Exporting..." : "Export CSV"}
           </Button>
         </div>
@@ -167,7 +167,7 @@ export default function BusinessIntelligencePage() {
       {insights.some((i: any) => i.severity === "CRITICAL" || i.severity === "WARNING") && (
         <div className="p-4 rounded-xl bg-amber-50/80 border border-amber-200 text-amber-900 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0" />
+            <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0"/>
             <div>
               <span className="font-bold text-sm">
                 Smart Alert: {insights.find((i: any) => i.severity === "CRITICAL" || i.severity === "WARNING")?.title}
@@ -187,7 +187,7 @@ export default function BusinessIntelligencePage() {
       )}
 
       {/* Navigation Tabs */}
-      <div className="flex border-b border-slate-200 gap-2 overflow-x-auto">
+      <div className="flex border-b border-[#E3E1DC] gap-2 overflow-x-auto">
         {(
           [
             { key: "OVERVIEW", label: "Executive Cockpit", icon: BarChart3 },
@@ -209,11 +209,11 @@ export default function BusinessIntelligencePage() {
               onClick={() => setActiveTab(t.key)}
               className={`px-4 py-2.5 text-sm font-medium border-b-2 whitespace-nowrap transition-colors flex items-center gap-2 ${
                 activeTab === t.key
-                  ? "border-slate-900 text-slate-900"
-                  : "border-transparent text-slate-500 hover:text-slate-700"
+                  ?"border-slate-900 text-[#1A1B19]"
+                  :"border-transparent text-[#757771] hover:text-[#4D4F4A]"
               }`}
             >
-              <Icon className="w-4 h-4" />
+              <Icon className="w-4 h-4"/>
               {t.label}
             </button>
           );
@@ -225,15 +225,15 @@ export default function BusinessIntelligencePage() {
         <div className="space-y-6">
           {/* 12 Primary KPI Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-            <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-sm">
+            <div className="p-4 rounded-xl bg-white border border-[#E3E1DC] shadow-sm">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-slate-500 uppercase tracking-wider">Gross Sales</span>
+                <span className="text-xs font-medium text-[#757771]">Gross Sales</span>
                 <div className="p-2 rounded-lg bg-emerald-50 text-emerald-600">
-                  <TrendingUp className="w-4 h-4" />
+                  <TrendingUp className="w-4 h-4"/>
                 </div>
               </div>
               <div className="mt-3">
-                <div className="text-2xl font-bold text-slate-900">
+                <div className="text-2xl font-bold text-[#1A1B19]">
                   {formatINR(kpis?.totalSales?.value || 0)}
                 </div>
                 <div className="flex items-center gap-1 text-xs mt-1">
@@ -243,50 +243,50 @@ export default function BusinessIntelligencePage() {
                     }`}
                   >
                     {(kpis?.totalSales?.growthPercent || 0) >= 0 ? (
-                      <ArrowUpRight className="w-3.5 h-3.5" />
+                      <ArrowUpRight className="w-3.5 h-3.5"/>
                     ) : (
-                      <ArrowDownRight className="w-3.5 h-3.5" />
+                      <ArrowDownRight className="w-3.5 h-3.5"/>
                     )}
                     {Math.abs(kpis?.totalSales?.growthPercent || 0)}%
                   </span>
-                  <span className="text-slate-400">vs prior period</span>
+                  <span className="text-[#8E908A]">vs prior period</span>
                 </div>
               </div>
             </div>
 
-            <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-sm">
+            <div className="p-4 rounded-xl bg-white border border-[#E3E1DC] shadow-sm">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-slate-500 uppercase tracking-wider">Total Purchases</span>
-                <div className="p-2 rounded-lg bg-blue-50 text-blue-600">
-                  <Truck className="w-4 h-4" />
+                <span className="text-xs font-medium text-[#757771]">Total Purchases</span>
+                <div className="p-2 rounded-lg bg-[#EBF2ED] text-[#3A6B4C]">
+                  <Truck className="w-4 h-4"/>
                 </div>
               </div>
               <div className="mt-3">
-                <div className="text-2xl font-bold text-slate-900">
+                <div className="text-2xl font-bold text-[#1A1B19]">
                   {formatINR(kpis?.totalPurchases?.value || 0)}
                 </div>
-                <p className="text-xs text-slate-500 mt-1">{kpis?.totalSuppliers || 0} active vendors</p>
+                <p className="text-xs text-[#757771] mt-1">{kpis?.totalSuppliers || 0} active vendors</p>
               </div>
             </div>
 
-            <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-sm">
+            <div className="p-4 rounded-xl bg-white border border-[#E3E1DC] shadow-sm">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-slate-500 uppercase tracking-wider">Gross Profit</span>
+                <span className="text-xs font-medium text-[#757771]">Gross Profit</span>
                 <div className="p-2 rounded-lg bg-emerald-50 text-emerald-600">
-                  <Percent className="w-4 h-4" />
+                  <Percent className="w-4 h-4"/>
                 </div>
               </div>
               <div className="mt-3">
                 <div className="text-2xl font-bold text-emerald-600">
                   {formatINR(kpis?.grossProfit?.value || 0)}
                 </div>
-                <p className="text-xs text-slate-500 mt-1">Margin: {kpis?.grossProfit?.marginPercent || 0}%</p>
+                <p className="text-xs text-[#757771] mt-1">Margin: {kpis?.grossProfit?.marginPercent || 0}%</p>
               </div>
             </div>
 
-            <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-sm">
+            <div className="p-4 rounded-xl bg-white border border-[#E3E1DC] shadow-sm">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-slate-500 uppercase tracking-wider">Net Profit</span>
+                <span className="text-xs font-medium text-[#757771]">Net Profit</span>
                 <div
                   className={`p-2 rounded-lg ${
                     (kpis?.netProfit?.value || 0) >= 0
@@ -294,136 +294,136 @@ export default function BusinessIntelligencePage() {
                       : "bg-red-50 text-red-600"
                   }`}
                 >
-                  <DollarSign className="w-4 h-4" />
+                  <DollarSign className="w-4 h-4"/>
                 </div>
               </div>
               <div className="mt-3">
                 <div
                   className={`text-2xl font-bold ${
-                    (kpis?.netProfit?.value || 0) >= 0 ? "text-slate-900" : "text-red-600"
+                    (kpis?.netProfit?.value || 0) >= 0 ?"text-[#1A1B19]":"text-red-600"
                   }`}
                 >
                   {formatINR(kpis?.netProfit?.value || 0)}
                 </div>
-                <p className="text-xs text-slate-500 mt-1">Margin: {kpis?.netProfit?.marginPercent || 0}%</p>
+                <p className="text-xs text-[#757771] mt-1">Margin: {kpis?.netProfit?.marginPercent || 0}%</p>
               </div>
             </div>
 
-            <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-sm">
+            <div className="p-4 rounded-xl bg-white border border-[#E3E1DC] shadow-sm">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-slate-500 uppercase tracking-wider">Operating Expenses</span>
+                <span className="text-xs font-medium text-[#757771]">Operating Expenses</span>
                 <div className="p-2 rounded-lg bg-rose-50 text-rose-600">
-                  <TrendingDown className="w-4 h-4" />
+                  <TrendingDown className="w-4 h-4"/>
                 </div>
               </div>
               <div className="mt-3">
-                <div className="text-2xl font-bold text-slate-900">
+                <div className="text-2xl font-bold text-[#1A1B19]">
                   {formatINR(kpis?.totalExpenses?.value || 0)}
                 </div>
-                <p className="text-xs text-slate-500 mt-1">Overhead & operational</p>
+                <p className="text-xs text-[#757771] mt-1">Overhead & operational</p>
               </div>
             </div>
 
-            <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-sm">
+            <div className="p-4 rounded-xl bg-white border border-[#E3E1DC] shadow-sm">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-slate-500 uppercase tracking-wider">Receivables (AR)</span>
+                <span className="text-xs font-medium text-[#757771]">Receivables (AR)</span>
                 <div className="p-2 rounded-lg bg-amber-50 text-amber-600">
-                  <Clock className="w-4 h-4" />
+                  <Clock className="w-4 h-4"/>
                 </div>
               </div>
               <div className="mt-3">
                 <div className="text-2xl font-bold text-amber-600">
                   {formatINR(kpis?.outstandingReceivables || 0)}
                 </div>
-                <p className="text-xs text-slate-500 mt-1">Pending customer collections</p>
+                <p className="text-xs text-[#757771] mt-1">Pending customer collections</p>
               </div>
             </div>
 
-            <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-sm">
+            <div className="p-4 rounded-xl bg-white border border-[#E3E1DC] shadow-sm">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-slate-500 uppercase tracking-wider">Payables (AP)</span>
+                <span className="text-xs font-medium text-[#757771]">Payables (AP)</span>
                 <div className="p-2 rounded-lg bg-purple-50 text-purple-600">
-                  <Building2 className="w-4 h-4" />
+                  <Building2 className="w-4 h-4"/>
                 </div>
               </div>
               <div className="mt-3">
                 <div className="text-2xl font-bold text-purple-600">
                   {formatINR(kpis?.outstandingPayables || 0)}
                 </div>
-                <p className="text-xs text-slate-500 mt-1">Pending vendor settlements</p>
+                <p className="text-xs text-[#757771] mt-1">Pending vendor settlements</p>
               </div>
             </div>
 
-            <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-sm">
+            <div className="p-4 rounded-xl bg-white border border-[#E3E1DC] shadow-sm">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-slate-500 uppercase tracking-wider">Liquid Funds</span>
-                <div className="p-2 rounded-lg bg-blue-50 text-blue-600">
-                  <Wallet className="w-4 h-4" />
+                <span className="text-xs font-medium text-[#757771]">Liquid Funds</span>
+                <div className="p-2 rounded-lg bg-[#EBF2ED] text-[#3A6B4C]">
+                  <Wallet className="w-4 h-4"/>
                 </div>
               </div>
               <div className="mt-3">
-                <div className="text-2xl font-bold text-slate-900">
+                <div className="text-2xl font-bold text-[#1A1B19]">
                   {formatINR(kpis?.totalLiquidFunds || 0)}
                 </div>
-                <p className="text-xs text-slate-500 mt-1">
+                <p className="text-xs text-[#757771] mt-1">
                   Cash: {formatINR(kpis?.cashBalance || 0)} | Bank: {formatINR(kpis?.bankBalance || 0)}
                 </p>
               </div>
             </div>
 
-            <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-sm">
+            <div className="p-4 rounded-xl bg-white border border-[#E3E1DC] shadow-sm">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-slate-500 uppercase tracking-wider">Stock Valuation (Cost)</span>
+                <span className="text-xs font-medium text-[#757771]">Stock Valuation (Cost)</span>
                 <div className="p-2 rounded-lg bg-emerald-50 text-emerald-600">
-                  <Boxes className="w-4 h-4" />
+                  <Boxes className="w-4 h-4"/>
                 </div>
               </div>
               <div className="mt-3">
-                <div className="text-2xl font-bold text-slate-900">
+                <div className="text-2xl font-bold text-[#1A1B19]">
                   {formatINR(kpis?.inventoryValuationCost || 0)}
                 </div>
-                <p className="text-xs text-slate-500 mt-1">
+                <p className="text-xs text-[#757771] mt-1">
                   Retail: {formatINR(kpis?.inventoryValuationRetail || 0)}
                 </p>
               </div>
             </div>
 
-            <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-sm">
+            <div className="p-4 rounded-xl bg-white border border-[#E3E1DC] shadow-sm">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-slate-500 uppercase tracking-wider">Low Stock SKUs</span>
+                <span className="text-xs font-medium text-[#757771]">Low Stock SKUs</span>
                 <div className="p-2 rounded-lg bg-red-50 text-red-600">
-                  <ShieldAlert className="w-4 h-4" />
+                  <ShieldAlert className="w-4 h-4"/>
                 </div>
               </div>
               <div className="mt-3">
                 <div className="text-2xl font-bold text-red-600">{kpis?.lowStockCount || 0}</div>
-                <p className="text-xs text-slate-500 mt-1">{kpis?.outOfStockCount || 0} completely out of stock</p>
+                <p className="text-xs text-[#757771] mt-1">{kpis?.outOfStockCount || 0} completely out of stock</p>
               </div>
             </div>
 
-            <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-sm">
+            <div className="p-4 rounded-xl bg-white border border-[#E3E1DC] shadow-sm">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-slate-500 uppercase tracking-wider">Total Customers</span>
+                <span className="text-xs font-medium text-[#757771]">Total Customers</span>
                 <div className="p-2 rounded-lg bg-teal-50 text-teal-600">
-                  <Users className="w-4 h-4" />
+                  <Users className="w-4 h-4"/>
                 </div>
               </div>
               <div className="mt-3">
-                <div className="text-2xl font-bold text-slate-900">{kpis?.totalCustomers || 0}</div>
-                <p className="text-xs text-slate-500 mt-1">Invoices: {kpis?.invoiceCount || 0}</p>
+                <div className="text-2xl font-bold text-[#1A1B19]">{kpis?.totalCustomers || 0}</div>
+                <p className="text-xs text-[#757771] mt-1">Invoices: {kpis?.invoiceCount || 0}</p>
               </div>
             </div>
 
-            <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-sm">
+            <div className="p-4 rounded-xl bg-white border border-[#E3E1DC] shadow-sm">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-slate-500 uppercase tracking-wider">Registered Vendors</span>
+                <span className="text-xs font-medium text-[#757771]">Registered Vendors</span>
                 <div className="p-2 rounded-lg bg-indigo-50 text-indigo-600">
-                  <Building2 className="w-4 h-4" />
+                  <Building2 className="w-4 h-4"/>
                 </div>
               </div>
               <div className="mt-3">
-                <div className="text-2xl font-bold text-slate-900">{kpis?.totalSuppliers || 0}</div>
-                <p className="text-xs text-slate-500 mt-1">Procurement network</p>
+                <div className="text-2xl font-bold text-[#1A1B19]">{kpis?.totalSuppliers || 0}</div>
+                <p className="text-xs text-[#757771] mt-1">Procurement network</p>
               </div>
             </div>
           </div>
@@ -431,23 +431,23 @@ export default function BusinessIntelligencePage() {
           {/* Visual Breakdown Cards */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Sales by Category */}
-            <div className="p-5 rounded-xl bg-white border border-slate-200 shadow-sm space-y-4">
-              <h3 className="font-bold text-sm text-slate-900">Sales by Product Category</h3>
+            <div className="p-5 rounded-xl bg-white border border-[#E3E1DC] shadow-sm space-y-4">
+              <h3 className="font-bold text-sm text-[#1A1B19]">Sales by Product Category</h3>
               <div className="space-y-3">
                 {charts?.categoryDistribution?.length === 0 ? (
-                  <p className="text-xs text-slate-500">No sales categorized in this period.</p>
+                  <p className="text-xs text-[#757771]">No sales categorized in this period.</p>
                 ) : (
                   charts?.categoryDistribution?.map((cat: any) => (
                     <div key={cat.name} className="space-y-1">
                       <div className="flex justify-between text-xs">
-                        <span className="font-medium text-slate-700">{cat.name}</span>
-                        <span className="font-mono text-slate-500">
+                        <span className="font-medium text-[#4D4F4A]">{cat.name}</span>
+                        <span className="font-mono text-[#757771]">
                           {formatINR(cat.amount)} ({cat.percentage}%)
                         </span>
                       </div>
-                      <div className="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                      <div className="w-full bg-[#EAE8E3] rounded-full h-2 overflow-hidden">
                         <div
-                          className="bg-blue-600 h-2 rounded-full"
+                          className="bg-[#3A6B4C] h-2 rounded-full"
                           style={{ width: `${Math.min(100, Math.max(5, cat.percentage))}%` }}
                         />
                       </div>
@@ -458,23 +458,23 @@ export default function BusinessIntelligencePage() {
             </div>
 
             {/* Sales by Payment Method */}
-            <div className="p-5 rounded-xl bg-white border border-slate-200 shadow-sm space-y-4">
-              <h3 className="font-bold text-sm text-slate-900">Collections by Payment Mode</h3>
+            <div className="p-5 rounded-xl bg-white border border-[#E3E1DC] shadow-sm space-y-4">
+              <h3 className="font-bold text-sm text-[#1A1B19]">Collections by Payment Mode</h3>
               <div className="space-y-3">
                 {charts?.paymentDistribution?.length === 0 ? (
-                  <p className="text-xs text-slate-500">No payment records available.</p>
+                  <p className="text-xs text-[#757771]">No payment records available.</p>
                 ) : (
                   charts?.paymentDistribution?.map((p: any) => (
                     <div key={p.mode} className="space-y-1">
                       <div className="flex justify-between text-xs">
-                        <span className="font-medium text-slate-700">{p.mode}</span>
-                        <span className="font-mono text-slate-500">
+                        <span className="font-medium text-[#4D4F4A]">{p.mode}</span>
+                        <span className="font-mono text-[#757771]">
                           {formatINR(p.amount)} ({p.percentage}%)
                         </span>
                       </div>
-                      <div className="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                      <div className="w-full bg-[#EAE8E3] rounded-full h-2 overflow-hidden">
                         <div
-                          className="bg-blue-600 h-2 rounded-full"
+                          className="bg-[#3A6B4C] h-2 rounded-full"
                           style={{ width: `${Math.min(100, Math.max(5, p.percentage))}%` }}
                         />
                       </div>
@@ -485,21 +485,21 @@ export default function BusinessIntelligencePage() {
             </div>
 
             {/* Expense Distribution */}
-            <div className="p-5 rounded-xl bg-white border border-slate-200 shadow-sm space-y-4">
-              <h3 className="font-bold text-sm text-slate-900">Expense Category Distribution</h3>
+            <div className="p-5 rounded-xl bg-white border border-[#E3E1DC] shadow-sm space-y-4">
+              <h3 className="font-bold text-sm text-[#1A1B19]">Expense Category Distribution</h3>
               <div className="space-y-3">
                 {charts?.expenseDistribution?.length === 0 ? (
-                  <p className="text-xs text-slate-500">No expenses recorded in this period.</p>
+                  <p className="text-xs text-[#757771]">No expenses recorded in this period.</p>
                 ) : (
                   charts?.expenseDistribution?.map((exp: any) => (
                     <div key={exp.category} className="space-y-1">
                       <div className="flex justify-between text-xs">
-                        <span className="font-medium text-slate-700">{exp.category}</span>
-                        <span className="font-mono text-slate-500">
+                        <span className="font-medium text-[#4D4F4A]">{exp.category}</span>
+                        <span className="font-mono text-[#757771]">
                           {formatINR(exp.amount)} ({exp.percentage}%)
                         </span>
                       </div>
-                      <div className="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                      <div className="w-full bg-[#EAE8E3] rounded-full h-2 overflow-hidden">
                         <div
                           className="bg-rose-500 h-2 rounded-full"
                           style={{ width: `${Math.min(100, Math.max(5, exp.percentage))}%` }}
@@ -515,24 +515,24 @@ export default function BusinessIntelligencePage() {
           {/* Top Selling & Top Customers Leaderboards */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Top Products */}
-            <div className="p-5 rounded-xl bg-white border border-slate-200 shadow-sm space-y-3">
+            <div className="p-5 rounded-xl bg-white border border-[#E3E1DC] shadow-sm space-y-3">
               <div className="flex justify-between items-center">
-                <h3 className="font-bold text-sm text-slate-900">Top-Selling Products</h3>
-                <span className="text-xs text-slate-400">By Gross Turnover</span>
+                <h3 className="font-bold text-sm text-[#1A1B19]">Top-Selling Products</h3>
+                <span className="text-xs text-[#8E908A]">By Gross Turnover</span>
               </div>
-              <div className="divide-y divide-slate-100">
+              <div className="divide-y divide-[#ECEAE4]">
                 {charts?.topProducts?.map((p: any, idx: number) => (
                   <div key={p.id} className="py-2.5 flex items-center justify-between text-xs">
                     <div className="flex items-center gap-2">
-                      <span className="font-mono font-bold text-slate-400 w-4">#{idx + 1}</span>
+                      <span className="font-mono font-bold text-[#8E908A] w-4">#{idx + 1}</span>
                       <div>
-                        <p className="font-semibold text-slate-900">{p.name}</p>
-                        <p className="text-[10px] text-slate-400 font-mono">SKU: {p.sku || "N/A"}</p>
+                        <p className="font-semibold text-[#1A1B19]">{p.name}</p>
+                        <p className="text-[10px] text-[#8E908A] font-mono">SKU: {p.sku ||"N/A"}</p>
                       </div>
                     </div>
                     <div className="text-right">
-                      <span className="font-bold text-slate-900">{formatINR(p.revenue)}</span>
-                      <p className="text-[10px] text-slate-400">{p.quantity} units sold</p>
+                      <span className="font-bold text-[#1A1B19]">{formatINR(p.revenue)}</span>
+                      <p className="text-[10px] text-[#8E908A]">{p.quantity} units sold</p>
                     </div>
                   </div>
                 ))}
@@ -540,23 +540,23 @@ export default function BusinessIntelligencePage() {
             </div>
 
             {/* Top Customers */}
-            <div className="p-5 rounded-xl bg-white border border-slate-200 shadow-sm space-y-3">
+            <div className="p-5 rounded-xl bg-white border border-[#E3E1DC] shadow-sm space-y-3">
               <div className="flex justify-between items-center">
-                <h3 className="font-bold text-sm text-slate-900">Top Customers</h3>
-                <span className="text-xs text-slate-400">By Revenue Contribution</span>
+                <h3 className="font-bold text-sm text-[#1A1B19]">Top Customers</h3>
+                <span className="text-xs text-[#8E908A]">By Revenue Contribution</span>
               </div>
-              <div className="divide-y divide-slate-100">
+              <div className="divide-y divide-[#ECEAE4]">
                 {charts?.topCustomers?.map((c: any, idx: number) => (
                   <div key={c.id} className="py-2.5 flex items-center justify-between text-xs">
                     <div className="flex items-center gap-2">
-                      <span className="font-mono font-bold text-slate-400 w-4">#{idx + 1}</span>
+                      <span className="font-mono font-bold text-[#8E908A] w-4">#{idx + 1}</span>
                       <div>
-                        <p className="font-semibold text-slate-900">{c.name}</p>
-                        <p className="text-[10px] text-slate-400">{c.invoicesCount} orders</p>
+                        <p className="font-semibold text-[#1A1B19]">{c.name}</p>
+                        <p className="text-[10px] text-[#8E908A]">{c.invoicesCount} orders</p>
                       </div>
                     </div>
                     <div className="text-right">
-                      <span className="font-bold text-slate-900">{formatINR(c.revenue)}</span>
+                      <span className="font-bold text-[#1A1B19]">{formatINR(c.revenue)}</span>
                     </div>
                   </div>
                 ))}
@@ -570,39 +570,39 @@ export default function BusinessIntelligencePage() {
       {activeTab === "SALES" && (
         <div className="space-y-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-sm">
-              <span className="text-xs text-slate-500">Gross Sales</span>
+            <div className="p-4 rounded-xl bg-white border border-[#E3E1DC] shadow-sm">
+              <span className="text-xs text-[#757771]">Gross Sales</span>
               <div className="text-2xl font-bold mt-1">{formatINR(salesData?.summary?.grossSales || 0)}</div>
-              <p className="text-xs text-slate-400 mt-0.5">Invoices: {salesData?.summary?.invoiceCount || 0}</p>
+              <p className="text-xs text-[#8E908A] mt-0.5">Invoices: {salesData?.summary?.invoiceCount || 0}</p>
             </div>
-            <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-sm">
-              <span className="text-xs text-slate-500">Net Sales (After Returns)</span>
+            <div className="p-4 rounded-xl bg-white border border-[#E3E1DC] shadow-sm">
+              <span className="text-xs text-[#757771]">Net Sales (After Returns)</span>
               <div className="text-2xl font-bold text-emerald-600 mt-1">{formatINR(salesData?.summary?.netSales || 0)}</div>
-              <p className="text-xs text-slate-400 mt-0.5">Returns: {formatINR(salesData?.summary?.returnsAmount || 0)}</p>
+              <p className="text-xs text-[#8E908A] mt-0.5">Returns: {formatINR(salesData?.summary?.returnsAmount || 0)}</p>
             </div>
-            <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-sm">
-              <span className="text-xs text-slate-500">Average Invoice Value (AOV)</span>
+            <div className="p-4 rounded-xl bg-white border border-[#E3E1DC] shadow-sm">
+              <span className="text-xs text-[#757771]">Average Invoice Value (AOV)</span>
               <div className="text-2xl font-bold mt-1">{formatINR(salesData?.summary?.averageInvoiceValue || 0)}</div>
-              <p className="text-xs text-slate-400 mt-0.5">Per bill average</p>
+              <p className="text-xs text-[#8E908A] mt-0.5">Per bill average</p>
             </div>
-            <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-sm">
-              <span className="text-xs text-slate-500">Total Collected</span>
-              <div className="text-2xl font-bold text-blue-600 mt-1">{formatINR(salesData?.summary?.collectedAmount || 0)}</div>
-              <p className="text-xs text-slate-400 mt-0.5">Outstanding: {formatINR(salesData?.summary?.outstandingAmount || 0)}</p>
+            <div className="p-4 rounded-xl bg-white border border-[#E3E1DC] shadow-sm">
+              <span className="text-xs text-[#757771]">Total Collected</span>
+              <div className="text-2xl font-bold text-[#3A6B4C] mt-1">{formatINR(salesData?.summary?.collectedAmount || 0)}</div>
+              <p className="text-xs text-[#8E908A] mt-0.5">Outstanding: {formatINR(salesData?.summary?.outstandingAmount || 0)}</p>
             </div>
           </div>
 
           {/* Top Products Table with Gross Margins */}
-          <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
-            <div className="p-4 border-b border-slate-200 flex justify-between items-center">
-              <h3 className="font-bold text-sm text-slate-900">
+          <div className="bg-white border border-[#E3E1DC] rounded-xl overflow-hidden shadow-sm">
+            <div className="p-4 border-b border-[#E3E1DC] flex justify-between items-center">
+              <h3 className="font-bold text-sm text-[#1A1B19]">
                 Product Sales Velocity & Margin Analysis
               </h3>
-              <span className="text-xs text-slate-400">Ranked by Total Revenue</span>
+              <span className="text-xs text-[#8E908A]">Ranked by Total Revenue</span>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 uppercase text-slate-400 border-b border-slate-200">
+                <thead className="bg-[#F3F1EC] uppercase text-[#8E908A] border-b border-[#E3E1DC]">
                   <tr>
                     <th className="py-2.5 px-4">SKU / Item</th>
                     <th className="py-2.5 px-4">Category</th>
@@ -613,17 +613,17 @@ export default function BusinessIntelligencePage() {
                     <th className="py-2.5 px-4 text-right">Margin %</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[#ECEAE4]">
                   {salesData?.topSellingByRevenue?.map((p: any) => (
-                    <tr key={p.variantId} className="hover:bg-slate-50/50">
+                    <tr key={p.variantId} className="hover:bg-[#F3F1EC]">
                       <td className="py-2.5 px-4">
-                        <span className="font-semibold text-slate-900">{p.name}</span>
-                        <span className="text-slate-400 ml-1.5 font-mono">({p.sku})</span>
+                        <span className="font-semibold text-[#1A1B19]">{p.name}</span>
+                        <span className="text-[#8E908A] ml-1.5 font-mono">({p.sku})</span>
                       </td>
-                      <td className="py-2.5 px-4 text-slate-500">{p.category}</td>
+                      <td className="py-2.5 px-4 text-[#757771]">{p.category}</td>
                       <td className="py-2.5 px-4 text-right font-mono font-medium">{p.quantitySold}</td>
                       <td className="py-2.5 px-4 text-right font-mono font-bold">{formatINR(p.revenue)}</td>
-                      <td className="py-2.5 px-4 text-right font-mono text-slate-500">{formatINR(p.estimatedCost)}</td>
+                      <td className="py-2.5 px-4 text-right font-mono text-[#757771]">{formatINR(p.estimatedCost)}</td>
                       <td className="py-2.5 px-4 text-right font-mono text-emerald-600 font-semibold">{formatINR(p.grossProfit)}</td>
                       <td className="py-2.5 px-4 text-right font-mono font-bold">{p.marginPercent}%</td>
                     </tr>
@@ -639,41 +639,41 @@ export default function BusinessIntelligencePage() {
       {activeTab === "PURCHASES" && (
         <div className="space-y-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-sm">
-              <span className="text-xs text-slate-500">Gross Purchases</span>
+            <div className="p-4 rounded-xl bg-white border border-[#E3E1DC] shadow-sm">
+              <span className="text-xs text-[#757771]">Gross Purchases</span>
               <div className="text-2xl font-bold mt-1">{formatINR(purchaseData?.summary?.totalPurchases || 0)}</div>
-              <p className="text-xs text-slate-400 mt-0.5">Bills: {purchaseData?.summary?.billCount || 0}</p>
+              <p className="text-xs text-[#8E908A] mt-0.5">Bills: {purchaseData?.summary?.billCount || 0}</p>
             </div>
-            <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-sm">
-              <span className="text-xs text-slate-500">Net Purchases</span>
-              <div className="text-2xl font-bold text-blue-600 mt-1">{formatINR(purchaseData?.summary?.netPurchases || 0)}</div>
-              <p className="text-xs text-slate-400 mt-0.5">Returns: {formatINR(purchaseData?.summary?.returnsAmount || 0)}</p>
+            <div className="p-4 rounded-xl bg-white border border-[#E3E1DC] shadow-sm">
+              <span className="text-xs text-[#757771]">Net Purchases</span>
+              <div className="text-2xl font-bold text-[#3A6B4C] mt-1">{formatINR(purchaseData?.summary?.netPurchases || 0)}</div>
+              <p className="text-xs text-[#8E908A] mt-0.5">Returns: {formatINR(purchaseData?.summary?.returnsAmount || 0)}</p>
             </div>
-            <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-sm">
-              <span className="text-xs text-slate-500">Top 3 Vendor Concentration</span>
+            <div className="p-4 rounded-xl bg-white border border-[#E3E1DC] shadow-sm">
+              <span className="text-xs text-[#757771]">Top 3 Vendor Concentration</span>
               <div className="text-2xl font-bold text-amber-600 mt-1">
                 {purchaseData?.summary?.supplierConcentrationPercent || 0}%
               </div>
-              <p className="text-xs text-slate-400 mt-0.5">Share of total procurement</p>
+              <p className="text-xs text-[#8E908A] mt-0.5">Share of total procurement</p>
             </div>
-            <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-sm">
-              <span className="text-xs text-slate-500">Unsettled Vendor Balance</span>
+            <div className="p-4 rounded-xl bg-white border border-[#E3E1DC] shadow-sm">
+              <span className="text-xs text-[#757771]">Unsettled Vendor Balance</span>
               <div className="text-2xl font-bold text-purple-600 mt-1">
                 {formatINR(purchaseData?.summary?.balanceAmount || 0)}
               </div>
-              <p className="text-xs text-slate-400 mt-0.5">Paid: {formatINR(purchaseData?.summary?.paidAmount || 0)}</p>
+              <p className="text-xs text-[#8E908A] mt-0.5">Paid: {formatINR(purchaseData?.summary?.paidAmount || 0)}</p>
             </div>
           </div>
 
           {/* Supplier Spend Table */}
-          <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
-            <div className="p-4 border-b border-slate-200 flex justify-between items-center">
-              <h3 className="font-bold text-sm text-slate-900">Supplier Procurement Scorecard</h3>
-              <span className="text-xs text-slate-400">Sorted by Volume</span>
+          <div className="bg-white border border-[#E3E1DC] rounded-xl overflow-hidden shadow-sm">
+            <div className="p-4 border-b border-[#E3E1DC] flex justify-between items-center">
+              <h3 className="font-bold text-sm text-[#1A1B19]">Supplier Procurement Scorecard</h3>
+              <span className="text-xs text-[#8E908A]">Sorted by Volume</span>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 uppercase text-slate-400 border-b border-slate-200">
+                <thead className="bg-[#F3F1EC] uppercase text-[#8E908A] border-b border-[#E3E1DC]">
                   <tr>
                     <th className="py-2.5 px-4">Supplier Name</th>
                     <th className="py-2.5 px-4 text-center">Invoices / Bills</th>
@@ -681,10 +681,10 @@ export default function BusinessIntelligencePage() {
                     <th className="py-2.5 px-4 text-right">Current Payable Balance (₹)</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[#ECEAE4]">
                   {purchaseData?.topSuppliers?.map((s: any) => (
-                    <tr key={s.id} className="hover:bg-slate-50/50">
-                      <td className="py-2.5 px-4 font-semibold text-slate-900">{s.name}</td>
+                    <tr key={s.id} className="hover:bg-[#F3F1EC]">
+                      <td className="py-2.5 px-4 font-semibold text-[#1A1B19]">{s.name}</td>
                       <td className="py-2.5 px-4 text-center font-mono">{s.billsCount}</td>
                       <td className="py-2.5 px-4 text-right font-mono font-bold">{formatINR(s.totalSpend)}</td>
                       <td className="py-2.5 px-4 text-right font-mono text-purple-600 font-semibold">
@@ -702,11 +702,11 @@ export default function BusinessIntelligencePage() {
       {/* TAB 4: PROFITABILITY & MARGINS */}
       {activeTab === "PROFITABILITY" && (
         <div className="space-y-6">
-          <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm space-y-6">
-            <div className="flex justify-between items-center border-b border-slate-100 pb-4">
+          <div className="bg-white border border-[#E3E1DC] rounded-xl p-6 shadow-sm space-y-6">
+            <div className="flex justify-between items-center border-b border-[#ECEAE4] pb-4">
               <div>
-                <h3 className="text-base font-bold text-slate-900">Profit Waterfall & Margins</h3>
-                <p className="text-xs text-slate-500">Gross Turnover down to Net Realized Profit</p>
+                <h3 className="text-base font-bold text-[#1A1B19]">Profit Waterfall & Margins</h3>
+                <p className="text-xs text-[#757771]">Gross Turnover down to Net Realized Profit</p>
               </div>
               <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-300">
                 Net Margin: {kpis?.netProfit?.marginPercent || 0}%
@@ -714,9 +714,9 @@ export default function BusinessIntelligencePage() {
             </div>
 
             <div className="space-y-3">
-              <div className="flex justify-between items-center p-3 rounded-lg bg-slate-50 font-semibold text-sm">
+              <div className="flex justify-between items-center p-3 rounded-lg bg-[#F3F1EC] font-semibold text-sm">
                 <span>1. Gross Invoiced Revenue</span>
-                <span className="font-mono text-slate-900">{formatINR(kpis?.totalSales?.value || 0)}</span>
+                <span className="font-mono text-[#1A1B19]">{formatINR(kpis?.totalSales?.value || 0)}</span>
               </div>
               <div className="flex justify-between items-center p-3 rounded-lg bg-rose-50/50 text-rose-700 text-sm">
                 <span>2. Less: Cost of Goods Sold (Estimated COGS)</span>
@@ -732,7 +732,7 @@ export default function BusinessIntelligencePage() {
                 <span>4. Less: Operating Overhead & Administrative Expenses</span>
                 <span className="font-mono">- {formatINR(kpis?.totalExpenses?.value || 0)}</span>
               </div>
-              <div className="flex justify-between items-center p-4 rounded-xl bg-slate-100 border border-slate-200 text-slate-900 font-bold text-base shadow-xs">
+              <div className="flex justify-between items-center p-4 rounded-xl bg-[#EAE8E3] border border-[#E3E1DC] text-[#1A1B19] font-bold text-base">
                 <span>5. Net Realized Profit (Margin: {kpis?.netProfit?.marginPercent || 0}%)</span>
                 <span className="font-mono">{formatINR(kpis?.netProfit?.value || 0)}</span>
               </div>
@@ -745,47 +745,47 @@ export default function BusinessIntelligencePage() {
       {activeTab === "INVENTORY" && (
         <div className="space-y-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-sm">
-              <span className="text-xs text-slate-500">Valuation at Cost</span>
+            <div className="p-4 rounded-xl bg-white border border-[#E3E1DC] shadow-sm">
+              <span className="text-xs text-[#757771]">Valuation at Cost</span>
               <div className="text-2xl font-bold mt-1">{formatINR(inventoryData?.summary?.totalCostValuation || 0)}</div>
-              <p className="text-xs text-slate-400 mt-0.5">Physical Units: {inventoryData?.summary?.totalPhysicalStock || 0}</p>
+              <p className="text-xs text-[#8E908A] mt-0.5">Physical Units: {inventoryData?.summary?.totalPhysicalStock || 0}</p>
             </div>
-            <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-sm">
-              <span className="text-xs text-slate-500">Valuation at Retail (MRP)</span>
-              <div className="text-2xl font-bold text-blue-600 mt-1">
+            <div className="p-4 rounded-xl bg-white border border-[#E3E1DC] shadow-sm">
+              <span className="text-xs text-[#757771]">Valuation at Retail (MRP)</span>
+              <div className="text-2xl font-bold text-[#3A6B4C] mt-1">
                 {formatINR(inventoryData?.summary?.totalRetailValuation || 0)}
               </div>
-              <p className="text-xs text-slate-400 mt-0.5">
+              <p className="text-xs text-[#8E908A] mt-0.5">
                 Markup Margin: {inventoryData?.summary?.potentialGrossMarginPercent || 0}%
               </p>
             </div>
-            <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-sm">
-              <span className="text-xs text-slate-500">Inventory Turnover</span>
+            <div className="p-4 rounded-xl bg-white border border-[#E3E1DC] shadow-sm">
+              <span className="text-xs text-[#757771]">Inventory Turnover</span>
               <div className="text-2xl font-bold text-emerald-600 mt-1">
                 {inventoryData?.summary?.inventoryTurnoverRatio || 0}x
               </div>
-              <p className="text-xs text-slate-400 mt-0.5">
+              <p className="text-xs text-[#8E908A] mt-0.5">
                 Days to Sell (DSI): {inventoryData?.summary?.daysToSellInventory || 0} days
               </p>
             </div>
-            <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-sm">
-              <span className="text-xs text-slate-500">Critical Reorder SKUs</span>
+            <div className="p-4 rounded-xl bg-white border border-[#E3E1DC] shadow-sm">
+              <span className="text-xs text-[#757771]">Critical Reorder SKUs</span>
               <div className="text-2xl font-bold text-red-600 mt-1">{inventoryData?.summary?.lowStockCount || 0}</div>
-              <p className="text-xs text-slate-400 mt-0.5">{inventoryData?.summary?.outOfStockCount || 0} completely zero</p>
+              <p className="text-xs text-[#8E908A] mt-0.5">{inventoryData?.summary?.outOfStockCount || 0} completely zero</p>
             </div>
           </div>
 
           {/* Replenishment Alerts Table */}
-          <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
-            <div className="p-4 border-b border-slate-200 flex justify-between items-center">
+          <div className="bg-white border border-[#E3E1DC] rounded-xl overflow-hidden shadow-sm">
+            <div className="p-4 border-b border-[#E3E1DC] flex justify-between items-center">
               <div>
-                <h3 className="font-bold text-sm text-slate-900">Smart Stock Replenishment Suggestions</h3>
-                <p className="text-xs text-slate-500">Calculated based on sales run-rate and configured safety stock threshold</p>
+                <h3 className="font-bold text-sm text-[#1A1B19]">Smart Stock Replenishment Suggestions</h3>
+                <p className="text-xs text-[#757771]">Calculated based on sales run-rate and configured safety stock threshold</p>
               </div>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 uppercase text-slate-400 border-b border-slate-200">
+                <thead className="bg-[#F3F1EC] uppercase text-[#8E908A] border-b border-[#E3E1DC]">
                   <tr>
                     <th className="py-2.5 px-4">Item Name / SKU</th>
                     <th className="py-2.5 px-4 text-center">Current Stock</th>
@@ -795,22 +795,22 @@ export default function BusinessIntelligencePage() {
                     <th className="py-2.5 px-4 text-right">Suggested Reorder Qty</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[#ECEAE4]">
                   {inventoryData?.replenishmentAlerts?.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="py-6 text-center text-slate-500">
+                      <td colSpan={6} className="py-6 text-center text-[#757771]">
                         All SKUs are operating within healthy safety stock thresholds.
                       </td>
                     </tr>
                   ) : (
                     inventoryData?.replenishmentAlerts?.map((item: any) => (
-                      <tr key={item.variantId} className="hover:bg-slate-50/50">
+                      <tr key={item.variantId} className="hover:bg-[#F3F1EC]">
                         <td className="py-2.5 px-4">
-                          <span className="font-semibold text-slate-900">{item.name}</span>
-                          <span className="text-slate-400 ml-1.5 font-mono">({item.sku})</span>
+                          <span className="font-semibold text-[#1A1B19]">{item.name}</span>
+                          <span className="text-[#8E908A] ml-1.5 font-mono">({item.sku})</span>
                         </td>
                         <td className="py-2.5 px-4 text-center font-mono font-bold text-red-600">{item.currentStock}</td>
-                        <td className="py-2.5 px-4 text-center font-mono text-slate-500">{item.minStockAlert}</td>
+                        <td className="py-2.5 px-4 text-center font-mono text-[#757771]">{item.minStockAlert}</td>
                         <td className="py-2.5 px-4 text-center font-mono">{item.unitsSoldInPeriod} sold</td>
                         <td className="py-2.5 px-4 text-center">
                           <Badge
@@ -824,7 +824,7 @@ export default function BusinessIntelligencePage() {
                             {item.status}
                           </Badge>
                         </td>
-                        <td className="py-2.5 px-4 text-right font-mono font-bold text-blue-600">
+                        <td className="py-2.5 px-4 text-right font-mono font-bold text-[#3A6B4C]">
                           +{item.suggestedReorderQuantity} units
                         </td>
                       </tr>
@@ -847,9 +847,9 @@ export default function BusinessIntelligencePage() {
                 {customerData?.segmentsCount?.HIGH_VALUE || 0}
               </div>
             </div>
-            <div className="p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-center">
-              <span className="text-xs text-blue-700 font-medium">Regular</span>
-              <div className="text-xl font-bold text-blue-900 mt-1">
+            <div className="p-3.5 rounded-xl bg-[#EBF2ED] border border-[#D4E2D8] text-center">
+              <span className="text-xs text-[#3A6B4C] font-medium">Regular</span>
+              <div className="text-xl font-bold text-[#182C1E] mt-1">
                 {customerData?.segmentsCount?.REGULAR || 0}
               </div>
             </div>
@@ -859,9 +859,9 @@ export default function BusinessIntelligencePage() {
                 {customerData?.segmentsCount?.NEW || 0}
               </div>
             </div>
-            <div className="p-3.5 rounded-xl bg-slate-100 border border-slate-200 text-center">
-              <span className="text-xs text-slate-600 font-medium">Inactive (&gt;60d)</span>
-              <div className="text-xl font-bold text-slate-800 mt-1">
+            <div className="p-3.5 rounded-xl bg-[#EAE8E3] border border-[#E3E1DC] text-center">
+              <span className="text-xs text-[#5B5D57] font-medium">Inactive (&gt;60d)</span>
+              <div className="text-xl font-bold text-[#1A1B19] mt-1">
                 {customerData?.segmentsCount?.INACTIVE || 0}
               </div>
             </div>
@@ -874,13 +874,13 @@ export default function BusinessIntelligencePage() {
           </div>
 
           {/* Top Customer Profiles */}
-          <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
-            <div className="p-4 border-b border-slate-200">
-              <h3 className="font-bold text-sm text-slate-900">Customer Lifetime Value (LTV) Leaderboard</h3>
+          <div className="bg-white border border-[#E3E1DC] rounded-xl overflow-hidden shadow-sm">
+            <div className="p-4 border-b border-[#E3E1DC]">
+              <h3 className="font-bold text-sm text-[#1A1B19]">Customer Lifetime Value (LTV) Leaderboard</h3>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 uppercase text-slate-400 border-b border-slate-200">
+                <thead className="bg-[#F3F1EC] uppercase text-[#8E908A] border-b border-[#E3E1DC]">
                   <tr>
                     <th className="py-2.5 px-4">Customer Name</th>
                     <th className="py-2.5 px-4">Phone</th>
@@ -891,14 +891,14 @@ export default function BusinessIntelligencePage() {
                     <th className="py-2.5 px-4 text-center">Segment</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[#ECEAE4]">
                   {customerData?.topCustomers?.map((c: any) => (
-                    <tr key={c.id} className="hover:bg-slate-50/50">
-                      <td className="py-2.5 px-4 font-semibold text-slate-900">{c.name}</td>
-                      <td className="py-2.5 px-4 text-slate-500 font-mono">{c.phone}</td>
+                    <tr key={c.id} className="hover:bg-[#F3F1EC]">
+                      <td className="py-2.5 px-4 font-semibold text-[#1A1B19]">{c.name}</td>
+                      <td className="py-2.5 px-4 text-[#757771] font-mono">{c.phone}</td>
                       <td className="py-2.5 px-4 text-center font-mono font-medium">{c.orderCount}</td>
                       <td className="py-2.5 px-4 text-right font-mono font-bold">{formatINR(c.lifetimeRevenue)}</td>
-                      <td className="py-2.5 px-4 text-right font-mono text-slate-500">{formatINR(c.averageOrderValue)}</td>
+                      <td className="py-2.5 px-4 text-right font-mono text-[#757771]">{formatINR(c.averageOrderValue)}</td>
                       <td className="py-2.5 px-4 text-right font-mono font-semibold text-amber-600">
                         {formatINR(c.outstandingBalance)}
                       </td>
@@ -920,41 +920,41 @@ export default function BusinessIntelligencePage() {
       {activeTab === "CASH_FLOW" && (
         <div className="space-y-6">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-sm">
-              <span className="text-xs text-slate-500">Current Liquid Funds</span>
-              <div className="text-2xl font-bold text-slate-900 mt-1">
+            <div className="p-4 rounded-xl bg-white border border-[#E3E1DC] shadow-sm">
+              <span className="text-xs text-[#757771]">Current Liquid Funds</span>
+              <div className="text-2xl font-bold text-[#1A1B19] mt-1">
                 {formatINR(cashFlowData?.currentPosition?.totalLiquidFunds || 0)}
               </div>
-              <p className="text-xs text-slate-400 mt-0.5">
+              <p className="text-xs text-[#8E908A] mt-0.5">
                 Cash: {formatINR(cashFlowData?.currentPosition?.cashOnHand || 0)} | Bank:{" "}
                 {formatINR(cashFlowData?.currentPosition?.bankBalance || 0)}
               </p>
             </div>
-            <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-sm">
-              <span className="text-xs text-slate-500">Period Receipts (+)</span>
+            <div className="p-4 rounded-xl bg-white border border-[#E3E1DC] shadow-sm">
+              <span className="text-xs text-[#757771]">Period Receipts (+)</span>
               <div className="text-2xl font-bold text-emerald-600 mt-1">
                 {formatINR(cashFlowData?.periodFlows?.totalReceipts || 0)}
               </div>
-              <p className="text-xs text-slate-400 mt-0.5">Collections into cash & bank</p>
+              <p className="text-xs text-[#8E908A] mt-0.5">Collections into cash & bank</p>
             </div>
-            <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-sm">
-              <span className="text-xs text-slate-500">Period Disbursements (-)</span>
+            <div className="p-4 rounded-xl bg-white border border-[#E3E1DC] shadow-sm">
+              <span className="text-xs text-[#757771]">Period Disbursements (-)</span>
               <div className="text-2xl font-bold text-rose-600 mt-1">
                 {formatINR(cashFlowData?.periodFlows?.totalDisbursements || 0)}
               </div>
-              <p className="text-xs text-slate-400 mt-0.5">
+              <p className="text-xs text-[#8E908A] mt-0.5">
                 Net Flow: {formatINR(cashFlowData?.periodFlows?.netCashFlow || 0)}
               </p>
             </div>
           </div>
 
           {/* Deterministic Cash Flow Forecasting */}
-          <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm space-y-4">
+          <div className="bg-white border border-[#E3E1DC] rounded-xl p-6 shadow-sm space-y-4">
             <div>
-              <h3 className="font-bold text-base text-slate-900">
+              <h3 className="font-bold text-base text-[#1A1B19]">
                 Deterministic Cash Runway & Liquidity Projection
               </h3>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-[#757771] mt-0.5">
                 Transparent forecast based on scheduled invoice receivables, vendor bill due dates, and active liquid balances.
               </p>
             </div>
@@ -965,10 +965,10 @@ export default function BusinessIntelligencePage() {
                 { label: "30-Day Projection", data: cashFlowData?.forecast?.day30 },
                 { label: "90-Day Projection", data: cashFlowData?.forecast?.day90 },
               ].map((f, i) => (
-                <div key={i} className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                <div key={i} className="p-4 rounded-xl bg-[#F3F1EC] border border-[#E3E1DC] space-y-3">
                   <div className="flex justify-between items-center">
-                    <span className="font-bold text-xs uppercase text-slate-600">{f.label}</span>
-                    <span className="text-[10px] text-slate-400 font-mono">Until {f.data?.targetDate}</span>
+                    <span className="font-bold text-xs uppercase text-[#5B5D57]">{f.label}</span>
+                    <span className="text-[10px] text-[#8E908A] font-mono">Until {f.data?.targetDate}</span>
                   </div>
                   <div className="space-y-1.5 text-xs">
                     <div className="flex justify-between text-emerald-600">
@@ -979,7 +979,7 @@ export default function BusinessIntelligencePage() {
                       <span>Projected Outflow</span>
                       <span className="font-mono font-medium">-{formatINR(f.data?.projectedOutflow || 0)}</span>
                     </div>
-                    <div className="flex justify-between font-bold pt-2 border-t border-slate-200 text-slate-900">
+                    <div className="flex justify-between font-bold pt-2 border-t border-[#E3E1DC] text-[#1A1B19]">
                       <span>Estimated Balance</span>
                       <span className="font-mono">{formatINR(f.data?.estimatedClosingBalance || 0)}</span>
                     </div>
@@ -998,10 +998,10 @@ export default function BusinessIntelligencePage() {
             {kpiData?.kpis?.map((k: any) => (
               <div
                 key={k.id}
-                className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-3"
+                className="bg-white border border-[#E3E1DC] rounded-xl p-5 shadow-sm space-y-3"
               >
                 <div className="flex items-center justify-between">
-                  <span className="font-bold text-sm text-slate-900">{k.name}</span>
+                  <span className="font-bold text-sm text-[#1A1B19]">{k.name}</span>
                   <Badge
                     variant="outline"
                     className={
@@ -1009,7 +1009,7 @@ export default function BusinessIntelligencePage() {
                         ? "bg-emerald-50 text-emerald-700 border-emerald-300"
                         : k.status === "NEGATIVE"
                         ? "bg-rose-50 text-rose-700 border-rose-300"
-                        : "bg-slate-100 text-slate-700 border-slate-300"
+                        :"bg-[#EAE8E3] text-[#4D4F4A] border-[#DCD9D0]"
                     }
                   >
                     {k.status}
@@ -1017,14 +1017,14 @@ export default function BusinessIntelligencePage() {
                 </div>
 
                 <div className="flex items-baseline gap-2">
-                  <span className="text-3xl font-extrabold text-slate-900">
+                  <span className="text-3xl font-semibold text-[#1A1B19]">
                     {k.unit === "₹" ? formatINR(k.currentValue) : `${k.currentValue}${k.unit}`}
                   </span>
                 </div>
 
-                <p className="text-xs text-slate-500">{k.description}</p>
+                <p className="text-xs text-[#757771]">{k.description}</p>
 
-                <div className="pt-2 border-t border-slate-100 text-[11px] text-slate-400 font-mono">
+                <div className="pt-2 border-t border-[#ECEAE4] text-[11px] text-[#8E908A] font-mono">
                   Formula: {k.formula}
                 </div>
               </div>
@@ -1045,16 +1045,16 @@ export default function BusinessIntelligencePage() {
                     ? "bg-red-50/70 border-red-200 text-red-900"
                     : item.severity === "WARNING"
                     ? "bg-amber-50/70 border-amber-200 text-amber-900"
-                    : "bg-blue-50/70 border-blue-200 text-blue-900"
+                    :"bg-[#EBF2ED] border-[#D4E2D8] text-[#182C1E]"
                 }`}
               >
                 <div className="flex items-start gap-3">
                   {item.severity === "CRITICAL" ? (
-                    <ShieldAlert className="w-5 h-5 text-red-600 mt-0.5" />
+                    <ShieldAlert className="w-5 h-5 text-red-600 mt-0.5"/>
                   ) : item.severity === "WARNING" ? (
-                    <AlertTriangle className="w-5 h-5 text-amber-600 mt-0.5" />
+                    <AlertTriangle className="w-5 h-5 text-amber-600 mt-0.5"/>
                   ) : (
-                    <Info className="w-5 h-5 text-blue-600 mt-0.5" />
+                    <Info className="w-5 h-5 text-[#3A6B4C] mt-0.5"/>
                   )}
                   <div>
                     <div className="flex items-center gap-2">
@@ -1072,7 +1072,7 @@ export default function BusinessIntelligencePage() {
                   href={item.linkHref}
                   className="inline-flex items-center gap-1 text-xs font-bold underline hover:no-underline whitespace-nowrap"
                 >
-                  {item.linkText} <ArrowRight className="w-3.5 h-3.5" />
+                  {item.linkText} <ArrowRight className="w-3.5 h-3.5"/>
                 </a>
               </div>
             ))}
@@ -1083,10 +1083,10 @@ export default function BusinessIntelligencePage() {
       {/* TAB 10: DOWNLOAD REPORTS */}
       {activeTab === "EXPORTS" && (
         <div className="space-y-6">
-          <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm space-y-4">
+          <div className="bg-white border border-[#E3E1DC] rounded-xl p-6 shadow-sm space-y-4">
             <div>
-              <h3 className="font-bold text-base text-slate-900">Enterprise Financial & Operational Reports</h3>
-              <p className="text-xs text-slate-500">
+              <h3 className="font-bold text-base text-[#1A1B19]">Enterprise Financial & Operational Reports</h3>
+              <p className="text-xs text-[#757771]">
                 Directly export CSV files with full tenant metadata, calculated totals, and Excel compatibility.
               </p>
             </div>
@@ -1109,11 +1109,11 @@ export default function BusinessIntelligencePage() {
               ].map((rep) => (
                 <div
                   key={rep.type}
-                  className="p-4 rounded-xl border border-slate-200 bg-slate-50/50 flex flex-col justify-between gap-3"
+                  className="p-4 rounded-xl border border-[#E3E1DC] bg-[#F3F1EC] flex flex-col justify-between gap-3"
                 >
                   <div>
-                    <h4 className="font-bold text-sm text-slate-900">{rep.label}</h4>
-                    <p className="text-xs text-slate-500 mt-0.5">{rep.desc}</p>
+                    <h4 className="font-bold text-sm text-[#1A1B19]">{rep.label}</h4>
+                    <p className="text-xs text-[#757771] mt-0.5">{rep.desc}</p>
                   </div>
                   <Button
                     size="sm"
@@ -1122,7 +1122,7 @@ export default function BusinessIntelligencePage() {
                     disabled={isExporting === rep.type}
                     className="w-full flex items-center justify-center gap-1.5 text-xs font-semibold"
                   >
-                    <Download className="w-3.5 h-3.5" />
+                    <Download className="w-3.5 h-3.5"/>
                     {isExporting === rep.type ? "Generating..." : "Download CSV"}
                   </Button>
                 </div>

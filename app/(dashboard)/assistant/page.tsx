@@ -354,18 +354,18 @@ export default function AssistantPage() {
   ];
 
   return (
-    <div className="flex h-[calc(100vh-4rem)] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
+    <div className="flex h-[calc(100vh-4rem)] overflow-hidden rounded-3xl border border-[#E3E1DC] bg-[#FAFAF7]">
       {/* 1. Conversations Sidebar (Desktop & Mobile Drawer) */}
       <aside
         className={`${
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
-        } fixed inset-y-0 left-0 z-30 w-72 flex-col border-r border-slate-200 bg-slate-50 transition-transform duration-200 ease-in-out md:static md:flex md:translate-x-0`}
+        } fixed inset-y-0 left-0 z-30 w-72 flex-col border-r border-[#E3E1DC] bg-[#F3F1EC] transition-transform duration-200 ease-in-out md:static md:flex md:translate-x-0`}
       >
         {/* Sidebar Header */}
-        <div className="flex items-center justify-between border-b border-slate-200 p-3.5 bg-white/70">
+        <div className="flex items-center justify-between border-b border-[#E3E1DC] p-3.5 bg-[#FAFAF7]">
           <div className="flex items-center gap-2">
             <ElvoriMascot size={28} pose="happy" />
-            <span className="text-xs font-bold text-slate-900">
+            <span className="text-xs font-semibold text-[#1A1B19]">
               {language === "hi" ? "बातचीत सूची" : "Conversations"}
             </span>
           </div>
@@ -373,14 +373,14 @@ export default function AssistantPage() {
           <div className="flex items-center gap-1">
             <button
               onClick={startNewConversation}
-              className="flex items-center gap-1 rounded-lg bg-blue-50 px-2.5 py-1 text-xs font-bold text-blue-700 hover:bg-blue-100 transition-colors border border-blue-200/60"
+              className="flex items-center gap-1 rounded-full bg-[#EBF2ED] px-2.5 py-1 text-xs font-semibold text-[#3A6B4C] hover:bg-[#D4E2D8] transition-colors border border-[#D4E2D8]"
             >
               <Plus className="h-3.5 w-3.5" />
               <span>{language === "hi" ? "नई चैट" : "New"}</span>
             </button>
             <button
               onClick={() => setSidebarOpen(false)}
-              className="rounded-lg p-1 text-slate-500 hover:bg-slate-200 md:hidden"
+              className="rounded-lg p-1 text-[#5B5D57] hover:bg-[#EAE8E3] md:hidden"
             >
               <X className="h-4 w-4" />
             </button>
@@ -390,12 +390,12 @@ export default function AssistantPage() {
         {/* Conversation List */}
         <div className="flex-1 overflow-y-auto p-2 space-y-1">
           {loadingConversations ? (
-            <div className="flex items-center justify-center p-8 text-xs text-slate-400">
+            <div className="flex items-center justify-center p-8 text-xs text-[#757771]">
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               <span>{language === "hi" ? "लोड हो रहा है..." : "Loading history..."}</span>
             </div>
           ) : conversations.length === 0 ? (
-            <div className="p-6 text-center text-xs text-slate-400">
+            <div className="p-6 text-center text-xs text-[#757771]">
               <MessageSquare className="mx-auto mb-2 h-6 w-6 opacity-40" />
               <p>{language === "hi" ? "कोई पुरानी बातचीत नहीं" : "No previous conversations"}</p>
             </div>
@@ -406,15 +406,15 @@ export default function AssistantPage() {
                 <div
                   key={conv.id}
                   onClick={() => selectConversation(conv.id)}
-                  className={`group flex items-center justify-between rounded-xl px-3 py-2 text-xs cursor-pointer transition-all ${
+                  className={`group flex items-center justify-between rounded-xl px-3 py-2 text-xs cursor-pointer transition-colors duration-150 ${
                     isActive
-                      ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold shadow-xs"
-                      : "text-slate-700 hover:bg-slate-200/60"
+                      ? "bg-[#1D1D1D] text-white font-medium"
+                      : "text-[#4D4F4A] hover:bg-[#EAE8E3]"
                   }`}
                 >
                   <div className="flex-1 truncate pr-2">
                     <p className="truncate text-xs">{conv.title}</p>
-                    <p className={`text-[10px] ${isActive ? "text-blue-100" : "text-slate-400"}`}>
+                    <p className={`text-[10px] ${isActive ? "text-[#C5DACD]" : "text-[#757771]"}`}>
                       {new Date(conv.updatedAt).toLocaleDateString([], {
                         month: "short",
                         day: "numeric",
@@ -426,8 +426,8 @@ export default function AssistantPage() {
                     onClick={(e) => deleteConversation(conv.id, e)}
                     className={`rounded-md p-1 opacity-0 group-hover:opacity-100 transition-opacity ${
                       isActive
-                        ? "text-white/80 hover:bg-blue-700 hover:text-white"
-                        : "text-slate-400 hover:bg-slate-300 hover:text-rose-600"
+                        ? "text-white/80 hover:bg-[#3A6B4C] hover:text-white"
+                        : "text-[#757771] hover:bg-[#E3E1DC] hover:text-rose-600"
                     }`}
                     title="Delete Conversation"
                   >
@@ -440,22 +440,22 @@ export default function AssistantPage() {
         </div>
 
         {/* Security badge */}
-        <div className="border-t border-slate-200 p-3 bg-white/50">
-          <div className="flex items-center gap-2 text-[10px] text-slate-500 font-medium">
-            <ShieldCheck className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+        <div className="border-t border-[#E3E1DC] p-3 bg-[#FAFAF7]">
+          <div className="flex items-center gap-2 text-[10px] text-[#5B5D57] font-medium">
+            <ShieldCheck className="h-3.5 w-3.5 text-[#3A6B4C] shrink-0" />
             <span>Deterministic Tenant Sandbox</span>
           </div>
         </div>
       </aside>
 
       {/* 2. Main Chat Thread & Header */}
-      <main className="flex flex-1 flex-col overflow-hidden bg-white">
+      <main className="flex flex-1 flex-col overflow-hidden bg-[#FAFAF7]">
         {/* Workspace Header */}
-        <header className="flex items-center justify-between border-b border-slate-200 px-4 py-3 sm:px-6">
+        <header className="flex items-center justify-between border-b border-[#E3E1DC] px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3 min-w-0">
             <button
               onClick={() => setSidebarOpen(true)}
-              className="rounded-lg p-1.5 text-slate-600 hover:bg-slate-100 md:hidden"
+              className="rounded-lg p-1.5 text-[#5B5D57] hover:bg-[#F3F1EC] md:hidden"
             >
               <Menu className="h-5 w-5" />
             </button>
@@ -463,17 +463,17 @@ export default function AssistantPage() {
               <ElvoriMascot size={32} pose="happy" />
               <div className="truncate">
                 <div className="flex items-center gap-2">
-                  <h1 className="text-xs font-bold text-slate-900 sm:text-sm truncate">
+                  <h1 className="text-xs font-semibold text-[#1A1B19] sm:text-sm truncate">
                     Elvori — Your Elvora Business Assistant
                   </h1>
                   {shopName && (
-                    <span className="hidden sm:inline-flex items-center gap-1 rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-blue-700 border border-blue-200/60">
+                    <span className="hidden sm:inline-flex items-center gap-1 rounded-full bg-[#EBF2ED] px-2 py-0.5 text-[10px] font-semibold text-[#3A6B4C] border border-[#D4E2D8]">
                       <Store className="h-2.5 w-2.5" />
                       {shopName}
                     </span>
                   )}
                 </div>
-                <p className="text-[10px] text-slate-400 hidden sm:block">
+                <p className="text-[10px] text-[#757771] hidden sm:block">
                   {language === "hi"
                     ? "सटीक डेटा एनालिटिक्स, अकाउंटिंग गणनाएं और मॉड्यूल सहायता"
                     : "Deterministic analytics, accounting calculations & feature guides"}
@@ -484,33 +484,33 @@ export default function AssistantPage() {
 
           <div className="flex items-center gap-2 shrink-0">
             {/* Language Selector: Hinglish / English / Hindi */}
-            <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5">
+            <div className="inline-flex rounded-full border border-[#E3E1DC] bg-[#F3F1EC] p-0.5">
               <button
                 onClick={() => handleLanguageChange("hinglish")}
-                className={`rounded-md px-2.5 py-1 text-[11px] font-bold transition-all ${
+                className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors ${
                   language === "hinglish"
-                    ? "bg-white text-blue-700 shadow-xs"
-                    : "text-slate-500 hover:text-slate-900"
+                    ? "bg-[#FAFAF7] text-[#3A6B4C]"
+                    : "text-[#5B5D57] hover:text-[#1A1B19]"
                 }`}
               >
                 Hinglish
               </button>
               <button
                 onClick={() => handleLanguageChange("en")}
-                className={`rounded-md px-2.5 py-1 text-[11px] font-bold transition-all ${
+                className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors ${
                   language === "en"
-                    ? "bg-white text-blue-700 shadow-xs"
-                    : "text-slate-500 hover:text-slate-900"
+                    ? "bg-[#FAFAF7] text-[#3A6B4C]"
+                    : "text-[#5B5D57] hover:text-[#1A1B19]"
                 }`}
               >
                 English
               </button>
               <button
                 onClick={() => handleLanguageChange("hi")}
-                className={`rounded-md px-2.5 py-1 text-[11px] font-bold transition-all ${
+                className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors ${
                   language === "hi"
-                    ? "bg-white text-blue-700 shadow-xs"
-                    : "text-slate-500 hover:text-slate-900"
+                    ? "bg-[#FAFAF7] text-[#3A6B4C]"
+                    : "text-[#5B5D57] hover:text-[#1A1B19]"
                 }`}
               >
                 हिंदी
@@ -532,16 +532,16 @@ export default function AssistantPage() {
           {messages.length === 0 ? (
             /* Empty State: Prominent Elvori Mascot & Categorized Cards */
             <div className="mx-auto max-w-3xl space-y-6 py-4 animate-in fade-in duration-300">
-              <div className="rounded-3xl border border-blue-100 bg-gradient-to-br from-blue-50/70 via-white to-indigo-50/40 p-6 text-center shadow-xs">
+              <div className="rounded-2xl border border-[#E3E1DC] bg-[#FAFAF7] p-6 text-center">
                 <div className="mx-auto mb-3 flex justify-center">
-                  <ElvoriMascot size={80} pose="laptop" />
+                  <ElvoriMascot size={72} pose="laptop" animate={false} />
                 </div>
-                <h2 className="text-base font-bold text-slate-900 sm:text-lg">
+                <h2 className="text-base font-medium text-[#1A1B19] sm:text-lg">
                   {language === "hi"
-                    ? "नमस्ते! 👋 मैं एल्बोरी हूँ"
+                    ? "एल्बोरी बिज़नेस असिस्टेंट"
                     : language === "hinglish"
-                    ? "Namaste! 👋 Main Elvori hoon"
-                    : "Namaste! 👋 I'm Elvori"}
+                    ? "Elvori Business Assistant"
+                    : "Elvori Business Assistant"}
                 </h2>
                 <p className="mt-0.5 text-xs font-semibold text-blue-700">
                   {language === "hi"
@@ -577,23 +577,23 @@ export default function AssistantPage() {
                   return (
                     <div
                       key={i}
-                      className="rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-xs hover:border-blue-300 transition-all"
+                      className="rounded-2xl border border-[#E3E1DC] bg-[#FAFAF7] p-3.5 hover:border-[#3A6B4C] transition-colors"
                     >
                       <div className="mb-2.5 flex items-center gap-2">
-                        <div className="flex h-6 w-6 items-center justify-center rounded-md bg-blue-50 text-blue-600">
+                        <div className="flex h-6 w-6 items-center justify-center rounded-md bg-[#EBF2ED] text-[#3A6B4C]">
                           <Icon className="h-3.5 w-3.5" />
                         </div>
-                        <h3 className="text-xs font-bold text-slate-800">{title}</h3>
+                        <h3 className="text-xs font-semibold text-[#1A1B19]">{title}</h3>
                       </div>
                       <div className="space-y-1.5">
                         {promptList.map((p, idx) => (
                           <button
                             key={idx}
                             onClick={() => handleSend(p)}
-                            className="group flex w-full items-center justify-between rounded-lg bg-slate-50 px-2.5 py-1.5 text-left text-[11px] font-medium text-slate-600 hover:bg-blue-50 hover:text-blue-700 transition-colors"
+                            className="group flex w-full items-center justify-between rounded-lg bg-[#F3F1EC] px-2.5 py-1.5 text-left text-[11px] font-medium text-[#5B5D57] hover:bg-[#EBF2ED] hover:text-[#3A6B4C] transition-colors"
                           >
                             <span className="truncate">{p}</span>
-                            <ChevronRight className="h-3 w-3 shrink-0 text-slate-400 group-hover:text-blue-600 transition-transform group-hover:translate-x-0.5" />
+                            <ChevronRight className="h-3 w-3 shrink-0 text-[#757771] group-hover:text-[#3A6B4C] transition-transform group-hover:translate-x-0.5" />
                           </button>
                         ))}
                       </div>
@@ -619,8 +619,8 @@ export default function AssistantPage() {
                     <div
                       className={`max-w-[85%] rounded-2xl px-4 py-3 text-xs leading-relaxed ${
                         isUser
-                          ? "bg-blue-600 text-white rounded-tr-xs shadow-xs"
-                          : "bg-white text-slate-800 border border-slate-200/90 shadow-xs rounded-tl-xs"
+                          ? "bg-[#3A6B4C] text-white rounded-tr-md"
+                          : "bg-[#FAFAF7] text-[#1A1B19] border border-[#E3E1DC] rounded-tl-md"
                       }`}
                     >
                       {/* Safe Markdown formatting without asterisks */}
@@ -633,16 +633,16 @@ export default function AssistantPage() {
 
                       {/* Suggested follow-up pills */}
                       {!isUser && msg.structuredData?.suggestedFollowUps && (
-                        <div className="pt-2 border-t border-slate-100 mt-3">
-                          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
-                            {language === "hi" ? "सुझाए गए अगले प्रश्न:" : "Suggested next questions:"}
+                        <div className="pt-2 border-t border-[#E3E1DC] mt-3">
+                          <p className="text-[11px] font-medium text-[#757771] mb-1.5">
+                            {language === "hi" ? "सुझाए गए अगले प्रश्न" : "Suggested next questions"}
                           </p>
                           <div className="flex flex-wrap gap-1.5">
                             {msg.structuredData.suggestedFollowUps.map((q, qIdx) => (
                               <button
                                 key={qIdx}
                                 onClick={() => handleSend(q)}
-                                className="rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-blue-700 hover:border-blue-200 px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition-all border border-slate-200/60 text-left"
+                                className="rounded-lg bg-[#F3F1EC] hover:bg-[#EBF2ED] hover:text-[#3A6B4C] hover:border-[#D4E2D8] px-2.5 py-1 text-[11px] font-semibold text-[#1A1B19] transition-colors border border-[#E3E1DC] text-left"
                               >
                                 {q}
                               </button>
@@ -652,8 +652,8 @@ export default function AssistantPage() {
                       )}
 
                       <div
-                        className={`mt-1.5 text-[10px] ${
-                          isUser ? "text-blue-200 text-right" : "text-slate-400"
+                        className={`mt-1.5 text-[10px] font-mono tabular-nums ${
+                          isUser ? "text-[#C5DACD] text-right" : "text-[#757771]"
                         }`}
                       >
                         {new Date(msg.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
@@ -667,9 +667,9 @@ export default function AssistantPage() {
               {loading && (
                 <div className="flex gap-3 items-center">
                   <ElvoriMascot size={32} pose="thinking" className="shrink-0" />
-                  <div className="flex items-center gap-2 rounded-2xl bg-white border border-slate-200 px-4 py-3 text-xs text-slate-500 shadow-xs">
-                    <Loader2 className="h-4 w-4 animate-spin text-blue-600" />
-                    <span className="font-medium animate-pulse">
+                  <div className="flex items-center gap-2 rounded-2xl bg-[#FAFAF7] border border-[#E3E1DC] px-4 py-3 text-xs text-[#5B5D57]">
+                    <Loader2 className="h-4 w-4 animate-spin text-[#3A6B4C]" />
+                    <span className="font-medium">
                       {language === "hi"
                         ? "एल्बोरी दुकान के वास्तविक डेटा की गणना कर रहा है..."
                         : language === "hinglish"
@@ -687,7 +687,7 @@ export default function AssistantPage() {
                   <span className="flex-1">{error}</span>
                   <button
                     onClick={() => handleSend(messages[messages.length - 1]?.text)}
-                    className="font-bold underline text-xs"
+                    className="font-semibold underline text-xs"
                   >
                     {language === "hi" ? "पुनः प्रयास" : "Retry"}
                   </button>
@@ -700,7 +700,7 @@ export default function AssistantPage() {
         </div>
 
         {/* Input Bar Footer */}
-        <footer className="border-t border-slate-200 bg-white p-3 sm:p-4">
+        <footer className="border-t border-[#E3E1DC] bg-[#FAFAF7] p-3 sm:p-4">
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -708,7 +708,7 @@ export default function AssistantPage() {
             }}
             className="mx-auto max-w-3xl"
           >
-            <div className="flex items-center gap-2 rounded-2xl border border-slate-300 bg-slate-50/60 p-1.5 pl-4 shadow-xs focus-within:border-blue-600 focus-within:bg-white focus-within:ring-4 focus-within:ring-blue-100 transition-all">
+            <div className="flex items-center gap-2 rounded-2xl border border-[#DCD9D0] bg-[#F3F1EC] p-1.5 pl-4 focus-within:border-[#3A6B4C] focus-within:bg-[#FAFAF7] focus-within:ring-4 focus-within:ring-[#3A6B4C]/10 transition-colors">
               <input
                 type="text"
                 value={input}
@@ -721,12 +721,12 @@ export default function AssistantPage() {
                     : "Ask a business or support question (e.g., What are my sales today?)..."
                 }
                 disabled={loading}
-                className="flex-1 bg-transparent text-xs sm:text-sm text-slate-900 outline-none placeholder:text-slate-400"
+                className="flex-1 bg-transparent text-xs sm:text-sm text-[#1A1B19] outline-none placeholder:text-[#8E908A]"
               />
               <button
                 type="submit"
                 disabled={loading || !input.trim()}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white shadow-xs hover:bg-blue-700 disabled:opacity-40 transition-colors"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#1D1D1D] text-white hover:bg-[#3A6B4C] disabled:opacity-40 transition-colors"
                 aria-label="Send Query"
               >
                 <Send className="h-4 w-4" />

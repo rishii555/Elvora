@@ -39,10 +39,10 @@ export default function ForgotPasswordPage() {
 
   return (
     <AuthLayout activePage="forgot-password" maxWidthClass="max-w-md">
-      <div className="w-full rounded-2xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-sm">
+      <div className="w-full rounded-3xl border border-[#E3E1DC] bg-[#FAFAF7] p-6 sm:p-8 shadow-[0_6px_28px_rgba(24,24,22,0.06)]">
         <div className="flex flex-col items-center text-center mb-6">
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Reset Your Password</h1>
-          <p className="mt-1 text-xs sm:text-sm text-slate-500">
+          <h1 className="text-2xl font-bold tracking-tight text-[#1A1B19]">Reset Your Password</h1>
+          <p className="mt-1 text-xs sm:text-sm text-[#757771]">
             Enter your account email to receive a secure password reset link
           </p>
         </div>
@@ -66,7 +66,7 @@ export default function ForgotPasswordPage() {
             <div className="mt-6">
               <Link
                 href="/login"
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:text-blue-700 hover:underline"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#3A6B4C] hover:text-[#2E553D] hover:underline"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
                 Return to Sign In
@@ -90,7 +90,7 @@ export default function ForgotPasswordPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="flex w-full h-11 items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 font-semibold text-sm text-white shadow-xs hover:bg-blue-700 active:scale-[0.99] disabled:opacity-50 transition-all cursor-pointer"
+                className="flex w-full h-11 items-center justify-center gap-2 rounded-full bg-[#1D1D1D] px-5 font-semibold text-sm text-white hover:bg-[#3A6B4C] disabled:opacity-50 transition-colors cursor-pointer"
               >
                 {loading ? (
                   <>

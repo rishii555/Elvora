@@ -17,6 +17,7 @@ import {
 import { TableContainer, Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { BrandEmblem } from "@/components/brand-emblem";
 
 export default function PlatformAdminDashboardPage() {
   const [registrations, setRegistrations] = useState<any[]>([]);
@@ -100,8 +101,8 @@ export default function PlatformAdminDashboardPage() {
       <header className="border-b border-slate-800 bg-slate-900/80 backdrop-blur-md px-6 py-4">
         <div className="mx-auto flex max-w-7xl items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 text-white font-extrabold text-lg">
-              E
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 p-1 border border-white/10">
+              <BrandEmblem size={28} variant="color" />
             </div>
             <div>
               <span className="font-bold text-white text-base">Elvora Platform Console</span>
@@ -125,11 +126,11 @@ export default function PlatformAdminDashboardPage() {
       {/* Main Container */}
       <main className="mx-auto max-w-7xl px-6 py-8 space-y-6">
         {/* Security & Financial Privacy Boundary Banner */}
-        <div className="flex items-start gap-3 rounded-2xl border border-blue-900/60 bg-blue-950/40 p-4 text-xs text-blue-300">
-          <ShieldCheck className="h-5 w-5 text-blue-400 shrink-0 mt-0.5" />
+        <div className="flex items-start gap-3 rounded-2xl border border-[#3A6B4C]/40 bg-[#182C1E]/60 p-4 text-xs text-[#D4E2D8]">
+          <ShieldCheck className="h-5 w-5 text-[#6FCF97] shrink-0 mt-0.5" />
           <div className="leading-relaxed">
-            <strong className="text-white">Registration Review & Account Security Governance:</strong>
-            <p className="mt-0.5 text-blue-300/80">
+            <strong className="text-white">Registration Review & Account Security Governance</strong>
+            <p className="mt-0.5 text-[#A3C4B0]">
               Only verified platform administrators can approve, reject, or suspend tenant workspaces. Private customer transactions, profit figures, and confidential store bank details are isolated and protected from platform staff.
             </p>
           </div>
@@ -137,39 +138,39 @@ export default function PlatformAdminDashboardPage() {
 
         {/* Stats Grid */}
         <div className="grid gap-4 sm:grid-cols-4">
-          <div className="rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-sm">
-            <div className="flex items-center justify-between text-slate-400 text-xs font-semibold uppercase">
+          <div className="rounded-2xl border border-slate-800 bg-slate-900 p-5">
+            <div className="flex items-center justify-between text-slate-400 text-xs font-semibold">
               <span>Pending Review</span>
-              <Clock className="h-4 w-4 text-amber-400 animate-pulse" />
+              <Clock className="h-4 w-4 text-amber-400" />
             </div>
-            <p className="mt-2 text-3xl font-extrabold text-amber-400">{stats.pending}</p>
+            <p className="mt-2 text-3xl font-semibold tabular-nums text-amber-400">{stats.pending}</p>
             <span className="text-xs text-slate-500">Awaiting administrator approval</span>
           </div>
 
-          <div className="rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-sm">
-            <div className="flex items-center justify-between text-slate-400 text-xs font-semibold uppercase">
+          <div className="rounded-2xl border border-slate-800 bg-slate-900 p-5">
+            <div className="flex items-center justify-between text-slate-400 text-xs font-semibold">
               <span>Approved & Active</span>
               <CheckCircle2 className="h-4 w-4 text-emerald-400" />
             </div>
-            <p className="mt-2 text-3xl font-extrabold text-emerald-400">{stats.approved}</p>
+            <p className="mt-2 text-3xl font-semibold tabular-nums text-emerald-400">{stats.approved}</p>
             <span className="text-xs text-slate-500">Authorized SaaS users</span>
           </div>
 
-          <div className="rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-sm">
-            <div className="flex items-center justify-between text-slate-400 text-xs font-semibold uppercase">
+          <div className="rounded-2xl border border-slate-800 bg-slate-900 p-5">
+            <div className="flex items-center justify-between text-slate-400 text-xs font-semibold">
               <span>Rejected</span>
               <XCircle className="h-4 w-4 text-rose-400" />
             </div>
-            <p className="mt-2 text-3xl font-extrabold text-rose-400">{stats.rejected}</p>
+            <p className="mt-2 text-3xl font-semibold tabular-nums text-rose-400">{stats.rejected}</p>
             <span className="text-xs text-slate-500">Did not meet criteria</span>
           </div>
 
-          <div className="rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-sm">
-            <div className="flex items-center justify-between text-slate-400 text-xs font-semibold uppercase">
+          <div className="rounded-2xl border border-slate-800 bg-slate-900 p-5">
+            <div className="flex items-center justify-between text-slate-400 text-xs font-semibold">
               <span>Suspended Workspaces</span>
               <Ban className="h-4 w-4 text-slate-400" />
             </div>
-            <p className="mt-2 text-3xl font-extrabold text-slate-400">{stats.suspended}</p>
+            <p className="mt-2 text-3xl font-semibold tabular-nums text-slate-400">{stats.suspended}</p>
             <span className="text-xs text-slate-500">Access holds / locks</span>
           </div>
         </div>
@@ -187,9 +188,9 @@ export default function PlatformAdminDashboardPage() {
               <button
                 key={tab.id}
                 onClick={() => setFilterStatus(tab.id)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                   filterStatus === tab.id
-                    ? "bg-blue-600 text-white shadow-xs"
+                    ? "bg-[#3A6B4C] text-white"
                     : "text-slate-400 hover:bg-slate-800 hover:text-white"
                 }`}
               >
@@ -341,7 +342,7 @@ export default function PlatformAdminDashboardPage() {
                               <button
                                 disabled={actionInProgress === reg.id}
                                 onClick={() => handleAction(reg.id, "APPROVE")}
-                                className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-500 transition disabled:opacity-50 cursor-pointer shadow-xs"
+                                className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-500 transition-colors disabled:opacity-50 cursor-pointer"
                               >
                                 Approve
                               </button>
@@ -351,7 +352,7 @@ export default function PlatformAdminDashboardPage() {
                                   setSelectedTenant(reg);
                                   setRejectModalOpen(true);
                                 }}
-                                className="rounded-lg bg-rose-600/80 px-2.5 py-1.5 text-xs font-bold text-white hover:bg-rose-600 transition disabled:opacity-50 cursor-pointer"
+                                className="rounded-lg bg-rose-600/80 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-rose-600 transition-colors disabled:opacity-50 cursor-pointer"
                               >
                                 Reject
                               </button>
@@ -366,7 +367,7 @@ export default function PlatformAdminDashboardPage() {
                                   handleAction(reg.id, "SUSPEND");
                                 }
                               }}
-                              className="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-300 hover:bg-rose-950/60 hover:text-rose-300 hover:border-rose-800 transition disabled:opacity-50 cursor-pointer"
+                              className="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-300 hover:bg-rose-950/60 hover:text-rose-300 hover:border-rose-800 transition-colors disabled:opacity-50 cursor-pointer"
                             >
                               Suspend
                             </button>
@@ -376,7 +377,7 @@ export default function PlatformAdminDashboardPage() {
                             <button
                               disabled={actionInProgress === reg.id}
                               onClick={() => handleAction(reg.id, "REACTIVATE")}
-                              className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-blue-500 transition disabled:opacity-50 cursor-pointer shadow-xs"
+                              className="rounded-lg bg-[#3A6B4C] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#49835E] transition-colors disabled:opacity-50 cursor-pointer"
                             >
                               Reactivate & Approve
                             </button>
@@ -436,7 +437,7 @@ export default function PlatformAdminDashboardPage() {
               <button
                 type="button"
                 onClick={() => handleAction(selectedTenant.id, "REJECT", rejectionReasonInput)}
-                className="rounded-lg bg-rose-600 px-4 py-2 text-xs font-bold text-white hover:bg-rose-500 transition shadow-xs cursor-pointer"
+                className="rounded-lg bg-rose-600 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-500 transition-colors cursor-pointer"
               >
                 Confirm Rejection
               </button>

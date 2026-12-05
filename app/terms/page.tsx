@@ -17,17 +17,17 @@ export const metadata: Metadata = {
 
 export default function TermsOfServicePage() {
   return (
-    <div className="flex min-h-screen flex-col bg-[#F8FAFC]">
+    <div className="flex min-h-screen flex-col bg-[#EBE9E5]">
       <PublicHeader />
 
       <main className="flex-1 py-12 px-4 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-4xl bg-white p-8 sm:p-12 rounded-xl border border-slate-200 shadow-sm space-y-8">
+        <div className="mx-auto max-w-4xl bg-[#FAFAF7] p-8 sm:p-12 rounded-xl border border-[#E3E1DC] shadow-sm space-y-8">
           {/* Navigation */}
-          <div className="flex items-center justify-between border-b border-slate-100 pb-6">
-            <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">Terms of Service</h1>
+          <div className="flex items-center justify-between border-b border-[#ECEAE4] pb-6">
+            <h1 className="text-2xl font-semibold text-[#1A1B19] tracking-tight">Terms of Service</h1>
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900"
+              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#5B5D57] hover:text-[#1A1B19]"
             >
               <ArrowLeft className="h-4 w-4" /> Back to Home
             </Link>
@@ -45,20 +45,20 @@ export default function TermsOfServicePage() {
         </div>
 
         <div className="space-y-4">
-          <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">Terms of Service</h1>
-          <p className="text-xs text-slate-400">Effective Date: October 29, 2026 | Version 1.0 (Commercial Pre-Launch)</p>
+          <h1 className="text-3xl font-semibold text-[#1A1B19] tracking-tight">Terms of Service</h1>
+          <p className="text-xs text-[#8E908A]">Effective Date: October 29, 2026 | Version 1.0 (Commercial Pre-Launch)</p>
         </div>
 
-        <div className="space-y-6 text-xs sm:text-sm text-slate-700 leading-relaxed divide-y divide-slate-100">
+        <div className="space-y-6 text-xs sm:text-sm text-[#4D4F4A] leading-relaxed divide-y divide-[#ECEAE4]">
           <section className="pt-4 space-y-2">
-            <h2 className="text-base font-bold text-slate-900">1. Acceptance of Terms</h2>
+            <h2 className="text-base font-bold text-[#1A1B19]">1. Acceptance of Terms</h2>
             <p>
               By registering an account, provisioning a business workspace, or subscribing to Elvora (&ldquo;the Platform&rdquo;), you agree to be bound by these Terms of Service. If you are registering on behalf of a business entity, you represent and warrant that you hold the legal authority to bind said entity.
             </p>
           </section>
 
           <section className="pt-6 space-y-2">
-            <h2 className="text-base font-bold text-slate-900">2. Subscriptions & Server-Side Plan Limits</h2>
+            <h2 className="text-base font-bold text-[#1A1B19]">2. Subscriptions & Server-Side Plan Limits</h2>
             <p>
               Elvora offers tiered commercial subscriptions. Each plan tier carries clearly documented server-side resource quotas:
             </p>
@@ -70,21 +70,21 @@ export default function TermsOfServicePage() {
           </section>
 
           <section className="pt-6 space-y-2">
-            <h2 className="text-base font-bold text-slate-900">3. GST Compliance & Invoicing Disclaimer</h2>
+            <h2 className="text-base font-bold text-[#1A1B19]">3. GST Compliance & Invoicing Disclaimer</h2>
             <p>
               Elvora generates standardized Tax Invoices, Credit Notes, Debit Notes, and GSTR summary computations based upon inputs provided by the user. You remain solely responsible for verifying the accuracy of your HSN codes, applied tax rates (CGST/SGST/IGST), customer GSTINs, and filing statutory returns with the respective tax authorities.
             </p>
           </section>
 
           <section className="pt-6 space-y-2">
-            <h2 className="text-base font-bold text-slate-900">4. Platform Administration & Security Boundaries</h2>
+            <h2 className="text-base font-bold text-[#1A1B19]">4. Platform Administration & Security Boundaries</h2>
             <p>
               Platform administrative personnel are strictly separated from normal tenant membership roles. Administrative tools are restricted to maintaining service availability, monitoring subscription status, and rendering customer support upon request. Administrators do not have default access to inspect private commercial transactions or financial margins.
             </p>
           </section>
 
           <section className="pt-6 space-y-2">
-            <h2 className="text-base font-bold text-slate-900">5. Termination and Governing Law</h2>
+            <h2 className="text-base font-bold text-[#1A1B19]">5. Termination and Governing Law</h2>
             <p>
               We reserve the right to suspend or terminate workspaces that violate applicable laws, engage in fraudulent tax evasion, or misuse system resources. These terms shall be governed by the laws of India.
             </p>

@@ -190,8 +190,8 @@ export async function POST(req: NextRequest) {
       const fallbackText = isHindi
         ? "नमस्ते! मैं **एल्बोरी (Elvori)** हूँ, आपका एल्बोरा सहायक। मैं आपको एल्बोरा के फ़ीचर्स, जीएसटी बिलिंग, काउंटर पीओएस, इन्वेंटरी और अकाउंट बनाने में मदद कर सकता हूँ। आप क्या जानना चाहते हैं?"
         : isHinglish
-        ? "Hello there! 👋 Main **Elvori** hoon, aapka Elvora Assistant. Main aapko Elvora ke features, GST billing, Counter POS, Inventory aur naya account banane me guide kar sakta hoon. Aap mujhse pooch sakte hain!"
-        : "Hello there! 👋 I'm **Elvori**, your Elvora Assistant. I can help you explore Elvora, understand our features like GST Billing, Counter POS, and Inventory, or guide you through creating an account.";
+        ? "Namaste! Main **Elvori** hoon, aapka Elvora Assistant. Main aapko Elvora ke features, GST billing, Counter POS, Inventory aur naya account banane me guide kar sakta hoon. Aap mujhse pooch sakte hain."
+        : "Hello! I'm **Elvori**, your Elvora Assistant. I can help you explore Elvora, understand our features like GST Billing, Counter POS, and Inventory, or guide you through creating an account.";
 
       return NextResponse.json({
         success: true,

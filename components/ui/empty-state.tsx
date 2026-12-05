@@ -12,14 +12,14 @@ interface EmptyStateProps {
 
 export function EmptyState({ icon: Icon, title, description, actionLabel, onAction }: EmptyStateProps) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center">
-      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
+    <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-[#DCDAD3] bg-[#FAFAF7] p-12 text-center">
+      <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#E5F0E5] text-[#3A6B4C]">
         <Icon className="h-7 w-7" />
       </div>
-      <h3 className="mt-4 text-base font-bold text-slate-900">{title}</h3>
-      <p className="mt-1 max-w-sm text-xs text-slate-500">{description}</p>
+      <h3 className="mt-4 text-base font-bold text-[#1A1B19]">{title}</h3>
+      <p className="mt-1 max-w-sm text-xs text-[#757771]">{description}</p>
       {actionLabel && onAction && (
-        <Button onClick={onAction} className="mt-6">
+        <Button onClick={onAction} variant="ink" className="mt-6">
           {actionLabel}
         </Button>
       )}

@@ -3,30 +3,244 @@
 @tailwind utilities;
 
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
-  --primary: #2563eb;
-  --primary-hover: #1d4ed8;
-  --navy: #0f172a;
-  --heading: #111827;
-  --body: #475569;
-  --muted: #64748b;
-  --card: #ffffff;
-  --border: #e2e8f0;
-  --teal: #0d9488;
-  --success: #16a34a;
-  --warning: #d97706;
-  --error: #dc2626;
+  --background: #ebe9e5;
+  --foreground: #1a1b19;
+  --primary: #3a6b4c;
+  --primary-hover: #2d553c;
+  --ink: #1d1d1d;
+  --navy: #162b1d;
+  --heading: #1a1b19;
+  --body: #4d4f4a;
+  --muted: #757771;
+  --card: #fafaf7;
+  --border: #e3e1dc;
+  --sage-soft: #e5f0e5;
+  --teal: #3a6b4c;
+  --success: #2f6644;
+  --warning: #c9822b;
+  --error: #c84b3c;
 }
 
-body {
-  color: #475569;
-  background: #f8fafc;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+@layer base {
+  body {
+    color: var(--body);
+    background: var(--background);
+    font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    color: var(--heading);
+  }
 }
 
-h1, h2, h3, h4, h5, h6 {
-  color: #111827;
+code, pre, .font-mono {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* ============================================================================
+   Elvora Visual Theme Harmonies (Warm Stone + Forest Sage Green + Crisp Ink)
+   Harmonizes remaining secondary-module utility tokens globally without altering
+   business content, structure, or functional semantics.
+   ============================================================================ */
+
+.elvora-warm-theme {
+  --tw-ring-color: rgba(58, 107, 76, 0.25);
+}
+
+/* Remap legacy blue primary classes inside dashboard & public modules to Forest Sage Green */
+.elvora-warm-theme .bg-blue-600 {
+  background-color: #3a6b4c !important;
+}
+.elvora-warm-theme .hover\:bg-blue-700:hover,
+.elvora-warm-theme .bg-blue-700 {
+  background-color: #2d553c !important;
+}
+.elvora-warm-theme .bg-blue-50,
+.elvora-warm-theme .bg-blue-50\/60,
+.elvora-warm-theme .bg-blue-100 {
+  background-color: #e5f0e5 !important;
+}
+.elvora-warm-theme .text-blue-600,
+.elvora-warm-theme .text-blue-700,
+.elvora-warm-theme .hover\:text-blue-600:hover,
+.elvora-warm-theme .hover\:text-blue-700:hover {
+  color: #3a6b4c !important;
+}
+.elvora-warm-theme .border-blue-200,
+.elvora-warm-theme .border-blue-200\/60,
+.elvora-warm-theme .border-blue-200\/80,
+.elvora-warm-theme .border-blue-300,
+.elvora-warm-theme .hover\:border-blue-300:hover,
+.elvora-warm-theme .hover\:border-blue-500:hover {
+  border-color: #9cc2a5 !important;
+}
+.elvora-warm-theme .border-blue-600 {
+  border-color: #3a6b4c !important;
+}
+.elvora-warm-theme .focus\:border-blue-500:focus,
+.elvora-warm-theme .focus\:border-blue-600:focus {
+  border-color: #3a6b4c !important;
+}
+
+/* Harmonize cool slate surfaces into Warm Stone & Warm Ivory */
+.elvora-warm-theme .bg-slate-50,
+.elvora-warm-theme .bg-slate-50\/80,
+.elvora-warm-theme .bg-slate-50\/50 {
+  background-color: #f1efe9 !important;
+}
+.elvora-warm-theme .bg-white {
+  background-color: #fafaf7;
+}
+.elvora-warm-theme .border-slate-200,
+.elvora-warm-theme .border-slate-200\/80,
+.elvora-warm-theme .border-slate-200\/90 {
+  border-color: #e3e1dc;
+}
+.elvora-warm-theme .border-slate-100 {
+  border-color: #edece7;
+}
+
+/* ============================================================================
+   After-Login Entrance, Progressive Unblur Data Loading & Signature Card Tilt
+   ============================================================================ */
+
+@keyframes elvoraUnblurReveal {
+  0% {
+    opacity: 0;
+    filter: blur(7px);
+    transform: translateY(10px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0px);
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes elvoraBarRise {
+  0% {
+    transform: scaleY(0.08);
+    opacity: 0.35;
+  }
+  100% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@keyframes elvoraEmblemSpinSlow {
+  0% {
+    transform: rotate(0deg) scale(0.92);
+    opacity: 0.4;
+  }
+  60% {
+    transform: rotate(15deg) scale(1.03);
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(0deg) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes elvoraRadialOpen {
+  0% {
+    clip-path: circle(0% at 50% 50%);
+    opacity: 1;
+  }
+  45% {
+    clip-path: circle(100% at 50% 50%);
+    opacity: 1;
+  }
+  100% {
+    clip-path: circle(150% at 50% 50%);
+    opacity: 0;
+  }
+}
+
+.elvora-reveal {
+  animation: elvoraUnblurReveal 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.elvora-reveal-delay-1 {
+  animation: elvoraUnblurReveal 0.48s cubic-bezier(0.22, 1, 0.36, 1) 60ms both;
+}
+
+.elvora-reveal-delay-2 {
+  animation: elvoraUnblurReveal 0.48s cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
+}
+
+.elvora-reveal-delay-3 {
+  animation: elvoraUnblurReveal 0.48s cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
+}
+
+.elvora-reveal-delay-4 {
+  animation: elvoraUnblurReveal 0.48s cubic-bezier(0.22, 1, 0.36, 1) 240ms both;
+}
+
+.elvora-bar-rise {
+  transform-origin: bottom;
+  animation: elvoraBarRise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Signature diagonal striped Forest Green chart bar (from reference template) */
+.elvora-bar-striped {
+  background-color: #446f53;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 255, 255, 0.14),
+    rgba(255, 255, 255, 0.14) 5px,
+    transparent 5px,
+    transparent 11px
+  );
+}
+
+/* Blurred ghost loading state from video (data loads crisp into focus) */
+.elvora-data-loading {
+  filter: blur(5px);
+  opacity: 0.52;
+  transition: filter 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+  user-select: none;
+}
+
+.elvora-data-ready {
+  filter: blur(0px);
+  opacity: 1;
+  transition: filter 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+}
+
+/* Signature subtle card tilt that straightens gracefully on hover */
+.elvora-tilt-left,
+.elvora-tilt-right {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.25s ease;
+}
+
+@media (hover: hover) {
+  .elvora-tilt-enabled .elvora-tilt-left {
+    transform: rotate(-0.55deg);
+  }
+  .elvora-tilt-enabled .elvora-tilt-right {
+    transform: rotate(0.55deg);
+  }
+  .elvora-tilt-enabled .elvora-tilt-left:hover,
+  .elvora-tilt-enabled .elvora-tilt-right:hover {
+    transform: rotate(0deg) translateY(-2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .elvora-reveal,
+  .elvora-reveal-delay-1,
+  .elvora-reveal-delay-2,
+  .elvora-reveal-delay-3,
+  .elvora-reveal-delay-4,
+  .elvora-bar-rise {
+    animation: none !important;
+  }
+  .elvora-tilt-enabled .elvora-tilt-left,
+  .elvora-tilt-enabled .elvora-tilt-right {
+    transform: none !important;
+  }
 }
