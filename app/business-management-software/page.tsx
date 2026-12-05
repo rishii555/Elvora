@@ -80,7 +80,7 @@ export default function BusinessManagementSoftwarePage() {
   ];
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F8FAFC] text-[#475569]">
+    <div className="flex min-h-screen flex-col bg-[#EBE9E5] text-[#5B5D57]">
       <JsonLd data={[getBreadcrumbSchema(breadcrumbs), getFaqSchema(faqs)]} />
 
       <PublicHeader />
@@ -88,43 +88,43 @@ export default function BusinessManagementSoftwarePage() {
       <main className="flex-1">
         {/* Breadcrumb Navigation */}
         <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
-          <nav className="flex items-center gap-2 text-xs text-slate-500 font-medium">
-            <Link href="/" className="hover:text-blue-600 transition">Home</Link>
+          <nav className="flex items-center gap-2 text-xs text-[#757771] font-medium">
+            <Link href="/" className="hover:text-[#3A6B4C] transition-colors">Home</Link>
             <span>/</span>
-            <span className="text-slate-800 font-semibold">Business Management Software</span>
+            <span className="text-[#1A1B19] font-semibold">Business Management Software</span>
           </nav>
         </div>
 
         {/* Hero Section */}
         <section className="relative overflow-hidden px-4 pt-10 pb-16 sm:px-6 lg:pt-16 lg:pb-20">
           <div className="mx-auto max-w-4xl text-center">
-            <h1 className="text-3xl font-bold tracking-tight text-[#111827] sm:text-4xl lg:text-5xl leading-tight">
+            <h1 className="text-3xl font-bold tracking-tight text-[#1A1B19] sm:text-4xl lg:text-5xl leading-tight">
               One Unified Platform to Run <br />
-              <span className="text-[#2563EB]">Your Entire Business Operation</span>
+              <span className="text-[#3A6B4C]">Your Entire Business Operation</span>
             </h1>
 
-            <p className="mx-auto mt-5 max-w-2xl text-base sm:text-lg text-slate-600 leading-relaxed">
+            <p className="mx-auto mt-5 max-w-2xl text-base sm:text-lg text-[#5B5D57] leading-relaxed">
               Eliminate software silos. Coordinate sales, counter billing, stock audits, customer credit khata, and automated accounting in one intelligent cloud dashboard.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
               <Link
                 href="/register"
-                className="inline-flex items-center gap-2 rounded-lg bg-[#2563EB] px-6 py-3.5 text-sm font-semibold text-white shadow-xs hover:bg-[#1D4ED8] transition-all"
+                className="inline-flex items-center gap-2 rounded-lg bg-[#1D1D1D] px-6 py-3.5 text-sm font-semibold text-white hover:bg-[#3A6B4C] transition-colors"
               >
                 Get Started Today
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
                 href="/login"
-                className="inline-flex items-center rounded-lg border border-[#E2E8F0] bg-white px-6 py-3.5 text-sm font-semibold text-[#111827] hover:bg-slate-50 transition-colors shadow-2xs"
+                className="inline-flex items-center rounded-lg border border-[#E3E1DC] bg-white px-6 py-3.5 text-sm font-semibold text-[#1A1B19] hover:bg-[#F3F1EC] transition-colors"
               >
                 Sign In to Store
               </Link>
             </div>
 
             {/* Business Suite Dashboard Preview Screenshot */}
-            <div className="mx-auto mt-12 max-w-5xl overflow-hidden rounded-2xl border border-slate-200 bg-white p-2 sm:p-3 shadow-xl shadow-slate-200/50">
+            <div className="mx-auto mt-12 max-w-5xl overflow-hidden rounded-2xl border border-[#E3E1DC] bg-white p-2 sm:p-3 shadow-xl shadow-slate-200/50">
               <Image
                 src="/images/elvora-financial-dashboard-overview.webp"
                 alt="Elvora Business Management Suite Live Dashboard Overview"
@@ -138,9 +138,9 @@ export default function BusinessManagementSoftwarePage() {
         </section>
 
         {/* Core Pillars Grid */}
-        <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 border-t border-[#E2E8F0]">
+        <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 border-t border-[#E3E1DC]">
           <div className="text-center mb-12">
-            <h2 className="text-2xl font-bold text-[#111827] sm:text-3xl">
+            <h2 className="text-2xl font-bold text-[#1A1B19] sm:text-3xl">
               Connected Operations, Zero Manual Data Sync
             </h2>
             <p className="mt-2 text-sm text-[#64748B]">
@@ -154,14 +154,14 @@ export default function BusinessManagementSoftwarePage() {
               return (
                 <div
                   key={pillar.title}
-                  className="rounded-xl border border-[#E2E8F0] bg-white p-6 shadow-xs hover:shadow-md hover:border-slate-300 transition-all flex flex-col justify-between"
+                  className="rounded-xl border border-[#E3E1DC] bg-white p-6 hover:shadow-md hover:border-[#DCD9D0] transition-colors flex flex-col justify-between"
                 >
                   <div>
-                    <div className="h-10 w-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center mb-4">
+                    <div className="h-10 w-10 rounded-lg bg-[#EBF2ED] text-[#3A6B4C] flex items-center justify-center mb-4">
                       <Icon className="h-5 w-5" />
                     </div>
-                    <h3 className="text-base font-bold text-[#111827]">{pillar.title}</h3>
-                    <p className="mt-2 text-xs text-slate-600 leading-relaxed">{pillar.description}</p>
+                    <h3 className="text-base font-bold text-[#1A1B19]">{pillar.title}</h3>
+                    <p className="mt-2 text-xs text-[#5B5D57] leading-relaxed">{pillar.description}</p>
                   </div>
                 </div>
               );
@@ -170,10 +170,10 @@ export default function BusinessManagementSoftwarePage() {
         </section>
 
         {/* Operational Workflow Comparison */}
-        <section className="bg-white py-16 border-t border-[#E2E8F0]">
+        <section className="bg-[#FAFAF7] py-16 border-t border-[#E3E1DC]">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="max-w-3xl mx-auto text-center mb-12">
-              <h2 className="text-2xl font-bold text-[#111827] sm:text-3xl">
+              <h2 className="text-2xl font-bold text-[#1A1B19] sm:text-3xl">
                 The Disconnected Old Way vs The Elvora Advantage
               </h2>
               <p className="mt-2 text-sm text-[#64748B]">
@@ -183,10 +183,10 @@ export default function BusinessManagementSoftwarePage() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
               <div className="rounded-xl border border-rose-200 bg-rose-50/30 p-6 space-y-4">
-                <span className="text-xs font-bold uppercase tracking-wider text-rose-600">
+                <span className="text-xs font-bold text-rose-600">
                   Fragmented Traditional Setup
                 </span>
-                <ul className="space-y-3 text-xs text-slate-700">
+                <ul className="space-y-3 text-xs text-[#4D4F4A]">
                   <li className="flex items-start gap-2">
                     <span className="text-rose-500 font-bold">✕</span>
                     <span>Offline billing software that does not sync with live warehouse stock.</span>
@@ -207,10 +207,10 @@ export default function BusinessManagementSoftwarePage() {
               </div>
 
               <div className="rounded-xl border border-emerald-200 bg-emerald-50/30 p-6 space-y-4">
-                <span className="text-xs font-bold uppercase tracking-wider text-emerald-700">
+                <span className="text-xs font-bold text-emerald-700">
                   The Elvora Cloud Solution
                 </span>
-                <ul className="space-y-3 text-xs text-slate-700">
+                <ul className="space-y-3 text-xs text-[#4D4F4A]">
                   <li className="flex items-start gap-2">
                     <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
                     <span>Instant atomic inventory deduction upon checkout across all counters.</span>
@@ -234,42 +234,42 @@ export default function BusinessManagementSoftwarePage() {
         </section>
 
         {/* FAQ Section */}
-        <section className="mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-8 border-t border-[#E2E8F0]">
+        <section className="mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-8 border-t border-[#E3E1DC]">
           <div className="text-center mb-10">
-            <h2 className="text-2xl font-bold text-[#111827]">Frequently Asked Questions</h2>
+            <h2 className="text-2xl font-bold text-[#1A1B19]">Frequently Asked Questions</h2>
             <p className="mt-2 text-sm text-[#64748B]">Clear answers to common questions about Elvora business management</p>
           </div>
 
           <div className="space-y-4">
             {faqs.map((faq) => (
-              <div key={faq.q} className="rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-2xs">
-                <h3 className="text-sm font-bold text-[#111827] flex items-center gap-2">
-                  <HelpCircle className="h-4 w-4 text-blue-600 shrink-0" />
+              <div key={faq.q} className="rounded-xl border border-[#E3E1DC] bg-white p-5">
+                <h3 className="text-sm font-bold text-[#1A1B19] flex items-center gap-2">
+                  <HelpCircle className="h-4 w-4 text-[#3A6B4C] shrink-0" />
                   {faq.q}
                 </h3>
-                <p className="mt-2 text-xs text-slate-600 leading-relaxed pl-6">{faq.a}</p>
+                <p className="mt-2 text-xs text-[#5B5D57] leading-relaxed pl-6">{faq.a}</p>
               </div>
             ))}
           </div>
         </section>
 
         {/* Bottom CTA Banner */}
-        <section className="bg-gradient-to-r from-blue-600 to-indigo-700 text-white py-14 px-4 text-center">
+        <section className="bg-[#182C1E] text-white py-14 px-4 text-center">
           <div className="max-w-3xl mx-auto space-y-4">
-            <h2 className="text-2xl sm:text-3xl font-extrabold">Ready to Modernize Your Business Operations?</h2>
+            <h2 className="text-2xl sm:text-3xl font-semibold">Ready to Modernize Your Business Operations?</h2>
             <p className="text-sm text-blue-100 max-w-xl mx-auto">
               Experience fast billing, automated stock audits, and real-time ledger accounting with Elvora today.
             </p>
             <div className="pt-2 flex justify-center gap-4">
               <Link
                 href="/register"
-                className="rounded-lg bg-white px-6 py-3 text-xs sm:text-sm font-bold text-blue-600 shadow-sm hover:bg-slate-100 transition"
+                className="rounded-lg bg-white px-6 py-3 text-xs sm:text-sm font-bold text-[#3A6B4C] shadow-sm hover:bg-[#EAE8E3] transition-colors"
               >
                 Get Started Today
               </Link>
               <Link
                 href="/contact"
-                className="rounded-lg border border-blue-400 bg-transparent px-6 py-3 text-xs sm:text-sm font-bold text-white hover:bg-blue-800/50 transition"
+                className="rounded-lg border border-blue-400 bg-transparent px-6 py-3 text-xs sm:text-sm font-bold text-white hover:bg-blue-800/50 transition-colors"
               >
                 Contact Sales
               </Link>

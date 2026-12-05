@@ -357,14 +357,14 @@ export function InvoiceGeneratorClient() {
       }} />
 
       {/* Screen Interactive Controls & Action Bar (Hidden in Print) */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4 print:hidden">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+      <div className="rounded-2xl border border-[#E3E1DC] bg-white p-5 shadow-sm space-y-4 print:hidden">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-[#ECEAE4] pb-4">
           <div>
-            <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-              <FileText className="h-5 w-5 text-blue-600" />
+            <h2 className="text-base font-bold text-[#1A1B19] flex items-center gap-2">
+              <FileText className="h-5 w-5 text-[#3A6B4C]" />
               GST Invoice Designer & Print Engine
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-[#757771] mt-0.5">
               Customize invoice particulars, preview live A4 layout, and print or export as PDF.
             </p>
           </div>
@@ -373,7 +373,7 @@ export function InvoiceGeneratorClient() {
             <button
               type="button"
               onClick={handlePrint}
-              className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-xs font-bold text-white shadow-md shadow-blue-500/20 hover:bg-blue-700 transition"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#1D1D1D] px-5 py-2.5 text-xs font-bold text-white shadow-md shadow-blue-500/20 hover:bg-[#3A6B4C] transition-colors"
             >
               <Printer className="h-4 w-4" /> Print / Save PDF
             </button>
@@ -382,43 +382,43 @@ export function InvoiceGeneratorClient() {
 
         {/* Quick Testing Presets */}
         <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
-          <span className="font-semibold text-slate-500 text-[11px] uppercase tracking-wider mr-1">
+          <span className="font-semibold text-[#757771] text-[11px] mr-1">
             Test Scenarios:
           </span>
           <button
             type="button"
             onClick={() => loadPreset("standard")}
-            className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 transition"
+            className="rounded-lg border border-[#E3E1DC] bg-[#F3F1EC] px-2.5 py-1 text-xs font-medium text-[#4D4F4A] hover:bg-[#EAE8E3] transition-colors"
           >
             CGST + SGST (Local)
           </button>
           <button
             type="button"
             onClick={() => loadPreset("interstate")}
-            className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 transition"
+            className="rounded-lg border border-[#E3E1DC] bg-[#F3F1EC] px-2.5 py-1 text-xs font-medium text-[#4D4F4A] hover:bg-[#EAE8E3] transition-colors"
           >
             IGST (Inter-State)
           </button>
           <button
             type="button"
             onClick={() => loadPreset("single")}
-            className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 transition"
+            className="rounded-lg border border-[#E3E1DC] bg-[#F3F1EC] px-2.5 py-1 text-xs font-medium text-[#4D4F4A] hover:bg-[#EAE8E3] transition-colors"
           >
             1-Item Retail
           </button>
           <button
             type="button"
             onClick={() => loadPreset("multipage")}
-            className="rounded-lg border border-blue-200 bg-blue-50/80 px-2.5 py-1 text-xs font-semibold text-blue-700 hover:bg-blue-100 transition"
+            className="rounded-lg border border-[#D4E2D8] bg-[#EBF2ED] px-2.5 py-1 text-xs font-semibold text-[#3A6B4C] hover:bg-[#EBF2ED] transition-colors"
           >
             Multi-Page (16 Items)
           </button>
 
-          <div className="ml-auto flex items-center gap-1 border-l border-slate-200 pl-3">
+          <div className="ml-auto flex items-center gap-1 border-l border-[#E3E1DC] pl-3">
             <button
               type="button"
               onClick={() => setActiveTab(activeTab === "edit" ? "preview" : "edit")}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-1 text-xs font-semibold text-slate-800 hover:bg-slate-50 transition"
+              className="rounded-lg border border-[#DCD9D0] bg-white px-3 py-1 text-xs font-semibold text-[#1A1B19] hover:bg-[#F3F1EC] transition-colors"
             >
               {activeTab === "edit" ? "Show Full Document View" : "Toggle Form Editor"}
             </button>
@@ -427,38 +427,38 @@ export function InvoiceGeneratorClient() {
 
         {/* Expandable Form Editor Fields */}
         {activeTab === "edit" && (
-          <div className="mt-4 pt-4 border-t border-slate-100 grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+          <div className="mt-4 pt-4 border-t border-[#ECEAE4] grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
             {/* Seller Box */}
-            <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-4 space-y-3">
-              <h3 className="font-bold text-slate-900 text-xs uppercase tracking-wider text-blue-700">
+            <div className="rounded-xl border border-[#E3E1DC] bg-[#F3F1EC] p-4 space-y-3">
+              <h3 className="font-bold text-[#1A1B19] text-xs text-[#3A6B4C]">
                 1. Seller / Supplier Details
               </h3>
               <div className="space-y-2">
                 <div>
-                  <label className="text-[11px] font-semibold text-slate-600">Trade / Business Name</label>
+                  <label className="text-[11px] font-semibold text-[#5B5D57]">Trade / Business Name</label>
                   <input
                     type="text"
                     value={sellerName}
                     onChange={(e) => setSellerName(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs bg-white"
+                    className="mt-1 w-full rounded-lg border border-[#DCD9D0] px-3 py-1.5 text-xs bg-white"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="text-[11px] font-semibold text-slate-600">Seller GSTIN</label>
+                    <label className="text-[11px] font-semibold text-[#5B5D57]">Seller GSTIN</label>
                     <input
                       type="text"
                       value={sellerGstin}
                       onChange={(e) => setSellerGstin(e.target.value.toUpperCase())}
-                      className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-mono bg-white uppercase"
+                      className="mt-1 w-full rounded-lg border border-[#DCD9D0] px-3 py-1.5 text-xs font-mono bg-white uppercase"
                     />
                   </div>
                   <div>
-                    <label className="text-[11px] font-semibold text-slate-600">State Code</label>
+                    <label className="text-[11px] font-semibold text-[#5B5D57]">State Code</label>
                     <select
                       value={sellerStateCode}
                       onChange={(e) => setSellerStateCode(e.target.value)}
-                      className="mt-1 w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs bg-white"
+                      className="mt-1 w-full rounded-lg border border-[#DCD9D0] px-2 py-1.5 text-xs bg-white"
                     >
                       {Object.entries(INDIAN_GST_STATE_CODES).map(([code, name]) => (
                         <option key={code} value={code}>
@@ -469,31 +469,31 @@ export function InvoiceGeneratorClient() {
                   </div>
                 </div>
                 <div>
-                  <label className="text-[11px] font-semibold text-slate-600">Seller Address</label>
+                  <label className="text-[11px] font-semibold text-[#5B5D57]">Seller Address</label>
                   <input
                     type="text"
                     value={sellerAddress}
                     onChange={(e) => setSellerAddress(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs bg-white"
+                    className="mt-1 w-full rounded-lg border border-[#DCD9D0] px-3 py-1.5 text-xs bg-white"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="text-[11px] font-semibold text-slate-600">Phone</label>
+                    <label className="text-[11px] font-semibold text-[#5B5D57]">Phone</label>
                     <input
                       type="text"
                       value={sellerPhone}
                       onChange={(e) => setSellerPhone(e.target.value)}
-                      className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs bg-white"
+                      className="mt-1 w-full rounded-lg border border-[#DCD9D0] px-3 py-1.5 text-xs bg-white"
                     />
                   </div>
                   <div>
-                    <label className="text-[11px] font-semibold text-slate-600">Email</label>
+                    <label className="text-[11px] font-semibold text-[#5B5D57]">Email</label>
                     <input
                       type="email"
                       value={sellerEmail}
                       onChange={(e) => setSellerEmail(e.target.value)}
-                      className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs bg-white"
+                      className="mt-1 w-full rounded-lg border border-[#DCD9D0] px-3 py-1.5 text-xs bg-white"
                     />
                   </div>
                 </div>
@@ -501,33 +501,33 @@ export function InvoiceGeneratorClient() {
             </div>
 
             {/* Buyer Box */}
-            <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-4 space-y-3">
-              <h3 className="font-bold text-slate-900 text-xs uppercase tracking-wider text-blue-700">
+            <div className="rounded-xl border border-[#E3E1DC] bg-[#F3F1EC] p-4 space-y-3">
+              <h3 className="font-bold text-[#1A1B19] text-xs text-[#3A6B4C]">
                 2. Buyer / Customer Details
               </h3>
               <div className="space-y-2">
                 <div>
-                  <label className="text-[11px] font-semibold text-slate-600">Customer / Company Name</label>
+                  <label className="text-[11px] font-semibold text-[#5B5D57]">Customer / Company Name</label>
                   <input
                     type="text"
                     value={customerName}
                     onChange={(e) => setCustomerName(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs bg-white"
+                    className="mt-1 w-full rounded-lg border border-[#DCD9D0] px-3 py-1.5 text-xs bg-white"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="text-[11px] font-semibold text-slate-600">Buyer GSTIN (Optional)</label>
+                    <label className="text-[11px] font-semibold text-[#5B5D57]">Buyer GSTIN (Optional)</label>
                     <input
                       type="text"
                       value={customerGstin}
                       onChange={(e) => setCustomerGstin(e.target.value.toUpperCase())}
                       placeholder="e.g. 09AAACA1234F1Z2"
-                      className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-mono bg-white uppercase"
+                      className="mt-1 w-full rounded-lg border border-[#DCD9D0] px-3 py-1.5 text-xs font-mono bg-white uppercase"
                     />
                   </div>
                   <div>
-                    <label className="text-[11px] font-semibold text-slate-600">Place of Supply (State)</label>
+                    <label className="text-[11px] font-semibold text-[#5B5D57]">Place of Supply (State)</label>
                     <select
                       value={customerStateCode}
                       onChange={(e) => {
@@ -535,7 +535,7 @@ export function InvoiceGeneratorClient() {
                         setPlaceOfSupply(`${e.target.value} - ${INDIAN_GST_STATE_CODES[e.target.value] || ""}`);
                         setIsInterstate(e.target.value !== sellerStateCode);
                       }}
-                      className="mt-1 w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs bg-white"
+                      className="mt-1 w-full rounded-lg border border-[#DCD9D0] px-2 py-1.5 text-xs bg-white"
                     >
                       {Object.entries(INDIAN_GST_STATE_CODES).map(([code, name]) => (
                         <option key={code} value={code}>
@@ -546,75 +546,75 @@ export function InvoiceGeneratorClient() {
                   </div>
                 </div>
                 <div>
-                  <label className="text-[11px] font-semibold text-slate-600">Billing Address</label>
+                  <label className="text-[11px] font-semibold text-[#5B5D57]">Billing Address</label>
                   <input
                     type="text"
                     value={customerAddress}
                     onChange={(e) => setCustomerAddress(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs bg-white"
+                    className="mt-1 w-full rounded-lg border border-[#DCD9D0] px-3 py-1.5 text-xs bg-white"
                   />
                 </div>
                 <div>
-                  <label className="text-[11px] font-semibold text-slate-600">Shipping Address</label>
+                  <label className="text-[11px] font-semibold text-[#5B5D57]">Shipping Address</label>
                   <input
                     type="text"
                     value={shippingAddress}
                     onChange={(e) => setShippingAddress(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs bg-white"
+                    className="mt-1 w-full rounded-lg border border-[#DCD9D0] px-3 py-1.5 text-xs bg-white"
                   />
                 </div>
               </div>
             </div>
 
             {/* Invoice Metadata */}
-            <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-4 space-y-3 md:col-span-2">
-              <h3 className="font-bold text-slate-900 text-xs uppercase tracking-wider text-blue-700">
+            <div className="rounded-xl border border-[#E3E1DC] bg-[#F3F1EC] p-4 space-y-3 md:col-span-2">
+              <h3 className="font-bold text-[#1A1B19] text-xs text-[#3A6B4C]">
                 3. Invoice Metadata & Tax Setting
               </h3>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <div>
-                  <label className="text-[11px] font-semibold text-slate-600">Invoice Number</label>
+                  <label className="text-[11px] font-semibold text-[#5B5D57]">Invoice Number</label>
                   <input
                     type="text"
                     value={invoiceNumber}
                     onChange={(e) => setInvoiceNumber(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-mono font-bold bg-white"
+                    className="mt-1 w-full rounded-lg border border-[#DCD9D0] px-3 py-1.5 text-xs font-mono font-bold bg-white"
                   />
                 </div>
                 <div>
-                  <label className="text-[11px] font-semibold text-slate-600">Invoice Date</label>
+                  <label className="text-[11px] font-semibold text-[#5B5D57]">Invoice Date</label>
                   <input
                     type="date"
                     value={invoiceDate}
                     onChange={(e) => setInvoiceDate(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs bg-white"
+                    className="mt-1 w-full rounded-lg border border-[#DCD9D0] px-3 py-1.5 text-xs bg-white"
                   />
                 </div>
                 <div>
-                  <label className="text-[11px] font-semibold text-slate-600">Due Date</label>
+                  <label className="text-[11px] font-semibold text-[#5B5D57]">Due Date</label>
                   <input
                     type="date"
                     value={dueDate}
                     onChange={(e) => setDueDate(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs bg-white"
+                    className="mt-1 w-full rounded-lg border border-[#DCD9D0] px-3 py-1.5 text-xs bg-white"
                   />
                 </div>
                 <div className="flex flex-col justify-center gap-1.5 pt-2">
-                  <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-800 cursor-pointer">
+                  <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#1A1B19] cursor-pointer">
                     <input
                       type="checkbox"
                       checked={isInterstate}
                       onChange={(e) => setIsInterstate(e.target.checked)}
-                      className="rounded border-slate-300 text-blue-600 focus:ring-blue-500 h-4 w-4"
+                      className="rounded border-[#DCD9D0] text-[#3A6B4C] focus:ring-[#3A6B4C]/20 h-4 w-4"
                     />
                     Interstate Sale (IGST)
                   </label>
-                  <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-800 cursor-pointer">
+                  <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#1A1B19] cursor-pointer">
                     <input
                       type="checkbox"
                       checked={reverseCharge}
                       onChange={(e) => setReverseCharge(e.target.checked)}
-                      className="rounded border-slate-300 text-blue-600 focus:ring-blue-500 h-4 w-4"
+                      className="rounded border-[#DCD9D0] text-[#3A6B4C] focus:ring-[#3A6B4C]/20 h-4 w-4"
                     />
                     Reverse Charge (RCM)
                   </label>
@@ -623,55 +623,55 @@ export function InvoiceGeneratorClient() {
             </div>
 
             {/* Bank Particulars & Terms Box */}
-            <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-4 space-y-3 md:col-span-2">
-              <h3 className="font-bold text-slate-900 text-xs uppercase tracking-wider text-blue-700">
+            <div className="rounded-xl border border-[#E3E1DC] bg-[#F3F1EC] p-4 space-y-3 md:col-span-2">
+              <h3 className="font-bold text-[#1A1B19] text-xs text-[#3A6B4C]">
                 4. Bank Payment Particulars & Terms
               </h3>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <div>
-                  <label className="text-[11px] font-semibold text-slate-600">Bank Name</label>
+                  <label className="text-[11px] font-semibold text-[#5B5D57]">Bank Name</label>
                   <input
                     type="text"
                     value={bankName}
                     onChange={(e) => setBankName(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs bg-white"
+                    className="mt-1 w-full rounded-lg border border-[#DCD9D0] px-3 py-1.5 text-xs bg-white"
                   />
                 </div>
                 <div>
-                  <label className="text-[11px] font-semibold text-slate-600">Account Number</label>
+                  <label className="text-[11px] font-semibold text-[#5B5D57]">Account Number</label>
                   <input
                     type="text"
                     value={accountNumber}
                     onChange={(e) => setAccountNumber(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-mono bg-white"
+                    className="mt-1 w-full rounded-lg border border-[#DCD9D0] px-3 py-1.5 text-xs font-mono bg-white"
                   />
                 </div>
                 <div>
-                  <label className="text-[11px] font-semibold text-slate-600">IFSC Code</label>
+                  <label className="text-[11px] font-semibold text-[#5B5D57]">IFSC Code</label>
                   <input
                     type="text"
                     value={ifscCode}
                     onChange={(e) => setIfscCode(e.target.value.toUpperCase())}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-mono uppercase bg-white"
+                    className="mt-1 w-full rounded-lg border border-[#DCD9D0] px-3 py-1.5 text-xs font-mono uppercase bg-white"
                   />
                 </div>
                 <div>
-                  <label className="text-[11px] font-semibold text-slate-600">UPI ID</label>
+                  <label className="text-[11px] font-semibold text-[#5B5D57]">UPI ID</label>
                   <input
                     type="text"
                     value={upiId}
                     onChange={(e) => setUpiId(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-mono bg-white"
+                    className="mt-1 w-full rounded-lg border border-[#DCD9D0] px-3 py-1.5 text-xs font-mono bg-white"
                   />
                 </div>
               </div>
               <div className="pt-2">
-                <label className="text-[11px] font-semibold text-slate-600">Terms & Conditions</label>
+                <label className="text-[11px] font-semibold text-[#5B5D57]">Terms & Conditions</label>
                 <textarea
                   value={terms}
                   onChange={(e) => setTerms(e.target.value)}
                   rows={2}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs bg-white leading-normal"
+                  className="mt-1 w-full rounded-lg border border-[#DCD9D0] px-3 py-1.5 text-xs bg-white leading-normal"
                 />
               </div>
             </div>
@@ -1071,55 +1071,55 @@ export function InvoiceGeneratorClient() {
             </div>
 
             {/* Bank Particulars & Terms Box */}
-            <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-4 space-y-3 md:col-span-2">
-              <h3 className="font-bold text-slate-900 text-xs uppercase tracking-wider text-blue-700">
+            <div className="rounded-xl border border-[#E3E1DC] bg-[#F3F1EC] p-4 space-y-3 md:col-span-2">
+              <h3 className="font-bold text-[#1A1B19] text-xs text-[#3A6B4C]">
                 4. Bank Payment Particulars & Terms
               </h3>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <div>
-                  <label className="text-[11px] font-semibold text-slate-600">Bank Name</label>
+                  <label className="text-[11px] font-semibold text-[#5B5D57]">Bank Name</label>
                   <input
                     type="text"
                     value={bankName}
                     onChange={(e) => setBankName(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs bg-white"
+                    className="mt-1 w-full rounded-lg border border-[#DCD9D0] px-3 py-1.5 text-xs bg-white"
                   />
                 </div>
                 <div>
-                  <label className="text-[11px] font-semibold text-slate-600">Account Number</label>
+                  <label className="text-[11px] font-semibold text-[#5B5D57]">Account Number</label>
                   <input
                     type="text"
                     value={accountNumber}
                     onChange={(e) => setAccountNumber(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-mono bg-white"
+                    className="mt-1 w-full rounded-lg border border-[#DCD9D0] px-3 py-1.5 text-xs font-mono bg-white"
                   />
                 </div>
                 <div>
-                  <label className="text-[11px] font-semibold text-slate-600">IFSC Code</label>
+                  <label className="text-[11px] font-semibold text-[#5B5D57]">IFSC Code</label>
                   <input
                     type="text"
                     value={ifscCode}
                     onChange={(e) => setIfscCode(e.target.value.toUpperCase())}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-mono uppercase bg-white"
+                    className="mt-1 w-full rounded-lg border border-[#DCD9D0] px-3 py-1.5 text-xs font-mono uppercase bg-white"
                   />
                 </div>
                 <div>
-                  <label className="text-[11px] font-semibold text-slate-600">UPI ID</label>
+                  <label className="text-[11px] font-semibold text-[#5B5D57]">UPI ID</label>
                   <input
                     type="text"
                     value={upiId}
                     onChange={(e) => setUpiId(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-mono bg-white"
+                    className="mt-1 w-full rounded-lg border border-[#DCD9D0] px-3 py-1.5 text-xs font-mono bg-white"
                   />
                 </div>
               </div>
               <div className="pt-2">
-                <label className="text-[11px] font-semibold text-slate-600">Terms & Conditions</label>
+                <label className="text-[11px] font-semibold text-[#5B5D57]">Terms & Conditions</label>
                 <textarea
                   value={terms}
                   onChange={(e) => setTerms(e.target.value)}
                   rows={2}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs bg-white leading-normal"
+                  className="mt-1 w-full rounded-lg border border-[#DCD9D0] px-3 py-1.5 text-xs bg-white leading-normal"
                 />
               </div>
             </div>
@@ -1128,13 +1128,13 @@ export function InvoiceGeneratorClient() {
       </div>
 
       {/* Action Footer Callout (Hidden in Print) */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-5 rounded-2xl bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200/80 shadow-xs print:hidden">
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-5 rounded-2xl bg-[#EBF2ED] border border-[#D4E2D8] print:hidden">
         <div>
-          <h4 className="text-sm font-bold text-blue-950 flex items-center gap-1.5">
-            <CheckCircle2 className="h-4 w-4 text-blue-600" />
+          <h4 className="text-sm font-bold text-[#182C1E] flex items-center gap-1.5">
+            <CheckCircle2 className="h-4 w-4 text-[#3A6B4C]" />
             Automate Stock Dues & Ledger Accounts with Elvora
           </h4>
-          <p className="text-xs text-blue-700 mt-0.5">
+          <p className="text-xs text-[#3A6B4C] mt-0.5">
             Create permanent customer ledgers, instant thermal receipts, and real-time inventory tracking for Indian counters.
           </p>
         </div>
@@ -1142,13 +1142,13 @@ export function InvoiceGeneratorClient() {
           <button
             type="button"
             onClick={handlePrint}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-900 shadow-2xs hover:bg-slate-50 transition"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#DCD9D0] bg-white px-4 py-2 text-xs font-semibold text-[#1A1B19] hover:bg-[#F3F1EC] transition-colors"
           >
-            <Printer className="h-4 w-4 text-slate-600" /> Print / Save PDF
+            <Printer className="h-4 w-4 text-[#5B5D57]" /> Print / Save PDF
           </button>
           <Link
             href="/register"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-blue-700 transition"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#1D1D1D] px-4 py-2 text-xs font-semibold text-white hover:bg-[#3A6B4C] transition-colors"
           >
             Register Free Shop <ArrowRight className="h-4 w-4" />
           </Link>

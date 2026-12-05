@@ -67,23 +67,23 @@ export function ElvoriMascot({
             <stop offset="100%" stopColor="#E0E7FF" />
           </linearGradient>
 
-          {/* Elvora Signature Blue-Violet Gradient */}
+          {/* Elvora Signature Forest-Sage Brand Gradient */}
           <linearGradient id={`elvora-brand-${uniqueId}`} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#2563EB" />
-            <stop offset="100%" stopColor="#7C3AED" />
+            <stop offset="0%" stopColor="#3A6B4C" />
+            <stop offset="100%" stopColor="#1C3425" />
           </linearGradient>
 
           {/* Glowing Visor Glass Gradient */}
           <linearGradient id={`visor-grad-${uniqueId}`} x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#0F172A" />
-            <stop offset="60%" stopColor="#1E1B4B" />
-            <stop offset="100%" stopColor="#0F172A" />
+            <stop offset="0%" stopColor="#141514" />
+            <stop offset="60%" stopColor="#1C3425" />
+            <stop offset="100%" stopColor="#141514" />
           </linearGradient>
 
-          {/* Cyan Glow for Eyes */}
+          {/* Soft Sage-Mint Glow for Eyes */}
           <linearGradient id={`eye-glow-${uniqueId}`} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#38BDF8" />
-            <stop offset="100%" stopColor="#0EA5E9" />
+            <stop offset="0%" stopColor="#9DCAA2" />
+            <stop offset="100%" stopColor="#5CA472" />
           </linearGradient>
 
           {/* Inner Highlight Filter */}
@@ -103,14 +103,13 @@ export function ElvoriMascot({
           strokeWidth="3.5"
           strokeLinecap="round"
         />
-        <circle cx="60" cy="12" r="5" fill="#38BDF8" />
+        <circle cx="60" cy="12" r="5" fill="#3A6B4C" />
         <circle
           cx="60"
           cy="12"
           r="6.5"
-          fill="#38BDF8"
-          opacity={animate ? "0.4" : "0.2"}
-          className={animate ? "animate-ping origin-center" : ""}
+          fill="#3A6B4C"
+          opacity={animate ? "0.35" : "0.2"}
         />
         <circle cx="58.5" cy="10.5" r="1.5" fill="#FFFFFF" />
 
@@ -156,21 +155,23 @@ export function ElvoriMascot({
             strokeWidth="1.2"
           />
 
-          {/* Chest Plate with Elvora 'E' Crest */}
+          {/* Chest Plate with Elvora 3-Wing 'E' Emblem (Image 2) */}
           <rect
             x="49"
             y="82"
             width="22"
             height="16"
             rx="5"
-            fill={`url(#elvora-brand-${uniqueId})`}
+            fill="#FAFAF7"
+            stroke="#CBD5E1"
+            strokeWidth="0.8"
           />
-          {/* White 'E' Symbol on Chest */}
-          <path
-            d="M55 86.5 H65 V89 H58 V90.5 H63.5 V92.5 H58 V94 H65 V96.5 H55 Z"
-            fill="#FFFFFF"
-            className="drop-shadow-xs"
-          />
+          <g transform="translate(53, 83) scale(0.14)">
+            <path d="M8 61 L29 80 L8 88 Z" fill="#14B8A6" />
+            <path d="M11 60 C22 45, 44 41, 80 42 C72 54, 48 61, 11 60 Z" fill="#14B8A6" />
+            <path d="M8 61 L8 31 C8 19, 17 12, 29 12 L92 12 C86 30, 68 42, 40 43 C24 44, 15 49, 8 61 Z" fill="#008CFF" />
+            <path d="M11 60 C20 53, 45 53, 69 61 C81 65, 88 75, 92 88 L42 88 C23 88, 13 77, 11 60 Z" fill="#0452C8" />
+          </g>
 
           {/* Arms based on Pose */}
           {pose === "wave" && (

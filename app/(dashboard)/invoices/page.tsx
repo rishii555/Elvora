@@ -13,7 +13,7 @@ import {
   Ban,
   CheckCircle,
   Clock,
-  Sparkles,
+  ShieldCheck,
   Trash2,
   X,
 } from "lucide-react";
@@ -291,10 +291,10 @@ export default function InvoiceHistoryPage() {
       {/* Brand & Page Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-2xl font-bold tracking-tight text-[#1A1B19]">
             Sales Invoices & Billing Ledger
           </h1>
-          <p className="mt-1 text-xs sm:text-sm text-slate-500">
+          <p className="mt-1 text-xs sm:text-sm text-[#757771]">
             Sequential numbering, verified place of supply, A4/Thermal layouts, controlled cancellations, and credit notes
           </p>
         </div>
@@ -302,81 +302,81 @@ export default function InvoiceHistoryPage() {
         {/* Action Buttons */}
         <div className="flex flex-wrap items-center gap-2">
           <Link href="/pos">
-            <Button variant="outline" size="sm" className="border-slate-200 text-slate-700 text-xs font-medium">
+            <Button variant="outline" size="sm" className="border-[#E3E1DC] text-[#4D4F4A] text-xs font-medium">
               Quick Counter POS (F2)
             </Button>
           </Link>
           <Button
             size="sm"
             onClick={() => setIsCreateModalOpen(true)}
-            className="bg-blue-600 hover:bg-blue-700 font-semibold text-xs shadow-xs"
+            className="bg-[#3A6B4C] hover:bg-[#2E553D] font-semibold text-xs"
           >
-            <Plus className="mr-1.5 h-4 w-4" /> New Sales Invoice
+            <Plus className="mr-1.5 h-4 w-4"/> New Sales Invoice
           </Button>
         </div>
       </div>
 
       {/* KPI Cards */}
       <div className="grid gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+        <div className="rounded-3xl border border-[#E3E1DC] bg-[#FAFAF7] p-4">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Billed</span>
-            <span className="rounded-full bg-blue-50 p-1.5 text-blue-600">
-              <FileText className="h-4 w-4" />
+            <span className="text-xs font-semibold text-[#757771]">Total Billed</span>
+            <span className="rounded-full bg-[#EBF2ED] p-1.5 text-[#3A6B4C]">
+              <FileText className="h-4 w-4"/>
             </span>
           </div>
-          <p className="mt-2 text-2xl font-bold text-slate-900">{formatINR(totalBilled)}</p>
-          <span className="text-xs text-slate-400">{invoices.length} total records across financial year</span>
+          <p className="mt-2 text-2xl font-bold text-[#1A1B19]">{formatINR(totalBilled)}</p>
+          <span className="text-xs text-[#8E908A]">{invoices.length} total records across financial year</span>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+        <div className="rounded-3xl border border-[#E3E1DC] bg-[#FAFAF7] p-4">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Cash / UPI Received</span>
+            <span className="text-xs font-semibold text-[#757771]">Cash / UPI Received</span>
             <span className="rounded-full bg-emerald-50 p-1.5 text-emerald-600">
-              <CheckCircle className="h-4 w-4" />
+              <CheckCircle className="h-4 w-4"/>
             </span>
           </div>
           <p className="mt-2 text-2xl font-bold text-emerald-600">{formatINR(totalReceived)}</p>
-          <span className="text-xs text-slate-400">Settled revenue</span>
+          <span className="text-xs text-[#8E908A]">Settled revenue</span>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+        <div className="rounded-3xl border border-[#E3E1DC] bg-[#FAFAF7] p-4">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Outstanding Receivables</span>
+            <span className="text-xs font-semibold text-[#757771]">Outstanding Receivables</span>
             <span className="rounded-full bg-rose-50 p-1.5 text-rose-600">
-              <Clock className="h-4 w-4" />
+              <Clock className="h-4 w-4"/>
             </span>
           </div>
           <p className="mt-2 text-2xl font-bold text-rose-600">{formatINR(totalOutstanding)}</p>
-          <span className="text-xs text-slate-400">Credit / Udhar balance pending</span>
+          <span className="text-xs text-[#8E908A]">Credit / Udhar balance pending</span>
         </div>
       </div>
 
       {/* Compliance Notice Banner */}
-      <div className="rounded-xl border border-blue-100 bg-blue-50/60 p-3 text-xs text-blue-900 flex items-start gap-2.5">
-        <Sparkles className="h-4 w-4 text-blue-600 shrink-0 mt-0.5" />
+      <div className="rounded-2xl border border-[#D4E2D8] bg-[#EBF2ED] p-3.5 text-xs text-[#182C1E] flex items-start gap-2.5">
+        <ShieldCheck className="h-4 w-4 text-[#3A6B4C] shrink-0 mt-0.5"/>
         <div>
           <strong className="font-semibold">GST Statutory Compliance:</strong> CGST/SGST or IGST is split automatically based on place of supply. Line items maintain permanent historical pricing snapshots.
-          <span className="block text-[11px] text-blue-700/80 mt-0.5">
+          <span className="block text-[11px] text-[#3A6B4C] mt-0.5">
             E-invoicing (IRN), e-way bills, and GSTR portal synchronization require authorized NIC/GSP sandbox gateway credentials.
           </span>
         </div>
       </div>
 
       {/* Search & Filter Bar */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 rounded-3xl border border-[#E3E1DC] bg-[#FAFAF7] p-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative flex-1">
-          <Search className="absolute left-3.5 top-2.5 h-4 w-4 text-slate-400" />
+          <Search className="absolute left-3.5 top-2.5 h-4 w-4 text-[#8E908A]"/>
           <input
             type="text"
             placeholder="Search by invoice number, customer name, phone, or GSTIN..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full rounded-xl border border-slate-200 pl-10 pr-4 py-2 text-xs sm:text-sm focus:border-blue-500 focus:outline-none"
+            className="w-full rounded-xl border border-[#E3E1DC] pl-10 pr-4 py-2 text-xs sm:text-sm focus:border-[#3A6B4C] focus:outline-none"
           />
           {searchTerm && (
-            <button onClick={() => setSearchTerm("")} className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600">
-              <X className="h-4 w-4" />
+            <button onClick={() => setSearchTerm("")} className="absolute right-3 top-2.5 text-[#8E908A] hover:text-[#5B5D57]">
+              <X className="h-4 w-4"/>
             </button>
           )}
         </div>
@@ -385,7 +385,7 @@ export default function InvoiceHistoryPage() {
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
-            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs sm:text-sm font-medium text-slate-700"
+            className="rounded-2xl border border-[#E3E1DC] bg-[#FAFAF7] px-3 py-2 text-xs sm:text-sm font-medium text-[#4D4F4A]"
           >
             <option value="ALL">All Statuses</option>
             <option value="FINALIZED">Finalized</option>
@@ -396,7 +396,7 @@ export default function InvoiceHistoryPage() {
           <select
             value={filterMode}
             onChange={(e) => setFilterMode(e.target.value)}
-            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs sm:text-sm font-medium text-slate-700"
+            className="rounded-2xl border border-[#E3E1DC] bg-[#FAFAF7] px-3 py-2 text-xs sm:text-sm font-medium text-[#4D4F4A]"
           >
             <option value="ALL">All Payment Modes</option>
             <option value="CASH">Cash</option>
@@ -431,19 +431,19 @@ export default function InvoiceHistoryPage() {
               </TableRow>
             ) : filteredInvoices.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={8} className="text-center py-12 text-slate-400">
-                  <FileText className="mx-auto h-8 w-8 text-slate-300 mb-2" />
-                  <p className="font-medium text-slate-700">No invoices found matching your criteria</p>
-                  <p className="text-xs text-slate-400 mt-1">Generate a new sales bill to get started</p>
+                <TableCell colSpan={8} className="text-center py-12 text-[#8E908A]">
+                  <FileText className="mx-auto h-8 w-8 text-[#C5C3BC] mb-2"/>
+                  <p className="font-medium text-[#4D4F4A]">No invoices found matching your criteria</p>
+                  <p className="text-xs text-[#8E908A] mt-1">Generate a new sales bill to get started</p>
                 </TableCell>
               </TableRow>
             ) : (
               filteredInvoices.map((inv) => (
-                <TableRow key={inv.id} className="hover:bg-slate-50/70 transition-colors">
+                <TableRow key={inv.id} className="hover:bg-[#F3F1EC] transition-colors">
                   {/* Invoice # & Date */}
                   <TableCell>
-                    <div className="font-mono font-bold text-blue-600 text-xs">{inv.invoiceNumber}</div>
-                    <span className="text-[11px] text-slate-400">
+                    <div className="font-mono font-bold text-[#3A6B4C] text-xs">{inv.invoiceNumber}</div>
+                    <span className="text-[11px] text-[#8E908A]">
                       {new Date(inv.invoiceDate).toLocaleDateString("en-IN", {
                         day: "2-digit",
                         month: "short",
@@ -451,7 +451,7 @@ export default function InvoiceHistoryPage() {
                       })}
                     </span>
                     {inv.printCount !== undefined && inv.printCount > 0 && (
-                      <span className="ml-1 text-[10px] text-slate-400">
+                      <span className="ml-1 text-[10px] text-[#8E908A]">
                         (Printed {inv.printCount}x)
                       </span>
                     )}
@@ -459,8 +459,8 @@ export default function InvoiceHistoryPage() {
 
                   {/* Customer */}
                   <TableCell>
-                    <div className="font-semibold text-slate-900">{inv.customerName}</div>
-                    <div className="text-[11px] text-slate-400">
+                    <div className="font-semibold text-[#1A1B19]">{inv.customerName}</div>
+                    <div className="text-[11px] text-[#8E908A]">
                       {inv.customerPhone && `Ph: ${inv.customerPhone}`}
                       {inv.customerGstin && ` • GSTIN: ${inv.customerGstin}`}
                     </div>
@@ -468,22 +468,22 @@ export default function InvoiceHistoryPage() {
 
                   {/* Place of Supply */}
                   <TableCell>
-                    <span className="rounded bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700">
+                    <span className="rounded bg-[#EAE8E3] px-2 py-0.5 text-[11px] font-semibold text-[#4D4F4A]">
                       {inv.placeOfSupply || `${inv.customerState}-${getStateNameByCode(inv.customerState)}`}
                     </span>
-                    <div className="text-[10px] text-slate-400 mt-0.5">
+                    <div className="text-[10px] text-[#8E908A] mt-0.5">
                       {inv.isInterState ? "IGST (Inter-State)" : "CGST + SGST (Intra-State)"}
                     </div>
                   </TableCell>
 
                   {/* Taxable */}
-                  <TableCell className="text-right text-xs text-slate-600 font-mono">
+                  <TableCell className="text-right text-xs text-[#5B5D57] font-mono">
                     {formatINR(inv.taxableAmount)}
                   </TableCell>
 
                   {/* Grand Total */}
                   <TableCell className="text-right">
-                    <div className="font-bold text-slate-900 font-mono text-sm">
+                    <div className="font-bold text-[#1A1B19] font-mono text-sm">
                       {formatINR(inv.grandTotal)}
                     </div>
                     {inv.balanceAmount > 0 && (
@@ -495,7 +495,7 @@ export default function InvoiceHistoryPage() {
 
                   {/* Payment */}
                   <TableCell className="text-center">
-                    <span className="inline-flex items-center rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-700">
+                    <span className="inline-flex items-center rounded-md bg-[#EAE8E3] px-2 py-0.5 text-[11px] font-bold text-[#4D4F4A]">
                       {inv.paymentMode}
                     </span>
                   </TableCell>
@@ -526,10 +526,10 @@ export default function InvoiceHistoryPage() {
                           setSelectedInvoice(inv);
                           setIsPreviewModalOpen(true);
                         }}
-                        className="h-7 w-7 p-0 text-slate-600 hover:text-blue-600"
+                        className="h-7 w-7 p-0 text-[#5B5D57] hover:text-[#3A6B4C]"
                         title="View & Print Invoice"
                       >
-                        <Eye className="h-3.5 w-3.5" />
+                        <Eye className="h-3.5 w-3.5"/>
                       </Button>
 
                       {/* Cancel button */}
@@ -543,10 +543,10 @@ export default function InvoiceHistoryPage() {
                             setCancelError("");
                             setIsCancelModalOpen(true);
                           }}
-                          className="h-7 w-7 p-0 text-slate-400 hover:text-rose-600 hover:border-rose-300"
+                          className="h-7 w-7 p-0 text-[#8E908A] hover:text-rose-600 hover:border-rose-300"
                           title="Controlled Cancellation (Restores Stock)"
                         >
-                          <Ban className="h-3.5 w-3.5" />
+                          <Ban className="h-3.5 w-3.5"/>
                         </Button>
                       )}
 
@@ -561,10 +561,10 @@ export default function InvoiceHistoryPage() {
                             setReturnQty(1);
                             setIsCreditNoteModalOpen(true);
                           }}
-                          className="h-7 w-7 p-0 text-slate-400 hover:text-amber-600"
+                          className="h-7 w-7 p-0 text-[#8E908A] hover:text-amber-600"
                           title="Sales Return & Credit Note"
                         >
-                          <RotateCcw className="h-3.5 w-3.5" />
+                          <RotateCcw className="h-3.5 w-3.5"/>
                         </Button>
                       )}
                     </div>
@@ -587,20 +587,20 @@ export default function InvoiceHistoryPage() {
       >
         {selectedInvoice && (
           <div className="space-y-4 pt-2">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div className="flex items-center justify-between border-b border-[#ECEAE4] pb-3">
               <div>
-                <span className="text-xs font-semibold text-slate-500">Customer:</span>
-                <p className="font-bold text-slate-900">{selectedInvoice.customerName}</p>
+                <span className="text-xs font-semibold text-[#757771]">Customer:</span>
+                <p className="font-bold text-[#1A1B19]">{selectedInvoice.customerName}</p>
                 {selectedInvoice.customerGstin && (
-                  <p className="font-mono text-xs text-blue-600">GSTIN: {selectedInvoice.customerGstin}</p>
+                  <p className="font-mono text-xs text-[#3A6B4C]">GSTIN: {selectedInvoice.customerGstin}</p>
                 )}
               </div>
               <div className="text-right">
-                <span className="text-xs font-semibold text-slate-500">Grand Total:</span>
-                <p className="font-mono font-bold text-lg text-slate-900">
+                <span className="text-xs font-semibold text-[#757771]">Grand Total:</span>
+                <p className="font-mono font-bold text-lg text-[#1A1B19]">
                   {formatINR(selectedInvoice.grandTotal)}
                 </p>
-                <span className="text-[11px] text-slate-400">
+                <span className="text-[11px] text-[#8E908A]">
                   {selectedInvoice.isInterState ? "IGST (Inter-State)" : "CGST + SGST (Intra-State)"}
                 </span>
               </div>
@@ -609,12 +609,12 @@ export default function InvoiceHistoryPage() {
             {/* Line Items List */}
             <div className="max-h-64 overflow-y-auto space-y-2">
               {selectedInvoice.items.map((item, idx) => (
-                <div key={idx} className="rounded-xl border border-slate-100 bg-slate-50 p-2.5 text-xs">
-                  <div className="flex justify-between font-semibold text-slate-800">
+                <div key={idx} className="rounded-xl border border-[#ECEAE4] bg-[#F3F1EC] p-2.5 text-xs">
+                  <div className="flex justify-between font-semibold text-[#1A1B19]">
                     <span>{item.productName}</span>
                     <span className="font-mono font-bold">{formatINR(item.totalAmount)}</span>
                   </div>
-                  <div className="flex justify-between text-slate-400 text-[11px] mt-1">
+                  <div className="flex justify-between text-[#8E908A] text-[11px] mt-1">
                     <span>
                       {item.quantity} {item.uom} x {formatINR(item.unitPrice)} (GST {item.gstRate}%)
                     </span>
@@ -625,31 +625,31 @@ export default function InvoiceHistoryPage() {
             </div>
 
             {/* Print Layout Options */}
-            <div className="rounded-xl border border-blue-100 bg-blue-50/50 p-3 flex items-center justify-between">
+            <div className="rounded-xl border border-[#D4E2D8] bg-[#EBF2ED] p-3 flex items-center justify-between">
               <div>
-                <p className="text-xs font-semibold text-blue-900">Print Formats</p>
-                <p className="text-[11px] text-blue-700">Choose standard A4 tax invoice or 80mm thermal receipt</p>
+                <p className="text-xs font-semibold text-[#182C1E]">Print Formats</p>
+                <p className="text-[11px] text-[#3A6B4C]">Choose standard A4 tax invoice or 80mm thermal receipt</p>
               </div>
               <div className="flex items-center gap-2">
                 <Button
                   size="sm"
                   onClick={() => handleOpenPrintView(selectedInvoice.id, "a4")}
-                  className="bg-blue-600 hover:bg-blue-700 font-semibold text-xs"
+                  className="bg-[#3A6B4C] hover:bg-[#2E553D] font-semibold text-xs"
                 >
-                  <Printer className="mr-1 h-3.5 w-3.5" /> A4 Invoice
+                  <Printer className="mr-1 h-3.5 w-3.5"/> A4 Invoice
                 </Button>
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={() => handleOpenPrintView(selectedInvoice.id, "thermal")}
-                  className="border-slate-300 font-semibold text-xs"
+                  className="border-[#DCD9D0] font-semibold text-xs"
                 >
                   80mm Thermal
                 </Button>
               </div>
             </div>
 
-            <div className="flex justify-end pt-2 border-t border-slate-100">
+            <div className="flex justify-end pt-2 border-t border-[#ECEAE4]">
               <Button
                 variant="outline"
                 size="sm"
@@ -688,7 +688,7 @@ export default function InvoiceHistoryPage() {
             )}
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">
                 Mandatory Cancellation Reason *
               </label>
               <textarea
@@ -697,11 +697,11 @@ export default function InvoiceHistoryPage() {
                 value={cancelReason}
                 onChange={(e) => setCancelReason(e.target.value)}
                 placeholder="e.g. Customer cancelled order before dispatch, duplicate punch error"
-                className="w-full rounded-xl border border-slate-300 p-2 text-xs focus:border-rose-500 focus:outline-none"
+                className="w-full rounded-xl border border-[#DCD9D0] p-2 text-xs focus:border-rose-500 focus:outline-none"
               />
             </div>
 
-            <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
+            <div className="flex justify-end gap-2 pt-2 border-t border-[#ECEAE4]">
               <Button
                 variant="outline"
                 size="sm"
@@ -736,12 +736,12 @@ export default function InvoiceHistoryPage() {
       >
         {selectedInvoice && (
           <div className="space-y-4 pt-2">
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-[#757771]">
               Issue a sequential Credit Note (CRN-) for invoice <strong>#{selectedInvoice.invoiceNumber}</strong>. Items will be replenished into stock.
             </p>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Return Reason</label>
+              <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">Return Reason</label>
               <Input
                 value={creditNoteReason}
                 onChange={(e) => setCreditNoteReason(e.target.value)}
@@ -750,7 +750,7 @@ export default function InvoiceHistoryPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Return Quantity</label>
+              <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">Return Quantity</label>
               <Input
                 type="number"
                 min={1}
@@ -759,7 +759,7 @@ export default function InvoiceHistoryPage() {
               />
             </div>
 
-            <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
+            <div className="flex justify-end gap-2 pt-2 border-t border-[#ECEAE4]">
               <Button
                 variant="outline"
                 size="sm"
@@ -793,7 +793,7 @@ export default function InvoiceHistoryPage() {
           {/* Customer Details */}
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Customer / Trade Name *</label>
+              <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">Customer / Trade Name *</label>
               <Input
                 required
                 value={newInvCustomerName}
@@ -803,7 +803,7 @@ export default function InvoiceHistoryPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Customer Phone</label>
+              <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">Customer Phone</label>
               <Input
                 value={newInvCustomerPhone}
                 onChange={(e) => setNewInvCustomerPhone(e.target.value)}
@@ -812,7 +812,7 @@ export default function InvoiceHistoryPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Customer GSTIN (B2B)</label>
+              <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">Customer GSTIN (B2B)</label>
               <Input
                 value={newInvCustomerGstin}
                 onChange={(e) => setNewInvCustomerGstin(e.target.value.toUpperCase())}
@@ -821,11 +821,11 @@ export default function InvoiceHistoryPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Place of Supply (POS) *</label>
+              <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">Place of Supply (POS) *</label>
               <select
                 value={newInvCustomerState}
                 onChange={(e) => setNewInvCustomerState(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700"
+                className="w-full rounded-xl border border-[#DCD9D0] bg-white px-3 py-2 text-xs font-medium text-[#4D4F4A]"
               >
                 {Object.entries(INDIAN_GST_STATE_CODES).map(([code, name]) => (
                   <option key={code} value={code}>
@@ -836,7 +836,7 @@ export default function InvoiceHistoryPage() {
             </div>
 
             <div className="sm:col-span-2">
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Billing / Delivery Address</label>
+              <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">Billing / Delivery Address</label>
               <Input
                 value={newInvBillingAddress}
                 onChange={(e) => setNewInvBillingAddress(e.target.value)}
@@ -846,19 +846,19 @@ export default function InvoiceHistoryPage() {
           </div>
 
           {/* Line Items Section */}
-          <div className="border-t border-slate-100 pt-3">
+          <div className="border-t border-[#ECEAE4] pt-3">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-bold text-slate-800">Line Items & Taxes</span>
-              <span className="text-[11px] text-slate-400">
+              <span className="text-xs font-bold text-[#1A1B19]">Line Items & Taxes</span>
+              <span className="text-[11px] text-[#8E908A]">
                 {newInvCustomerState === "09" ? "Intra-State (CGST + SGST)" : "Inter-State (IGST 18%)"}
               </span>
             </div>
 
             {lineItems.map((li, idx) => (
-              <div key={idx} className="grid grid-cols-12 gap-2 rounded-xl bg-slate-50 p-2.5 items-center text-xs mb-2">
+              <div key={idx} className="grid grid-cols-12 gap-2 rounded-xl bg-[#F3F1EC] p-2.5 items-center text-xs mb-2">
                 <div className="col-span-4">
-                  <span className="font-semibold text-slate-800 block truncate">{li.name}</span>
-                  <span className="font-mono text-[10px] text-slate-400">{li.sku}</span>
+                  <span className="font-semibold text-[#1A1B19] block truncate">{li.name}</span>
+                  <span className="font-mono text-[10px] text-[#8E908A]">{li.sku}</span>
                 </div>
                 <div className="col-span-2">
                   <Input
@@ -885,7 +885,7 @@ export default function InvoiceHistoryPage() {
                     placeholder="Rate"
                   />
                 </div>
-                <div className="col-span-2 text-right font-mono font-bold text-slate-900">
+                <div className="col-span-2 text-right font-mono font-bold text-[#1A1B19]">
                   {formatINR(li.quantity * li.unitPrice)}
                 </div>
                 <div className="col-span-1 text-center">
@@ -896,9 +896,9 @@ export default function InvoiceHistoryPage() {
                         setLineItems(lineItems.filter((_, i) => i !== idx));
                       }
                     }}
-                    className="text-slate-400 hover:text-rose-600"
+                    className="text-[#8E908A] hover:text-rose-600"
                   >
-                    <Trash2 className="h-4 w-4" />
+                    <Trash2 className="h-4 w-4"/>
                   </button>
                 </div>
               </div>
@@ -906,13 +906,13 @@ export default function InvoiceHistoryPage() {
           </div>
 
           {/* Payment & Settlement */}
-          <div className="grid gap-3 sm:grid-cols-2 border-t border-slate-100 pt-3">
+          <div className="grid gap-3 sm:grid-cols-2 border-t border-[#ECEAE4] pt-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Payment Mode</label>
+              <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">Payment Mode</label>
               <select
                 value={newInvPaymentMode}
                 onChange={(e: any) => setNewInvPaymentMode(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700"
+                className="w-full rounded-xl border border-[#DCD9D0] bg-white px-3 py-2 text-xs font-medium text-[#4D4F4A]"
               >
                 <option value="CASH">Cash</option>
                 <option value="UPI">UPI / QR</option>
@@ -922,7 +922,7 @@ export default function InvoiceHistoryPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Paid Amount (INR)</label>
+              <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">Paid Amount (INR)</label>
               <Input
                 type="number"
                 value={newInvPaidAmount}
@@ -933,35 +933,35 @@ export default function InvoiceHistoryPage() {
           </div>
 
           {/* Totals Summary */}
-          <div className="rounded-xl bg-slate-100 p-3 text-xs space-y-1 font-mono">
-            <div className="flex justify-between text-slate-600">
+          <div className="rounded-xl bg-[#EAE8E3] p-3 text-xs space-y-1 font-mono">
+            <div className="flex justify-between text-[#5B5D57]">
               <span>Taxable Value:</span>
               <span>{formatINR(Number(liveSummary.taxableAmount))}</span>
             </div>
             {newInvCustomerState === "09" ? (
               <>
-                <div className="flex justify-between text-slate-500">
+                <div className="flex justify-between text-[#757771]">
                   <span>CGST Total:</span>
                   <span>{formatINR(Number(liveSummary.cgstTotal))}</span>
                 </div>
-                <div className="flex justify-between text-slate-500">
+                <div className="flex justify-between text-[#757771]">
                   <span>SGST Total:</span>
                   <span>{formatINR(Number(liveSummary.sgstTotal))}</span>
                 </div>
               </>
             ) : (
-              <div className="flex justify-between text-slate-500">
+              <div className="flex justify-between text-[#757771]">
                 <span>IGST Total:</span>
                 <span>{formatINR(Number(liveSummary.igstTotal))}</span>
               </div>
             )}
-            <div className="flex justify-between font-bold text-sm text-slate-900 pt-1 border-t border-slate-200">
+            <div className="flex justify-between font-bold text-sm text-[#1A1B19] pt-1 border-t border-[#E3E1DC]">
               <span>Grand Total:</span>
               <span>{formatINR(Number(liveSummary.grandTotal))}</span>
             </div>
           </div>
 
-          <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <div className="flex justify-end gap-2 pt-2 border-t border-[#ECEAE4]">
             <Button variant="outline" size="sm" type="button" onClick={() => setIsCreateModalOpen(false)}>
               Cancel
             </Button>
@@ -981,7 +981,7 @@ export default function InvoiceHistoryPage() {
               type="submit"
               size="sm"
               onClick={() => setNewInvStatus("FINALIZED")}
-              className="bg-blue-600 hover:bg-blue-700 font-semibold text-xs"
+              className="bg-[#3A6B4C] hover:bg-[#2E553D] font-semibold text-xs"
             >
               Finalize & Deduct Stock
             </Button>

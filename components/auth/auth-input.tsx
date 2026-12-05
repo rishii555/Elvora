@@ -15,14 +15,14 @@ export const AuthInput = React.forwardRef<HTMLInputElement, AuthInputProps>(
     return (
       <div className="w-full">
         <div className="flex items-center justify-between mb-1.5">
-          <label htmlFor={inputId} className="block text-xs font-semibold text-slate-700">
+          <label htmlFor={inputId} className="block text-xs font-semibold text-[#4D4F4A]">
             {label} {required && <span className="text-rose-500">*</span>}
           </label>
           {rightElement}
         </div>
         <div className="relative flex items-center">
           {icon && (
-            <div className="pointer-events-none absolute left-3.5 flex items-center text-slate-400">
+            <div className="pointer-events-none absolute left-3.5 flex items-center text-[#757771]">
               {icon}
             </div>
           )}
@@ -30,12 +30,12 @@ export const AuthInput = React.forwardRef<HTMLInputElement, AuthInputProps>(
             id={inputId}
             ref={ref}
             required={required}
-            className={`w-full h-11 rounded-xl border bg-white text-sm text-slate-900 placeholder:text-slate-400 transition-all focus:outline-none disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400 ${
+            className={`w-full h-11 rounded-xl border bg-[#F5F4F0] text-sm text-[#1A1B19] placeholder:text-[#8E908A] transition-colors focus:bg-[#FAFAF7] focus:outline-none disabled:cursor-not-allowed disabled:bg-[#EAE8E3] disabled:text-[#757771] ${
               icon ? "pl-10" : "px-3.5"
             } pr-3.5 ${
               error
                 ? "border-rose-300 focus:border-rose-500 focus:ring-3 focus:ring-rose-500/10 text-rose-900"
-                : "border-slate-300 focus:border-blue-600 focus:ring-3 focus:ring-blue-500/10"
+                : "border-[#DCDAD3] focus:border-[#3A6B4C] focus:ring-3 focus:ring-[#3A6B4C]/15"
             } ${className}`}
             {...props}
           />
@@ -43,7 +43,7 @@ export const AuthInput = React.forwardRef<HTMLInputElement, AuthInputProps>(
         {error ? (
           <p className="mt-1.5 text-xs text-rose-600 font-medium">{error}</p>
         ) : helperText ? (
-          <p className="mt-1.5 text-xs text-slate-500">{helperText}</p>
+          <p className="mt-1.5 text-xs text-[#757771]">{helperText}</p>
         ) : null}
       </div>
     );

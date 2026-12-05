@@ -38,7 +38,7 @@ function parseInline(text: string, isUser: boolean = false): ReactNode[] {
         <code
           key={key}
           className={`rounded px-1 py-0.5 font-mono text-[11px] ${
-            isUser ? "bg-blue-700/60 text-white" : "bg-slate-100 text-slate-800"
+            isUser ? "bg-[#244330]/75 text-white" : "bg-[#EAE8E3] text-[#1A1B19]"
           }`}
         >
           {token.slice(1, -1)}

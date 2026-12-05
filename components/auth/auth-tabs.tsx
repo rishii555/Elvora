@@ -12,23 +12,23 @@ export function AuthTabs({ activeTab }: AuthTabsProps) {
   const { t } = useTranslation();
 
   return (
-    <div className="grid grid-cols-2 rounded-xl bg-slate-100 p-1 mb-6 text-xs font-semibold select-none border border-slate-200/60">
+    <div className="grid grid-cols-2 rounded-xl bg-[#ECEAE4] p-1 mb-6 text-xs font-medium select-none border border-[#DFDDD6]">
       <Link
         href="/login"
-        className={`flex items-center justify-center py-2 px-3 rounded-lg transition-all ${
+        className={`flex items-center justify-center py-2 px-4 rounded-lg transition-colors duration-150 ${
           activeTab === "login"
-            ? "bg-white text-slate-900 shadow-xs font-bold"
-            : "text-slate-500 hover:text-slate-900"
+            ? "bg-[#FAFAF7] text-[#1A1B19] shadow-[0_1px_2px_rgba(0,0,0,0.05)] font-semibold"
+            : "text-[#757771] hover:text-[#1A1B19]"
         }`}
       >
         {t("auth.signIn")}
       </Link>
       <Link
         href="/register"
-        className={`flex items-center justify-center py-2 px-3 rounded-lg transition-all ${
+        className={`flex items-center justify-center py-2 px-4 rounded-lg transition-colors duration-150 ${
           activeTab === "register"
-            ? "bg-white text-slate-900 shadow-xs font-bold"
-            : "text-slate-500 hover:text-slate-900"
+            ? "bg-[#FAFAF7] text-[#1A1B19] shadow-[0_1px_2px_rgba(0,0,0,0.05)] font-semibold"
+            : "text-[#757771] hover:text-[#1A1B19]"
         }`}
       >
         {t("auth.createAccount")}

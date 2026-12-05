@@ -85,49 +85,49 @@ export default function ExpensesCashbookPage() {
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Expenses & Cashbook</h1>
-          <p className="text-xs sm:text-sm text-slate-500">
+          <h1 className="text-2xl font-bold text-[#1A1B19]">Expenses & Cashbook</h1>
+          <p className="text-xs sm:text-sm text-[#757771]">
             Track daily petty cash, tempo delivery freight, and store operating overheads with double-entry ledger posting
           </p>
         </div>
         <Button onClick={() => setIsAddModalOpen(true)} className="bg-rose-600 hover:bg-rose-700 font-bold">
-          <Plus className="h-4 w-4 mr-1" /> Record Expense
+          <Plus className="h-4 w-4 mr-1"/> Record Expense
         </Button>
       </div>
 
       {/* KPI Cards */}
       <div className="grid gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="rounded-3xl border border-[#E3E1DC] bg-[#FAFAF7] p-4 shadow-sm">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Monthly Expenses</span>
-            <Receipt className="h-4 w-4 text-rose-500" />
+            <span className="text-xs font-semibold text-[#757771]">Monthly Expenses</span>
+            <Receipt className="h-4 w-4 text-rose-500"/>
           </div>
           <p className="mt-2 text-xl font-bold text-rose-600">{formatINR(totalExpensesMonth)}</p>
-          <span className="text-xs text-slate-400">Operating overheads & logistics</span>
+          <span className="text-xs text-[#8E908A]">Operating overheads & logistics</span>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="rounded-3xl border border-[#E3E1DC] bg-[#FAFAF7] p-4 shadow-sm">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Cash Disbursements</span>
-            <Wallet className="h-4 w-4 text-amber-500" />
+            <span className="text-xs font-semibold text-[#757771]">Cash Disbursements</span>
+            <Wallet className="h-4 w-4 text-amber-500"/>
           </div>
-          <p className="mt-2 text-xl font-bold text-slate-900">{formatINR(cashDisbursements)}</p>
-          <span className="text-xs text-slate-400">Paid from Cash on Hand (1010_CASH)</span>
+          <p className="mt-2 text-xl font-bold text-[#1A1B19]">{formatINR(cashDisbursements)}</p>
+          <span className="text-xs text-[#8E908A]">Paid from Cash on Hand (1010_CASH)</span>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="rounded-3xl border border-[#E3E1DC] bg-[#FAFAF7] p-4 shadow-sm">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Bank / UPI Outflow</span>
-            <Building2 className="h-4 w-4 text-blue-500" />
+            <span className="text-xs font-semibold text-[#757771]">Bank / UPI Outflow</span>
+            <Building2 className="h-4 w-4 text-[#3A6B4C]"/>
           </div>
-          <p className="mt-2 text-xl font-bold text-blue-600">{formatINR(bankDisbursements)}</p>
-          <span className="text-xs text-slate-400">Paid via Current Account (1020_BANK)</span>
+          <p className="mt-2 text-xl font-bold text-[#3A6B4C]">{formatINR(bankDisbursements)}</p>
+          <span className="text-xs text-[#8E908A]">Paid via Current Account (1020_BANK)</span>
         </div>
       </div>
 
       {/* Expense History Table */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+      <div className="rounded-3xl border border-[#E3E1DC] bg-[#FAFAF7] p-4 shadow-sm">
         <div className="flex items-center justify-between mb-3">
-          <h3 className="text-sm font-bold text-slate-900">Recorded Operating Expenses</h3>
-          <span className="text-xs text-slate-400">Double-entry ledger auto-posted</span>
+          <h3 className="text-sm font-bold text-[#1A1B19]">Recorded Operating Expenses</h3>
+          <span className="text-xs text-[#8E908A]">Double-entry ledger auto-posted</span>
         </div>
         {isLoading && !data ? (
           <TableSkeleton rows={5} cols={7} />
@@ -148,23 +148,23 @@ export default function ExpensesCashbookPage() {
             <TableBody>
               {isLoading ? (
                 <TableRow>
-                  <TableCell colSpan={7} className="text-center py-6 text-slate-400">
+                  <TableCell colSpan={7} className="text-center py-6 text-[#8E908A]">
                     Loading expenses...
                   </TableCell>
                 </TableRow>
               ) : expenses.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={7} className="text-center py-6 text-slate-400">
+                  <TableCell colSpan={7} className="text-center py-6 text-[#8E908A]">
                     No operating expenses recorded yet.
                   </TableCell>
                 </TableRow>
               ) : (
                 expenses.map((exp) => (
                   <TableRow key={exp.id}>
-                    <TableCell className="text-xs font-mono font-medium text-slate-700">
+                    <TableCell className="text-xs font-mono font-medium text-[#4D4F4A]">
                       {exp.expenseNumber || "EXP-VCH"}
                     </TableCell>
-                    <TableCell className="text-xs text-slate-500">
+                    <TableCell className="text-xs text-[#757771]">
                       {new Date(exp.expenseDate).toLocaleDateString("en-IN")}
                     </TableCell>
                     <TableCell>
@@ -172,10 +172,10 @@ export default function ExpensesCashbookPage() {
                         {exp.category}
                       </Badge>
                     </TableCell>
-                    <TableCell className="text-xs font-semibold text-slate-800">
+                    <TableCell className="text-xs font-semibold text-[#1A1B19]">
                       {exp.payee}
                     </TableCell>
-                    <TableCell className="text-xs text-slate-600">
+                    <TableCell className="text-xs text-[#5B5D57]">
                       {exp.description || "—"}
                     </TableCell>
                     <TableCell>
@@ -205,11 +205,11 @@ export default function ExpensesCashbookPage() {
       >
         <form onSubmit={handleAddExpense} className="space-y-4 text-xs sm:text-sm">
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Expense Category (Ledger Group)</label>
+            <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">Expense Category (Ledger Group)</label>
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full rounded-lg border border-[#DCD9D0] bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#3A6B4C]/20"
             >
               <option value="FREIGHT">Freight, Cartage & Logistics (5020_FREIGHT)</option>
               <option value="RENT">Shop / Warehouse Rent (5030_RENT)</option>
@@ -254,11 +254,11 @@ export default function ExpensesCashbookPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Disbursed From</label>
+            <label className="block text-xs font-semibold text-[#4D4F4A] mb-1">Disbursed From</label>
             <select
               value={paymentMode}
               onChange={(e) => setPaymentMode(e.target.value as any)}
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full rounded-lg border border-[#DCD9D0] bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#3A6B4C]/20"
             >
               <option value="CASH">Counter Cash on Hand (1010_CASH)</option>
               <option value="UPI">Shop UPI (Paytm / PhonePe) (1020_BANK)</option>
@@ -267,7 +267,7 @@ export default function ExpensesCashbookPage() {
             </select>
           </div>
 
-          <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
+          <div className="flex justify-end gap-2 pt-3 border-t border-[#ECEAE4]">
             <Button type="button" variant="outline" onClick={() => setIsAddModalOpen(false)}>
               Cancel
             </Button>

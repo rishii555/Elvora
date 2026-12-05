@@ -30,7 +30,7 @@ export default function BlogIndexPage() {
   ];
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F8FAFC] text-[#475569]">
+    <div className="flex min-h-screen flex-col bg-[#EBE9E5] text-[#5B5D57]">
       <JsonLd data={getBreadcrumbSchema(breadcrumbs)} />
 
       <PublicHeader activeNav="blog" />
@@ -38,19 +38,19 @@ export default function BlogIndexPage() {
       <main className="flex-1">
         {/* Breadcrumb Navigation */}
         <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
-          <nav className="flex items-center gap-2 text-xs text-slate-500 font-medium">
-            <Link href="/" className="hover:text-blue-600 transition">Home</Link>
+          <nav className="flex items-center gap-2 text-xs text-[#757771] font-medium">
+            <Link href="/" className="hover:text-[#3A6B4C] transition-colors">Home</Link>
             <span>/</span>
-            <span className="text-slate-900 font-semibold">Business Guides & Knowledge</span>
+            <span className="text-[#1A1B19] font-semibold">Business Guides & Knowledge</span>
           </nav>
         </div>
 
         {/* Hero Section */}
         <section className="px-4 pt-12 pb-12 sm:px-6 lg:pt-16 lg:pb-16 text-center space-y-4">
-          <h1 className="text-3xl font-bold tracking-tight text-[#111827] sm:text-4xl lg:text-5xl leading-tight">
+          <h1 className="text-3xl font-bold tracking-tight text-[#1A1B19] sm:text-4xl lg:text-5xl leading-tight">
             Guides for Modern Indian Growing Businesses
           </h1>
-          <p className="mx-auto max-w-2xl text-xs sm:text-sm text-[#475569]">
+          <p className="mx-auto max-w-2xl text-xs sm:text-sm text-[#5B5D57]">
             Practical compliance strategies, inventory management tactics, and hardware guides written for store owners, wholesalers, and finance professionals.
           </p>
         </section>
@@ -61,37 +61,37 @@ export default function BlogIndexPage() {
             {BLOG_POSTS.map((post) => (
               <article
                 key={post.slug}
-                className="rounded-xl border border-[#E2E8F0] bg-white p-6 shadow-xs hover:shadow-md hover:border-slate-300 transition-all flex flex-col justify-between"
+                className="rounded-xl border border-[#E3E1DC] bg-white p-6 hover:shadow-md hover:border-[#DCD9D0] transition-colors flex flex-col justify-between"
               >
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between text-[11px] font-semibold text-slate-500">
-                    <span className="rounded bg-blue-50 text-blue-700 px-2 py-0.5 border border-blue-100">
+                  <div className="flex items-center justify-between text-[11px] font-semibold text-[#757771]">
+                    <span className="rounded bg-[#EBF2ED] text-[#3A6B4C] px-2 py-0.5 border border-[#D4E2D8]">
                       {post.category}
                     </span>
-                    <span className="flex items-center gap-1 text-slate-400">
+                    <span className="flex items-center gap-1 text-[#8E908A]">
                       <Clock className="h-3 w-3" />
                       {post.readTime}
                     </span>
                   </div>
 
-                  <h2 className="text-base font-bold text-slate-900 leading-snug hover:text-blue-600 transition">
+                  <h2 className="text-base font-bold text-[#1A1B19] leading-snug hover:text-[#3A6B4C] transition-colors">
                     <Link href={`/blog/${post.slug}`}>{post.title}</Link>
                   </h2>
 
-                  <p className="text-xs text-slate-600 leading-relaxed line-clamp-3">
+                  <p className="text-xs text-[#5B5D57] leading-relaxed line-clamp-3">
                     {post.summary}
                   </p>
                 </div>
 
-                <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between">
-                  <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
+                <div className="pt-4 mt-4 border-t border-[#ECEAE4] flex items-center justify-between">
+                  <div className="flex items-center gap-1.5 text-[11px] text-[#8E908A]">
                     <Calendar className="h-3 w-3" />
                     <span>{new Date(post.publishedAt).toLocaleDateString("en-IN", { month: "short", day: "numeric", year: "numeric" })}</span>
                   </div>
 
                   <Link
                     href={`/blog/${post.slug}`}
-                    className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 hover:text-blue-700 transition"
+                    className="inline-flex items-center gap-1 text-xs font-bold text-[#3A6B4C] hover:text-[#3A6B4C] transition-colors"
                   >
                     Read Guide <ArrowRight className="h-3.5 w-3.5" />
                   </Link>

@@ -9,7 +9,6 @@ import {
   AlertTriangle,
   ArrowRight,
   ShieldCheck,
-  Sparkles,
   CheckCircle2,
   Users,
 } from "lucide-react";
@@ -27,20 +26,20 @@ export function ElvoriRichCard({ data, language = "hinglish", onActionClick }: R
   // 1. PUBLIC: Auth Required / Login Gate Card
   if (intent === "PUBLIC_AUTH_REQUIRED") {
     return (
-      <div className="mt-3 overflow-hidden rounded-xl border border-indigo-200/80 bg-gradient-to-br from-indigo-50/90 via-white to-blue-50/70 p-3.5 shadow-xs">
+      <div className="mt-3 overflow-hidden rounded-xl border border-[#C6DBD0] bg-[#F2F0EB] p-3.5">
         <div className="flex items-start gap-2.5">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-600 text-white shadow-xs">
-            <ShieldCheck className="h-4.5 w-4.5" />
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#3A6B4C] text-white">
+            <ShieldCheck className="h-4 w-4" strokeWidth={1.65} />
           </div>
           <div className="flex-1">
-            <h4 className="text-xs font-bold text-slate-900">
+            <h4 className="text-xs font-medium text-[#1A1B19]">
               {language === "hi"
                 ? "लॉगिन आवश्यक है"
                 : language === "hinglish"
                 ? "Login Zaroori Hai"
                 : "Authentication Required"}
             </h4>
-            <p className="mt-0.5 text-[11px] text-slate-600 leading-relaxed">
+            <p className="mt-0.5 text-xs text-[#4D4F4A] leading-relaxed">
               {language === "hi"
                 ? "दुकान की बिक्री, मुनाफा और स्टॉक केवल अधिकृत उपयोगकर्ताओं के लिए सुरक्षित हैं।"
                 : language === "hinglish"
@@ -50,19 +49,19 @@ export function ElvoriRichCard({ data, language = "hinglish", onActionClick }: R
           </div>
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center gap-2 pt-2 border-t border-indigo-100">
+        <div className="mt-3 flex flex-wrap items-center gap-2 pt-2 border-t border-[#DCDAD3]">
           <Link
             href="/login"
             onClick={onActionClick}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-blue-700 transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#1D1D1D] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#3A6B4C] transition-colors"
           >
             <span>{language === "hi" ? "लॉगिन करें" : language === "hinglish" ? "Login Karein" : "Sign In to Your Shop"}</span>
-            <ArrowRight className="h-3 w-3" />
+            <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.65} />
           </Link>
           <Link
             href="/register"
             onClick={onActionClick}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#DCDAD3] bg-[#FAFAF7] px-3 py-1.5 text-xs font-medium text-[#1A1B19] hover:bg-[#EAE8E3] transition-colors"
           >
             <span>{language === "hi" ? "नया खाता बनाएं" : language === "hinglish" ? "Free Account Banayein" : "Register Free Account"}</span>
           </Link>
@@ -74,10 +73,10 @@ export function ElvoriRichCard({ data, language = "hinglish", onActionClick }: R
   // 2. PUBLIC: Product Info / Free Account CTA Card
   if (intent === "PUBLIC_INTRO" || intent === "PUBLIC_SUPPORT") {
     return (
-      <div className="mt-3 overflow-hidden rounded-xl border border-blue-200/80 bg-gradient-to-br from-blue-50/80 via-white to-indigo-50/60 p-3.5 shadow-xs">
-        <div className="flex items-center gap-2 mb-2 text-blue-700">
-          <Sparkles className="h-4 w-4" />
-          <span className="text-[11px] font-bold uppercase tracking-wider">
+      <div className="mt-3 overflow-hidden rounded-xl border border-[#C6DBD0] bg-[#F2F0EB] p-3.5">
+        <div className="flex items-center gap-2 mb-2 text-[#2F6644]">
+          <Receipt className="h-4 w-4" strokeWidth={1.65} />
+          <span className="text-xs font-medium">
             {language === "hi" ? "एल्बोरा निःशुल्क खाता" : "Elvora Free Account"}
           </span>
         </div>
@@ -101,7 +100,7 @@ export function ElvoriRichCard({ data, language = "hinglish", onActionClick }: R
           <Link
             href={data.navigationLink.href}
             onClick={onActionClick}
-            className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-blue-600 px-3 py-2 text-xs font-bold text-white shadow-xs hover:bg-blue-700 transition-colors"
+            className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#1D1D1D] px-3 py-2 text-xs font-semibold text-white hover:bg-[#3A6B4C] transition-colors"
           >
             <span>{data.navigationLink.label}</span>
             <ArrowRight className="h-3.5 w-3.5" />
@@ -119,33 +118,33 @@ export function ElvoriRichCard({ data, language = "hinglish", onActionClick }: R
     const pendingUdharKpi = data.kpis?.[3];
 
     return (
-      <div className="mt-3 overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-xs">
+      <div className="mt-3 overflow-hidden rounded-2xl border border-[#E3E1DC] bg-[#FAFAF7] p-3.5">
         {/* Card Header Banner */}
-        <div className="flex items-center justify-between pb-2.5 border-b border-slate-100">
+        <div className="flex items-center justify-between pb-2.5 border-b border-[#ECEAE4]">
           <div className="flex items-center gap-1.5">
-            <Receipt className="h-4 w-4 text-blue-600" />
-            <h4 className="text-xs font-bold text-slate-900">
+            <Receipt className="h-4 w-4 text-[#3A6B4C]" />
+            <h4 className="text-xs font-semibold text-[#1A1B19]">
               {language === "hi" ? "बिक्री विवरण" : language === "hinglish" ? "Sales Summary" : "Sales Overview"}
             </h4>
           </div>
-          <span className="rounded-md bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-blue-700 border border-blue-100">
+          <span className="rounded-md bg-[#EBF2ED] px-2 py-0.5 text-[10px] font-semibold text-[#3A6B4C] border border-[#D4E2D8]">
             {data.periodLabel}
           </span>
         </div>
 
         {/* Primary Large Revenue Callout */}
         {totalSalesKpi && (
-          <div className="my-3 rounded-xl bg-gradient-to-r from-blue-50/70 via-indigo-50/40 to-slate-50/60 p-3 border border-blue-100/60">
-            <span className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider block">
+          <div className="my-3 rounded-xl bg-[#F2F0EB] p-3 border border-[#E3E1DC]">
+            <span className="text-xs font-medium text-[#757771] block">
               {language === "hi" ? "कुल बिक्री" : totalSalesKpi.label}
             </span>
             <div className="flex items-baseline gap-2 mt-0.5">
-              <span className="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">
+              <span className="text-lg sm:text-xl font-medium text-[#1A1B19] tabular-nums">
                 {totalSalesKpi.value}
               </span>
               {totalSalesKpi.change && (
-                <span className="inline-flex items-center gap-0.5 rounded-full bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700 border border-emerald-200/60">
-                  <TrendingUp className="h-2.5 w-2.5" />
+                <span className="inline-flex items-center gap-0.5 rounded-md bg-[#E5F0E5] px-1.5 py-0.5 font-mono text-[11px] font-medium text-[#2F6644]">
+                  <TrendingUp className="h-3 w-3" strokeWidth={1.65} />
                   <span>{totalSalesKpi.change}</span>
                 </span>
               )}
@@ -212,12 +211,12 @@ export function ElvoriRichCard({ data, language = "hinglish", onActionClick }: R
     const isOutOfStock = intent === "INVENTORY_OUT_OF_STOCK";
 
     return (
-      <div className="mt-3 overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-xs">
+      <div className="mt-3 overflow-hidden rounded-2xl border border-[#E3E1DC] bg-[#FAFAF7] p-3.5">
         {/* Header */}
-        <div className="flex items-center justify-between pb-2.5 border-b border-slate-100">
+        <div className="flex items-center justify-between pb-2.5 border-b border-[#ECEAE4]">
           <div className="flex items-center gap-1.5">
             <Boxes className="h-4 w-4 text-amber-600" />
-            <h4 className="text-xs font-bold text-slate-900">
+            <h4 className="text-xs font-semibold text-[#1A1B19]">
               {isOutOfStock
                 ? (language === "hi" ? "आउट ऑफ स्टॉक उत्पाद" : "Out of Stock Items")
                 : (language === "hi" ? "कम स्टॉक चेतावनी" : "Low Stock Alerts")}

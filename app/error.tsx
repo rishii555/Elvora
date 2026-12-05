@@ -29,7 +29,7 @@ export default function ErrorBoundary({
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-[#F8FAFC] px-4 py-12">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-[#EBE9E5] px-4 py-12">
       <div className="w-full max-w-md space-y-6 text-center">
         {/* Brand */}
         <div className="inline-flex justify-center">
@@ -37,23 +37,23 @@ export default function ErrorBoundary({
         </div>
 
         {/* Card */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-amber-50 text-amber-600 border border-amber-200/60">
+        <div className="rounded-3xl border border-[#E3E1DC] bg-[#FAFAF7] p-6 sm:p-8 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-amber-50 text-amber-700 border border-amber-200/60">
             <AlertTriangle className="h-6 w-6" />
           </div>
 
-          <h1 className="mt-4 text-lg font-bold text-slate-900">
+          <h1 className="mt-4 text-lg font-semibold tracking-tight text-[#1A1B19]">
             Temporary Loading Glitch
           </h1>
 
-          <p className="mt-2 text-xs text-slate-600 leading-relaxed">
+          <p className="mt-2 text-xs text-[#5B5D57] leading-relaxed">
             A stale browser asset cache or client connection interruption occurred while loading this page. Reloading the latest production bundle usually resolves this immediately.
           </p>
 
           <div className="mt-6 flex flex-col sm:flex-row items-center gap-3">
             <button
               onClick={handleHardReload}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-xs font-semibold text-white shadow-xs hover:bg-blue-700 active:bg-blue-800 transition-all"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#1D1D1D] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#3A6B4C] active:bg-[#2E553D] transition-colors cursor-pointer"
             >
               <RefreshCw className="h-3.5 w-3.5" />
               Reload Page
@@ -61,7 +61,7 @@ export default function ErrorBoundary({
 
             <Link
               href="/"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors shadow-2xs"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#E3E1DC] bg-white px-4 py-2.5 text-xs font-semibold text-[#1A1B19] hover:bg-[#F3F1EC] transition-colors"
             >
               <Home className="h-3.5 w-3.5" />
               Go to Home

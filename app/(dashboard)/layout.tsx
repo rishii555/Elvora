@@ -1,16 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { 
-  LayoutDashboard, 
-  Receipt, 
-  Boxes, 
-  Truck, 
-  Users, 
-  FileText, 
-  Settings, 
+import {
+  LayoutDashboard,
+  Receipt,
+  Boxes,
+  Truck,
+  Users,
+  FileText,
+  Settings,
   LogOut,
   Menu,
   X,
@@ -20,27 +20,38 @@ import {
   Landmark,
   BarChart3,
   Zap,
-  Bot
+  Bot,
+  Bell,
+  RotateCcw,
+  PanelLeftOpen,
+  PanelLeftClose,
 } from "lucide-react";
 
+import { BrandEmblem } from "@/components/brand-emblem";
 import { ElvoraLogo } from "@/components/logo";
 import { LanguageSelector } from "@/components/language-selector";
 import { useTranslation } from "@/lib/i18n/context";
 import { GlobalSearch } from "@/components/global-search";
 import { SWRConfig } from "swr";
 import { defaultSWRConfig } from "@/lib/swr-config";
+import { UiPreferencesProvider, useUiPreferences } from "@/components/dashboard/ui-preferences";
+import { AfterLoginIntro } from "@/components/dashboard/after-login-intro";
 
 interface UserProfile {
   user: { id: string; name: string; email: string };
   tenant: { id: string; name: string; role: string };
 }
 
-export default function DashboardLayout({ children }: { children: React.ReactNode }) {
+function DashboardShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [railExpanded, setRailExpanded] = useState(false);
+  const [avatarMenuOpen, setAvatarMenuOpen] = useState(false);
+  const avatarMenuRef = useRef<HTMLDivElement>(null);
   const { t } = useTranslation();
+  const { tiltedCards, setTiltedCards, replayIntro, revealWaveKey } = useUiPreferences();
 
   useEffect(() => {
     let isMounted = true;
@@ -67,6 +78,18 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     };
   }, [router]);
 
+  useEffect(() => {
+    function handleOutside(e: MouseEvent) {
+      if (avatarMenuRef.current && !avatarMenuRef.current.contains(e.target as Node)) {
+        setAvatarMenuOpen(false);
+      }
+    }
+    if (avatarMenuOpen) {
+      document.addEventListener("mousedown", handleOutside);
+    }
+    return () => document.removeEventListener("mousedown", handleOutside);
+  }, [avatarMenuOpen]);
+
   const handleLogout = async () => {
     await fetch("/api/auth/logout", { method: "POST" });
     router.push("/login");
@@ -76,7 +99,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     label: string;
     href: string;
     icon: React.ElementType;
-    badge?: string;
   }
 
   interface NavGroup {
@@ -110,18 +132,14 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     },
     {
       group: "Finance & Books",
-      items: [
-        { label: t("navigation.accounting"), href: "/accounting", icon: Landmark },
-      ],
+      items: [{ label: t("navigation.accounting"), href: "/accounting", icon: Landmark }],
     },
     {
-      group: "Smart Assistant",
-      items: [
-        { label: t("navigation.assistant"), href: "/assistant", icon: Bot, badge: "NEW" },
-      ],
+      group: "Assistant",
+      items: [{ label: t("navigation.assistant"), href: "/assistant", icon: Bot }],
     },
     {
-      group: "Business Intelligence",
+      group: "Intelligence",
       items: [
         { label: t("navigation.analytics"), href: "/analytics", icon: BarChart3 },
         { label: t("navigation.automations"), href: "/automations", icon: Zap },
@@ -131,182 +149,353 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     },
   ];
 
+  const allNavItems = navGroups.flatMap((g) => g.items);
+  const currentRouteItem = allNavItems.find(
+    (item) => pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(item.href))
+  );
+
+  const isHomeDashboard = pathname === "/dashboard";
+
   return (
-    <div className="flex min-h-screen bg-[#F8FAFC]">
-      {/* Sidebar for Desktop */}
-      <aside className="hidden w-64 flex-shrink-0 flex-col border-r border-[#E2E8F0] bg-white md:flex">
-        {/* Shop Branding Header */}
-        <div className="border-b border-[#E2E8F0] p-4">
-          <div className="mb-3">
-            <ElvoraLogo size="sm" showTagline />
-          </div>
-          <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-2.5">
-            <h2 className="truncate text-xs font-bold text-[#111827]">
-              {profile ? profile.tenant.name : "My Shop"}
-            </h2>
-            <div className="mt-1 flex items-center justify-between">
-              <span className="inline-flex items-center rounded bg-blue-50 px-1.5 py-0.2 text-[10px] font-semibold text-[#2563EB] border border-blue-200/60">
-                {profile?.tenant.role || "OWNER"}
-              </span>
-              <span className="text-[10px] text-emerald-600 font-semibold flex items-center gap-1">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 inline-block animate-pulse" /> {t("navigation.liveStore")}
-              </span>
-            </div>
-          </div>
-        </div>
+    <div className="min-h-screen bg-[#EBE9E5] p-0 md:p-3 lg:p-4">
+      <AfterLoginIntro shopName={profile?.tenant?.name} />
 
-        {/* Navigation Links Grouped */}
-        <nav className="flex-1 space-y-4 overflow-y-auto p-3">
-          {navGroups.map((group) => (
-            <div key={group.group}>
-              <p className="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                {group.group}
-              </p>
-              <div className="mt-1 space-y-0.5">
-                {group.items.map((item) => {
-                  const Icon = item.icon;
-                  const active = pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(item.href));
-                  return (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      className={`flex items-center justify-between rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
-                        active
-                          ? "bg-blue-600 text-white shadow-sm shadow-blue-500/20"
-                          : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
-                      }`}
-                    >
-                      <div className="flex items-center gap-2.5">
-                        <Icon className={`h-4 w-4 ${active ? "text-white" : "text-slate-400"}`} />
-                        <span>{item.label}</span>
-                      </div>
-                      {item.badge && (
-                        <span
-                          className={`rounded px-1.5 py-0.5 text-[9px] font-bold ${
-                            active ? "bg-white/20 text-white" : "bg-blue-50 text-blue-700"
-                          }`}
-                        >
-                          {item.badge}
-                        </span>
-                      )}
-                    </Link>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
-        </nav>
-
-        {/* User Footer & Logout */}
-        <div className="border-t border-slate-200 p-3">
-          <div className="mb-2 px-2">
-            <p className="truncate text-xs font-semibold text-slate-800">{profile?.user.name}</p>
-            <p className="truncate text-[11px] text-slate-500">{profile?.user.email}</p>
-          </div>
-          <button
-            onClick={handleLogout}
-            className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 transition-colors"
-          >
-            <LogOut className="h-3.5 w-3.5" />
-            {t("navigation.signOut")}
-          </button>
-        </div>
-      </aside>
-
-      {/* Main Content Area */}
-      <div className="flex flex-1 flex-col overflow-hidden">
-        {/* Top Navbar Header */}
-        <header className="flex h-14 items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-6">
-          <div className="flex items-center gap-3">
+      <div className="mx-auto flex min-h-screen md:min-h-[calc(100vh-1.5rem)] lg:min-h-[calc(100vh-2rem)] max-w-[1600px] md:rounded-3xl bg-[#F2F0EB] md:border md:border-black/[0.06] md:shadow-[0_8px_24px_rgba(24,24,22,0.05)]">
+        {/* Desktop Navigation Rail */}
+        <aside
+          className={`hidden md:flex flex-col items-center justify-between py-5 transition-[width] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] flex-shrink-0 ${
+            railExpanded ? "w-60 px-4 items-stretch" : "w-20 px-3"
+          }`}
+        >
+          {/* Top Brand Emblem (Image 2) + Expand Toggle */}
+          <div className={`flex items-center ${railExpanded ? "justify-between px-1" : "flex-col gap-3"}`}>
+            <Link
+              href="/dashboard"
+              className="flex items-center gap-2.5 rounded-lg p-1 transition-opacity duration-150 hover:opacity-85"
+              title={profile?.tenant?.name || "Elvora"}
+            >
+              <BrandEmblem size={32} variant="color" />
+              {railExpanded && (
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold text-[#1A1B19]">
+                    {profile?.tenant?.name || "Elvora"}
+                  </p>
+                  <p className="text-[11px] font-medium text-[#3A6B4C] flex items-center gap-1.5">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#3A6B4C] inline-block" />
+                    {t("navigation.liveStore")}
+                  </p>
+                </div>
+              )}
+            </Link>
 
             <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="rounded-lg p-1.5 text-slate-600 hover:bg-slate-100 md:hidden"
+              type="button"
+              onClick={() => setRailExpanded((v) => !v)}
+              className="rounded-lg p-1.5 text-[#757771] hover:bg-[#E4E1DA] hover:text-[#1A1B19] transition-colors duration-150"
+              title={railExpanded ? "Collapse sidebar" : "Expand sidebar labels"}
+              aria-label={railExpanded ? "Collapse sidebar" : "Expand sidebar labels"}
             >
-              {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+              {railExpanded ? (
+                <PanelLeftClose className="h-4 w-4" strokeWidth={1.6} />
+              ) : (
+                <PanelLeftOpen className="h-4 w-4" strokeWidth={1.6} />
+              )}
             </button>
-            <div className="hidden md:block">
-              <GlobalSearch />
-            </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          {/* Center Nav Container */}
+          <nav
+            aria-label="Primary Sidebar Navigation"
+            className={`my-4 flex flex-col gap-1 overflow-y-auto max-h-[calc(100vh-208px)] border border-black/[0.06] bg-[#FAFAF7] py-2 shadow-[0_1px_3px_rgba(24,24,22,0.04)] ${
+              railExpanded ? "rounded-2xl px-2" : "rounded-2xl px-1.5 items-center"
+            }`}
+          >
+            {allNavItems.map((item) => {
+              const Icon = item.icon;
+              const active =
+                pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(item.href));
 
-            <LanguageSelector variant="header" />
-            <Link
-              href="/pos"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm hover:bg-blue-700 transition-colors"
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  title={item.label}
+                  className={`flex items-center transition-[background-color,color] duration-150 ${
+                    railExpanded
+                      ? `gap-2.5 rounded-lg px-2.5 h-9 text-sm font-medium ${
+                          active
+                            ? "bg-[#1D1D1D] text-white"
+                            : "text-[#4D4F4A] hover:bg-[#EFECE6] hover:text-[#1A1B19]"
+                        }`
+                      : `h-9 w-9 justify-center rounded-lg shrink-0 ${
+                          active
+                            ? "bg-[#1D1D1D] text-white"
+                            : "text-[#6E706B] hover:bg-[#EFECE6] hover:text-[#1A1B19]"
+                        }`
+                  }`}
+                >
+                  <Icon className="h-4 w-4 shrink-0" strokeWidth={1.65} />
+                  {railExpanded && <span className="truncate">{item.label}</span>}
+                </Link>
+              );
+            })}
+          </nav>
+
+          {/* Bottom Utility & User Avatar */}
+          <div className={`relative flex flex-col gap-2 ${railExpanded ? "px-1" : "items-center"}`} ref={avatarMenuRef}>
+            <button
+              type="button"
+              onClick={handleLogout}
+              title={t("navigation.signOut")}
+              className={`flex items-center justify-center text-[#757771] hover:bg-[#E7E4DC] hover:text-rose-700 transition-colors duration-150 ${
+                railExpanded ? "w-full justify-start gap-2.5 rounded-lg px-2.5 h-9 text-xs font-medium" : "h-9 w-9 rounded-lg"
+              }`}
             >
-              <Receipt className="h-3.5 w-3.5" />
-              <span>{t("navigation.newBillShortcut")}</span>
-            </Link>
-            <div className="h-4 w-px bg-slate-200 hidden sm:block" />
-            <div className="hidden sm:flex items-center gap-2">
-              <div className="h-7 w-7 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-xs">
-                {profile?.user.name?.charAt(0) || "U"}
-              </div>
-              <span className="text-xs font-medium text-slate-700 truncate max-w-[120px]">
-                {profile?.user.name}
-              </span>
-            </div>
-          </div>
-        </header>
+              <LogOut className="h-4 w-4 shrink-0" strokeWidth={1.65} />
+              {railExpanded && <span>{t("navigation.signOut")}</span>}
+            </button>
 
-        {/* Mobile Dropdown Menu */}
-        {mobileMenuOpen && (
-          <div className="border-b border-slate-200 bg-white p-3 md:hidden max-h-[85vh] overflow-y-auto">
-            <div className="mb-3">
-              <GlobalSearch />
-            </div>
-            <nav className="space-y-4">
-              {navGroups.map((group) => (
-                <div key={group.group}>
-                  <p className="px-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                    {group.group}
+            <button
+              type="button"
+              onClick={() => setAvatarMenuOpen((v) => !v)}
+              className={`flex items-center gap-2.5 rounded-xl border border-[#DCDAD3] bg-[#FAFAF7] p-1 shadow-[0_1px_2px_rgba(0,0,0,0.04)] hover:border-[#3A6B4C] transition-colors duration-150 ${
+                railExpanded ? "pr-3 w-full" : ""
+              }`}
+              aria-label="Account Menu"
+            >
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#3A6B4C] text-xs font-semibold text-white">
+                {profile?.user?.name?.charAt(0)?.toUpperCase() || "E"}
+              </div>
+              {railExpanded && (
+                <div className="min-w-0 text-left">
+                  <p className="truncate text-xs font-medium text-[#1A1B19]">
+                    {profile?.user?.name || "Merchant"}
                   </p>
-                  <div className="mt-1 space-y-1">
-                    {group.items.map((item) => (
-                      <Link
-                        key={item.href}
-                        href={item.href}
-                        onClick={() => setMobileMenuOpen(false)}
-                        className="flex items-center justify-between rounded-lg px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                      >
-                        <div className="flex items-center gap-2.5">
-                          <item.icon className="h-4 w-4 text-slate-400" />
-                          <span>{item.label}</span>
-                        </div>
-                        {item.badge && (
-                          <span className="rounded bg-blue-50 px-1.5 py-0.5 text-[9px] font-bold text-blue-700">
-                            {item.badge}
-                          </span>
-                        )}
-                      </Link>
-                    ))}
+                  <p className="truncate text-[11px] text-[#757771]">
+                    {profile?.tenant?.role || "OWNER"}
+                  </p>
+                </div>
+              )}
+            </button>
+
+            {/* User Profile Popover */}
+            {avatarMenuOpen && (
+              <div className="absolute bottom-12 left-0 z-50 w-64 rounded-2xl border border-[#E3E1DC] bg-[#FAFAF7] p-4 shadow-xl animate-in fade-in slide-in-from-bottom-2 duration-150">
+                <div className="flex items-center gap-3 pb-3 border-b border-[#ECEAE4]">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#3A6B4C] text-sm font-semibold text-white">
+                    {profile?.user?.name?.charAt(0)?.toUpperCase() || "E"}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="truncate text-xs font-semibold text-[#1A1B19]">
+                      {profile?.user?.name || "My Shop"}
+                    </p>
+                    <p className="truncate text-[11px] text-[#757771]">
+                      {profile?.user?.email || ""}
+                    </p>
+                    <span className="mt-1 inline-flex items-center rounded-md bg-[#E5F0E5] px-2 py-0.5 text-[10px] font-medium text-[#2F6644]">
+                      {profile?.tenant?.name || "My Shop"} · {profile?.tenant?.role || "OWNER"}
+                    </span>
                   </div>
                 </div>
-              ))}
-              <div className="border-t border-slate-100 pt-2">
-                <button
-                  onClick={handleLogout}
-                  className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50"
-                >
-                  <LogOut className="h-4 w-4" />
-                  {t("navigation.signOut")}
-                </button>
+
+                <div className="py-2 space-y-1">
+                  <Link
+                    href="/settings"
+                    onClick={() => setAvatarMenuOpen(false)}
+                    className="flex items-center gap-2.5 rounded-lg px-2.5 h-8 text-xs font-medium text-[#1A1B19] hover:bg-[#EFECE6] transition-colors duration-150"
+                  >
+                    <Settings className="h-4 w-4 text-[#757771]" strokeWidth={1.6} />
+                    <span>{t("navigation.settings")}</span>
+                  </Link>
+                  <Link
+                    href="/assistant"
+                    onClick={() => setAvatarMenuOpen(false)}
+                    className="flex items-center gap-2.5 rounded-lg px-2.5 h-8 text-xs font-medium text-[#1A1B19] hover:bg-[#EFECE6] transition-colors duration-150"
+                  >
+                    <Bot className="h-4 w-4 text-[#3A6B4C]" strokeWidth={1.6} />
+                    <span>{t("navigation.assistant")}</span>
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAvatarMenuOpen(false);
+                      replayIntro();
+                    }}
+                    className="flex w-full items-center gap-2.5 rounded-lg px-2.5 h-8 text-xs font-medium text-[#1A1B19] hover:bg-[#EFECE6] transition-colors duration-150"
+                  >
+                    <RotateCcw className="h-4 w-4 text-[#3A6B4C]" strokeWidth={1.6} />
+                    <span>Replay Login Intro</span>
+                  </button>
+                  <div className="flex items-center justify-between rounded-lg px-2.5 h-8 text-xs font-medium text-[#1A1B19]">
+                    <span>Tilted cards</span>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={tiltedCards}
+                      onClick={() => setTiltedCards(!tiltedCards)}
+                      className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-150 ${
+                        tiltedCards ? "bg-[#3A6B4C]" : "bg-[#D4D1C9]"
+                      }`}
+                    >
+                      <span
+                        className={`pointer-events-none inline-block h-4 w-4 rounded-full bg-white shadow-sm transform transition-transform duration-150 ${
+                          tiltedCards ? "translate-x-4" : "translate-x-0"
+                        }`}
+                      />
+                    </button>
+                  </div>
+                </div>
+
+                <div className="pt-2 border-t border-[#ECEAE4]">
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="flex w-full items-center gap-2 rounded-lg px-2.5 h-8 text-xs font-medium text-rose-700 hover:bg-rose-50 transition-colors duration-150"
+                  >
+                    <LogOut className="h-4 w-4" strokeWidth={1.6} />
+                    <span>{t("navigation.signOut")}</span>
+                  </button>
+                </div>
               </div>
-            </nav>
+            )}
           </div>
-        )}
+        </aside>
 
-        {/* Child Pages wrapped with global SWR client caching */}
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
-          <SWRConfig value={defaultSWRConfig}>
-            {children}
-          </SWRConfig>
-        </main>
+        {/* Main Content Workspace */}
+        <div className="flex flex-1 flex-col overflow-hidden">
+          {/* Top Header Bar */}
+          <header className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6 lg:px-8">
+            <div className="flex items-center gap-3 min-w-0">
+              <button
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                className="rounded-lg bg-[#FAFAF7] p-2 text-[#1A1B19] border border-[#E3E1DC] shadow-[0_1px_2px_rgba(0,0,0,0.04)] hover:bg-[#EAE8E3] md:hidden"
+                aria-label="Toggle Menu"
+              >
+                {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+              </button>
+
+              <div className="md:hidden">
+                <ElvoraLogo size="sm" />
+              </div>
+
+              <div className="hidden sm:block min-w-0">
+                <h2 className="truncate text-lg sm:text-xl font-medium tracking-tight text-[#1A1B19]">
+                  {isHomeDashboard
+                    ? profile?.tenant?.name || t("dashboard.title")
+                    : currentRouteItem?.label || t("navigation.dashboard")}
+                </h2>
+                <p className="text-xs text-[#757771] truncate">
+                  {isHomeDashboard
+                    ? `${profile?.user?.name ? `${profile.user.name} · ` : ""}${t("dashboard.subtitle")}`
+                    : `${profile?.tenant?.name || "Elvora"} · ${profile?.tenant?.role || "OWNER"}`}
+                </p>
+              </div>
+            </div>
+
+            {/* Right Global Actions */}
+            <div className="flex items-center gap-2">
+              <div className="hidden md:block">
+                <GlobalSearch />
+              </div>
+
+              <LanguageSelector variant="header" />
+
+              <Link
+                href="/assistant"
+                title={t("navigation.assistant")}
+                className="hidden sm:inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#DCDAD3] bg-[#FAFAF7] text-[#4D4F4A] shadow-[0_1px_2px_rgba(24,24,22,0.04)] hover:bg-[#EFECE6] hover:text-[#1A1B19] transition-colors duration-150"
+              >
+                <Bot className="h-4 w-4" strokeWidth={1.65} />
+              </Link>
+
+              <Link
+                href="/invoices"
+                title="Alerts & Bills"
+                className="hidden sm:inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#DCDAD3] bg-[#FAFAF7] text-[#4D4F4A] shadow-[0_1px_2px_rgba(24,24,22,0.04)] hover:bg-[#EFECE6] hover:text-[#1A1B19] transition-colors duration-150"
+              >
+                <Bell className="h-4 w-4" strokeWidth={1.65} />
+              </Link>
+
+              <Link
+                href="/pos"
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#1D1D1D] px-3.5 text-xs font-medium text-white shadow-[0_1px_2px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.12)] hover:bg-[#3A6B4C] active:scale-[0.98] transition-[background-color,transform] duration-150"
+              >
+                <Receipt className="h-4 w-4" strokeWidth={1.65} />
+                <span>{t("navigation.newBillShortcut")}</span>
+              </Link>
+            </div>
+          </header>
+
+          {/* Mobile Dropdown Menu */}
+          {mobileMenuOpen && (
+            <div className="mx-4 mb-3 rounded-2xl border border-[#E3E1DC] bg-[#FAFAF7] p-4 shadow-lg md:hidden max-h-[82vh] overflow-y-auto">
+              <div className="mb-3">
+                <GlobalSearch />
+              </div>
+              <nav className="space-y-4">
+                {navGroups.map((group) => (
+                  <div key={group.group}>
+                    <p className="px-2 text-xs font-medium text-[#757771]">
+                      {group.group}
+                    </p>
+                    <div className="mt-1 space-y-1">
+                      {group.items.map((item) => {
+                        const active =
+                          pathname === item.href ||
+                          (item.href !== "/dashboard" && pathname.startsWith(item.href));
+                        return (
+                          <Link
+                            key={item.href}
+                            href={item.href}
+                            onClick={() => setMobileMenuOpen(false)}
+                            className={`flex items-center gap-2.5 rounded-lg px-2.5 h-9 text-xs font-medium transition-colors duration-150 ${
+                              active
+                                ? "bg-[#1D1D1D] text-white"
+                                : "text-[#4D4F4A] hover:bg-[#EFECE6]"
+                            }`}
+                          >
+                            <item.icon
+                              className={`h-4 w-4 ${active ? "text-white" : "text-[#757771]"}`}
+                              strokeWidth={1.65}
+                            />
+                            <span>{item.label}</span>
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
+                <div className="border-t border-[#ECEAE4] pt-2">
+                  <button
+                    onClick={handleLogout}
+                    className="flex w-full items-center gap-2 rounded-lg px-2.5 h-9 text-xs font-medium text-rose-700 hover:bg-rose-50"
+                  >
+                    <LogOut className="h-4 w-4" strokeWidth={1.65} />
+                    {t("navigation.signOut")}
+                  </button>
+                </div>
+              </nav>
+            </div>
+          )}
+
+          {/* Child Pages wrapped with global SWR client caching + Unblur Page Reveal */}
+          <main className="flex-1 overflow-y-auto px-4 pb-8 pt-1 sm:px-6 lg:px-8">
+            <SWRConfig value={defaultSWRConfig}>
+              <div key={`${pathname}-${revealWaveKey}`} className="elvora-reveal">
+                {children}
+              </div>
+            </SWRConfig>
+          </main>
+        </div>
       </div>
-
     </div>
+  );
+}
+
+export default function DashboardLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <UiPreferencesProvider>
+      <DashboardShell>{children}</DashboardShell>
+    </UiPreferencesProvider>
   );
 }

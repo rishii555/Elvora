@@ -109,7 +109,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
   const relatedPosts = BLOG_POSTS.filter((p) => p.slug !== post.slug).slice(0, 3);
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F8FAFC] text-[#475569]">
+    <div className="flex min-h-screen flex-col bg-[#EBE9E5] text-[#5B5D57]">
       <JsonLd
         data={[
           articleSchema,
@@ -123,60 +123,60 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
       <main className="flex-1">
         {/* Breadcrumb Navigation */}
         <div className="mx-auto max-w-4xl px-4 pt-6 sm:px-6">
-          <nav className="flex items-center gap-2 text-xs text-slate-500 font-medium">
-            <Link href="/" className="hover:text-blue-600 transition">Home</Link>
+          <nav className="flex items-center gap-2 text-xs text-[#757771] font-medium">
+            <Link href="/" className="hover:text-[#3A6B4C] transition-colors">Home</Link>
             <span>/</span>
-            <Link href="/blog" className="hover:text-blue-600 transition">Guides</Link>
+            <Link href="/blog" className="hover:text-[#3A6B4C] transition-colors">Guides</Link>
             <span>/</span>
-            <span className="text-slate-900 font-semibold truncate max-w-xs">{post.title}</span>
+            <span className="text-[#1A1B19] font-semibold truncate max-w-xs">{post.title}</span>
           </nav>
         </div>
 
         {/* Article Header */}
         <article className="mx-auto max-w-4xl px-4 pt-8 pb-16 sm:px-6">
           <div className="space-y-4">
-            <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-slate-500">
-              <span className="rounded bg-blue-50 text-blue-700 px-2.5 py-1 border border-blue-100">
+            <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-[#757771]">
+              <span className="rounded bg-[#EBF2ED] text-[#3A6B4C] px-2.5 py-1 border border-[#D4E2D8]">
                 {post.category}
               </span>
               <span className="flex items-center gap-1">
-                <Clock className="h-3.5 w-3.5 text-slate-400" />
+                <Clock className="h-3.5 w-3.5 text-[#8E908A]" />
                 {post.readTime}
               </span>
               <span className="flex items-center gap-1">
-                <Calendar className="h-3.5 w-3.5 text-slate-400" />
+                <Calendar className="h-3.5 w-3.5 text-[#8E908A]" />
                 Updated {new Date(post.updatedAt).toLocaleDateString("en-IN", { month: "short", day: "numeric", year: "numeric" })}
               </span>
             </div>
 
-            <h1 className="text-2xl font-extrabold tracking-tight text-[#111827] sm:text-4xl lg:text-5xl leading-tight">
+            <h1 className="text-2xl font-semibold tracking-tight text-[#1A1B19] sm:text-4xl lg:text-5xl leading-tight">
               {post.title}
             </h1>
 
             {/* Author Byline */}
-            <div className="flex items-center gap-3 pt-2 pb-6 border-b border-slate-200">
-              <div className="h-9 w-9 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-xs">
+            <div className="flex items-center gap-3 pt-2 pb-6 border-b border-[#E3E1DC]">
+              <div className="h-9 w-9 rounded-full bg-[#EBF2ED] text-[#3A6B4C] flex items-center justify-center font-bold text-xs">
                 <User className="h-4 w-4" />
               </div>
               <div className="text-xs">
-                <p className="font-bold text-slate-900">{post.author.name}</p>
-                <p className="text-slate-500">{post.author.role}</p>
+                <p className="font-bold text-[#1A1B19]">{post.author.name}</p>
+                <p className="text-[#757771]">{post.author.role}</p>
               </div>
             </div>
           </div>
 
           {/* Key Takeaways Card */}
-          <div className="my-8 rounded-xl border border-blue-200 bg-blue-50/60 p-6 space-y-3">
-            <h2 className="text-xs font-extrabold uppercase tracking-wider text-blue-900">
+          <div className="my-8 rounded-xl border border-[#D4E2D8] bg-[#EBF2ED] p-6 space-y-3">
+            <h2 className="text-xs font-semibold text-[#182C1E]">
               Executive Summary & Key Takeaways
             </h2>
-            <p className="text-xs sm:text-sm text-blue-950 leading-relaxed font-medium">
+            <p className="text-xs sm:text-sm text-[#182C1E] leading-relaxed font-medium">
               {post.summary}
             </p>
-            <ul className="space-y-2 pt-2 border-t border-blue-200/80 text-xs sm:text-sm text-blue-900">
+            <ul className="space-y-2 pt-2 border-t border-[#D4E2D8] text-xs sm:text-sm text-[#182C1E]">
               {post.keyTakeaways.map((takeaway, i) => (
                 <li key={i} className="flex items-start gap-2">
-                  <CheckCircle2 className="h-4 w-4 text-blue-600 shrink-0 mt-0.5" />
+                  <CheckCircle2 className="h-4 w-4 text-[#3A6B4C] shrink-0 mt-0.5" />
                   <span>{takeaway}</span>
                 </li>
               ))}
@@ -184,10 +184,10 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
           </div>
 
           {/* Article Main Content */}
-          <div className="space-y-8 text-sm sm:text-base text-slate-700 leading-relaxed">
+          <div className="space-y-8 text-sm sm:text-base text-[#4D4F4A] leading-relaxed">
             {post.sections.map((sec, idx) => (
               <section key={idx} className="space-y-3">
-                <h2 className="text-xl font-bold text-slate-900 pt-2">
+                <h2 className="text-xl font-bold text-[#1A1B19] pt-2">
                   {sec.heading}
                 </h2>
                 {sec.paragraphs.map((p, pIdx) => (
@@ -196,7 +196,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                   </p>
                 ))}
                 {sec.bullets && (
-                  <ul className="space-y-2 pl-5 list-disc text-slate-700 pt-1">
+                  <ul className="space-y-2 pl-5 list-disc text-[#4D4F4A] pt-1">
                     {sec.bullets.map((b, bIdx) => (
                       <li key={bIdx} className="leading-relaxed">
                         {b}
@@ -210,16 +210,16 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
 
           {/* Article Specific FAQs */}
           {post.faqs.length > 0 && (
-            <div className="mt-12 pt-8 border-t border-slate-200 space-y-4">
-              <h2 className="text-xl font-bold text-slate-900">Frequently Asked Questions</h2>
+            <div className="mt-12 pt-8 border-t border-[#E3E1DC] space-y-4">
+              <h2 className="text-xl font-bold text-[#1A1B19]">Frequently Asked Questions</h2>
               <div className="space-y-3">
                 {post.faqs.map((faq) => (
-                  <div key={faq.q} className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs">
-                    <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                      <HelpCircle className="h-4 w-4 text-blue-600 shrink-0" />
+                  <div key={faq.q} className="rounded-xl border border-[#E3E1DC] bg-white p-5">
+                    <h3 className="text-sm font-bold text-[#1A1B19] flex items-center gap-2">
+                      <HelpCircle className="h-4 w-4 text-[#3A6B4C] shrink-0" />
                       {faq.q}
                     </h3>
-                    <p className="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed pl-6">
+                    <p className="mt-2 text-xs sm:text-sm text-[#5B5D57] leading-relaxed pl-6">
                       {faq.a}
                     </p>
                   </div>
@@ -229,7 +229,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
           )}
 
           {/* In-Article Promotion CTA */}
-          <div className="mt-12 p-6 sm:p-8 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-700 text-white space-y-3">
+          <div className="mt-12 p-6 sm:p-8 rounded-xl bg-[#182C1E] text-white space-y-3">
             <h3 className="text-lg font-bold">Streamline Your Indian Store with Elvora</h3>
             <p className="text-xs sm:text-sm text-blue-100 leading-relaxed">
               Experience keyboard-first counter billing, precision decimal GST compliance, and real-time stock audit in a unified multi-tenant SaaS.
@@ -237,7 +237,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
             <div className="pt-2">
               <Link
                 href="/register"
-                className="inline-flex items-center gap-2 rounded-lg bg-white px-5 py-2.5 text-xs sm:text-sm font-bold text-blue-700 shadow-sm hover:bg-blue-50 transition"
+                className="inline-flex items-center gap-2 rounded-lg bg-white px-5 py-2.5 text-xs sm:text-sm font-bold text-[#3A6B4C] shadow-sm hover:bg-[#EBF2ED] transition-colors"
               >
                 Get Started Today <ArrowRight className="h-4 w-4" />
               </Link>
@@ -245,22 +245,22 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
           </div>
 
           {/* Related Articles */}
-          <div className="mt-16 pt-8 border-t border-slate-200 space-y-6">
-            <h2 className="text-lg font-bold text-slate-900">Related Business Guides</h2>
+          <div className="mt-16 pt-8 border-t border-[#E3E1DC] space-y-6">
+            <h2 className="text-lg font-bold text-[#1A1B19]">Related Business Guides</h2>
             <div className="grid gap-4 sm:grid-cols-3">
               {relatedPosts.map((rel) => (
-                <div key={rel.slug} className="rounded-xl border border-slate-200 bg-white p-4 hover:border-blue-300 transition-colors flex flex-col justify-between">
+                <div key={rel.slug} className="rounded-xl border border-[#E3E1DC] bg-white p-4 hover:border-blue-300 transition-colors flex flex-col justify-between">
                   <div>
-                    <span className="text-[10px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded">
+                    <span className="text-[10px] font-bold text-[#3A6B4C] bg-[#EBF2ED] px-2 py-0.5 rounded">
                       {rel.category}
                     </span>
-                    <h3 className="mt-2 text-xs font-bold text-slate-900 hover:text-blue-600 transition">
+                    <h3 className="mt-2 text-xs font-bold text-[#1A1B19] hover:text-[#3A6B4C] transition-colors">
                       <Link href={`/blog/${rel.slug}`}>{rel.title}</Link>
                     </h3>
                   </div>
                   <Link
                     href={`/blog/${rel.slug}`}
-                    className="mt-3 text-[11px] font-bold text-blue-600 hover:text-blue-700 inline-flex items-center gap-1"
+                    className="mt-3 text-[11px] font-bold text-[#3A6B4C] hover:text-[#3A6B4C] inline-flex items-center gap-1"
                   >
                     Read <ArrowRight className="h-3 w-3" />
                   </Link>

@@ -17,17 +17,17 @@ export const metadata: Metadata = {
 
 export default function PrivacyPolicyPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-[#F8FAFC]">
+    <div className="flex min-h-screen flex-col bg-[#EBE9E5]">
       <PublicHeader />
 
       <main className="flex-1 py-12 px-4 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-4xl bg-white p-8 sm:p-12 rounded-xl border border-slate-200 shadow-sm space-y-8">
+        <div className="mx-auto max-w-4xl bg-[#FAFAF7] p-8 sm:p-12 rounded-xl border border-[#E3E1DC] shadow-sm space-y-8">
           {/* Navigation */}
-          <div className="flex items-center justify-between border-b border-slate-100 pb-6">
-            <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">Privacy Policy</h1>
+          <div className="flex items-center justify-between border-b border-[#ECEAE4] pb-6">
+            <h1 className="text-2xl font-semibold text-[#1A1B19] tracking-tight">Privacy Policy</h1>
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900"
+              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#5B5D57] hover:text-[#1A1B19]"
             >
               <ArrowLeft className="h-4 w-4" /> Back to Home
             </Link>
@@ -45,13 +45,13 @@ export default function PrivacyPolicyPage() {
         </div>
 
         <div className="space-y-4">
-          <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">Privacy Policy</h1>
-          <p className="text-xs text-slate-400">Effective Date: October 29, 2026 | Version 1.0 (Commercial Pre-Launch)</p>
+          <h1 className="text-3xl font-semibold text-[#1A1B19] tracking-tight">Privacy Policy</h1>
+          <p className="text-xs text-[#8E908A]">Effective Date: October 29, 2026 | Version 1.0 (Commercial Pre-Launch)</p>
         </div>
 
-        <div className="space-y-6 text-xs sm:text-sm text-slate-700 leading-relaxed divide-y divide-slate-100">
+        <div className="space-y-6 text-xs sm:text-sm text-[#4D4F4A] leading-relaxed divide-y divide-[#ECEAE4]">
           <section className="pt-4 space-y-2">
-            <h2 className="text-base font-bold text-slate-900">1. Information We Collect</h2>
+            <h2 className="text-base font-bold text-[#1A1B19]">1. Information We Collect</h2>
             <p>
               When you register and use Elvora (the &ldquo;Service&rdquo;), we collect business and contact information to establish your multi-tenant workspace:
             </p>
@@ -64,7 +64,7 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <section className="pt-6 space-y-2">
-            <h2 className="text-base font-bold text-slate-900">2. How We Use and Protect Your Data</h2>
+            <h2 className="text-base font-bold text-[#1A1B19]">2. How We Use and Protect Your Data</h2>
             <p>
               Your business and transactional data is utilized exclusively to provide SaaS billing, inventory management, double-entry ledger bookkeeping, and statutory GST return summaries.
             </p>
@@ -76,14 +76,14 @@ export default function PrivacyPolicyPage() {
           </section>
 
           <section className="pt-6 space-y-2">
-            <h2 className="text-base font-bold text-slate-900">3. Data Retention and Subscription Expiry</h2>
+            <h2 className="text-base font-bold text-[#1A1B19]">3. Data Retention and Subscription Expiry</h2>
             <p>
               In the event your commercial subscription expires, <strong>your historical business records remain fully preserved and protected</strong>. You retain full read-only access to view and export historical invoices, customer balances, and tax reports. New billings or product creation can be resumed upon subscription renewal.
             </p>
           </section>
 
           <section className="pt-6 space-y-2">
-            <h2 className="text-base font-bold text-slate-900">4. Contact & Grievance Officer</h2>
+            <h2 className="text-base font-bold text-[#1A1B19]">4. Contact & Grievance Officer</h2>
             <p>
               For privacy queries, data export requests, or support inquiries, contact our platform security team at:
               <br />

@@ -58,7 +58,7 @@ export default function AboutPage() {
   ];
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F8FAFC] text-[#475569]">
+    <div className="flex min-h-screen flex-col bg-[#EBE9E5] text-[#5B5D57]">
       <JsonLd data={[getBreadcrumbSchema(breadcrumbs), getOrganizationSchema()]} />
 
       <PublicHeader />
@@ -66,46 +66,46 @@ export default function AboutPage() {
       <main className="flex-1">
         {/* Breadcrumb Navigation */}
         <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
-          <nav className="flex items-center gap-2 text-xs text-slate-500 font-medium">
-            <Link href="/" className="hover:text-blue-600 transition">Home</Link>
+          <nav className="flex items-center gap-2 text-xs text-[#757771] font-medium">
+            <Link href="/" className="hover:text-[#3A6B4C] transition-colors">Home</Link>
             <span>/</span>
-            <span className="text-slate-800 font-semibold">About Us</span>
+            <span className="text-[#1A1B19] font-semibold">About Us</span>
           </nav>
         </div>
 
         {/* Hero Section */}
         <section className="relative overflow-hidden px-4 pt-10 pb-16 sm:px-6 lg:pt-16 lg:pb-20">
           <div className="mx-auto max-w-4xl text-center">
-            <h1 className="text-3xl font-bold tracking-tight text-[#111827] sm:text-4xl lg:text-5xl leading-tight">
+            <h1 className="text-3xl font-bold tracking-tight text-[#1A1B19] sm:text-4xl lg:text-5xl leading-tight">
               Simpler Business. <br />
-              <span className="text-[#2563EB]">Smarter Growth.</span>
+              <span className="text-[#3A6B4C]">Smarter Growth.</span>
             </h1>
 
-            <p className="mx-auto mt-5 max-w-2xl text-base sm:text-lg text-slate-600 leading-relaxed">
+            <p className="mx-auto mt-5 max-w-2xl text-base sm:text-lg text-[#5B5D57] leading-relaxed">
               We started Elvora to solve a fundamental problem in small business commerce: businesses were forced to juggle disconnected offline billing tools, paper registers, and clunky legacy software.
             </p>
           </div>
         </section>
 
         {/* Our Mission & Story */}
-        <section className="bg-white py-16 border-t border-[#E2E8F0]">
+        <section className="bg-[#FAFAF7] py-16 border-t border-[#E3E1DC]">
           <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 space-y-12">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
               <div>
-                <h2 className="text-2xl font-bold text-[#111827]">
+                <h2 className="text-2xl font-bold text-[#1A1B19]">
                   The Mission: Modernize Everyday Commerce
                 </h2>
-                <p className="mt-4 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                <p className="mt-4 text-xs sm:text-sm text-[#5B5D57] leading-relaxed">
                   Independent retail stores, wholesalers, and growing distributors form the backbone of the economy. Yet, most still struggle with software designed two decades ago — desktop programs with complex installations, no cloud backup, and zero mobile accessibility.
                 </p>
-                <p className="mt-3 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                <p className="mt-3 text-xs sm:text-sm text-[#5B5D57] leading-relaxed">
                   Elvora replaces fragmented tools with a unified, browser-accessible cloud suite. Whether a cashier is billing on a counter PC or a business owner is reviewing sales on a smartphone, everything operates from a single real-time database.
                 </p>
               </div>
 
-              <div className="rounded-xl border border-[#E2E8F0] bg-slate-50 p-6 space-y-4">
-                <h3 className="text-sm font-bold text-[#111827]">Our Modern Engineering Stack</h3>
-                <ul className="space-y-2 text-xs text-slate-600">
+              <div className="rounded-xl border border-[#E3E1DC] bg-[#F3F1EC] p-6 space-y-4">
+                <h3 className="text-sm font-bold text-[#1A1B19]">Our Modern Engineering Stack</h3>
+                <ul className="space-y-2 text-xs text-[#5B5D57]">
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="h-4 w-4 text-emerald-600" />
                     <span>Next.js 15 & React Server Components for sub-second page loads</span>
@@ -129,9 +129,9 @@ export default function AboutPage() {
         </section>
 
         {/* Core Principles */}
-        <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 border-t border-[#E2E8F0]">
+        <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 border-t border-[#E3E1DC]">
           <div className="text-center mb-12">
-            <h2 className="text-2xl font-bold text-[#111827] sm:text-3xl">
+            <h2 className="text-2xl font-bold text-[#1A1B19] sm:text-3xl">
               Our Core Principles
             </h2>
             <p className="mt-2 text-sm text-[#64748B]">
@@ -145,14 +145,14 @@ export default function AboutPage() {
               return (
                 <div
                   key={val.title}
-                  className="rounded-xl border border-[#E2E8F0] bg-white p-6 shadow-xs flex flex-col justify-between"
+                  className="rounded-xl border border-[#E3E1DC] bg-white p-6 flex flex-col justify-between"
                 >
                   <div>
-                    <div className="h-10 w-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center mb-4">
+                    <div className="h-10 w-10 rounded-lg bg-[#EBF2ED] text-[#3A6B4C] flex items-center justify-center mb-4">
                       <Icon className="h-5 w-5" />
                     </div>
-                    <h3 className="text-base font-bold text-[#111827]">{val.title}</h3>
-                    <p className="mt-2 text-xs text-slate-600 leading-relaxed">{val.description}</p>
+                    <h3 className="text-base font-bold text-[#1A1B19]">{val.title}</h3>
+                    <p className="mt-2 text-xs text-[#5B5D57] leading-relaxed">{val.description}</p>
                   </div>
                 </div>
               );
@@ -163,20 +163,20 @@ export default function AboutPage() {
         {/* Bottom CTA */}
         <section className="bg-slate-900 text-white py-14 px-4 text-center">
           <div className="max-w-3xl mx-auto space-y-4">
-            <h2 className="text-2xl sm:text-3xl font-extrabold">Build a Smarter Business with Elvora</h2>
+            <h2 className="text-2xl sm:text-3xl font-semibold">Build a Smarter Business with Elvora</h2>
             <p className="text-sm text-slate-300 max-w-xl mx-auto">
               Join forward-thinking businesses streamlining counter billing, stock audits, and tax compliance.
             </p>
             <div className="pt-2 flex justify-center gap-4">
               <Link
                 href="/register"
-                className="rounded-lg bg-blue-600 px-6 py-3 text-xs sm:text-sm font-bold text-white shadow-sm hover:bg-blue-500 transition"
+                className="rounded-lg bg-[#1D1D1D] px-6 py-3 text-xs sm:text-sm font-bold text-white shadow-sm hover:bg-blue-500 transition-colors"
               >
                 Get Started Today
               </Link>
               <Link
                 href="/contact"
-                className="rounded-lg border border-slate-700 bg-slate-800 px-6 py-3 text-xs sm:text-sm font-bold text-slate-200 hover:bg-slate-700 transition"
+                className="rounded-lg border border-slate-700 bg-slate-800 px-6 py-3 text-xs sm:text-sm font-bold text-slate-200 hover:bg-slate-700 transition-colors"
               >
                 Contact Our Team
               </Link>

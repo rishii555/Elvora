@@ -116,44 +116,44 @@ export default function UniversalCustomersPage() {
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Clients & Customers</h1>
-          <p className="text-xs sm:text-sm text-slate-500">
+          <h1 className="text-2xl font-bold text-[#1A1B19]">Clients & Customers</h1>
+          <p className="text-xs sm:text-sm text-[#757771]">
             Client directories, corporate credit accounts (Khata), and receivables management
           </p>
         </div>
-        <Button onClick={() => setIsAddModalOpen(true)} className="bg-blue-600 hover:bg-blue-700 font-bold">
-          <Plus className="h-4 w-4 mr-1" /> Add Client Account
+        <Button onClick={() => setIsAddModalOpen(true)} className="bg-[#3A6B4C] hover:bg-[#2E553D] font-bold">
+          <Plus className="h-4 w-4 mr-1"/> Add Client Account
         </Button>
       </div>
 
       {/* KPI Cards */}
       <div className="grid gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-          <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Client Directory</span>
-          <p className="mt-2 text-xl font-bold text-slate-900">{customers.length} accounts</p>
-          <span className="text-xs text-slate-400">Corporate, wholesale & retail buyers</span>
+        <div className="rounded-3xl border border-[#E3E1DC] bg-[#FAFAF7] p-4">
+          <span className="text-xs font-semibold text-[#757771]">Total Client Directory</span>
+          <p className="mt-2 text-xl font-bold text-[#1A1B19]">{customers.length} accounts</p>
+          <span className="text-xs text-[#8E908A]">Corporate, wholesale & retail buyers</span>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-          <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Pending Receivables</span>
+        <div className="rounded-3xl border border-[#E3E1DC] bg-[#FAFAF7] p-4">
+          <span className="text-xs font-semibold text-[#757771]">Total Pending Receivables</span>
           <p className="mt-2 text-xl font-bold text-rose-600">{formatINR(totalOutstanding)}</p>
-          <span className="text-xs text-slate-400">Outstanding on credit terms</span>
+          <span className="text-xs text-[#8E908A]">Outstanding on credit terms</span>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-          <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Active Credit Accounts</span>
-          <p className="mt-2 text-xl font-bold text-slate-900">{activeCreditParties} parties</p>
-          <span className="text-xs text-slate-400">Awaiting payment settlement</span>
+        <div className="rounded-3xl border border-[#E3E1DC] bg-[#FAFAF7] p-4">
+          <span className="text-xs font-semibold text-[#757771]">Active Credit Accounts</span>
+          <p className="mt-2 text-xl font-bold text-[#1A1B19]">{activeCreditParties} parties</p>
+          <span className="text-xs text-[#8E908A]">Awaiting payment settlement</span>
         </div>
       </div>
 
       {/* Search Bar */}
       <div className="relative">
-        <Search className="absolute left-3.5 top-3.5 h-4 w-4 text-slate-400" />
+        <Search className="absolute left-3.5 top-3.5 h-4 w-4 text-[#8E908A]"/>
         <input
           type="text"
           placeholder="Search by client name, company, phone, or GSTIN..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          className="w-full rounded-xl border border-slate-200 bg-white pl-10 pr-4 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+          className="w-full rounded-2xl border border-[#E3E1DC] bg-[#FAFAF7] pl-10 pr-4 py-2.5 text-sm focus:border-[#3A6B4C] focus:outline-none focus:ring-2 focus:ring-[#3A6B4C]/20"
         />
       </div>
 
@@ -181,14 +181,14 @@ export default function UniversalCustomersPage() {
               <TableRow>
                 <TableCell colSpan={6} className="py-12 text-center">
                   <div className="flex flex-col items-center justify-center">
-                    <Users className="h-10 w-10 text-slate-300 mb-2" />
-                    <p className="text-sm font-semibold text-slate-700">No Customers Found</p>
-                    <p className="text-xs text-slate-400 mt-1 mb-4">
+                    <Users className="h-10 w-10 text-[#C5C3BC] mb-2"/>
+                    <p className="text-sm font-semibold text-[#4D4F4A]">No Customers Found</p>
+                    <p className="text-xs text-[#8E908A] mt-1 mb-4">
                       {searchTerm ? "No customers match your search criteria." : "You haven't added any customer accounts yet."}
                     </p>
                     {!searchTerm && (
-                      <Button size="sm" onClick={() => setIsAddModalOpen(true)} className="bg-blue-600 hover:bg-blue-700">
-                        <Plus className="h-3.5 w-3.5 mr-1" /> Add Your First Client
+                      <Button size="sm" onClick={() => setIsAddModalOpen(true)} className="bg-[#3A6B4C] hover:bg-[#2E553D]">
+                        <Plus className="h-3.5 w-3.5 mr-1"/> Add Your First Client
                       </Button>
                     )}
                   </div>
@@ -198,22 +198,22 @@ export default function UniversalCustomersPage() {
               filtered.map((c) => (
                 <TableRow key={c.id}>
                   <TableCell>
-                    <p className="font-semibold text-slate-900">{c.name}</p>
-                    <p className="text-xs text-slate-400">{c.companyName || "Direct Individual"}</p>
+                    <p className="font-semibold text-[#1A1B19]">{c.name}</p>
+                    <p className="text-xs text-[#8E908A]">{c.companyName ||"Direct Individual"}</p>
                   </TableCell>
                   <TableCell>
-                    <p className="text-xs font-medium text-slate-700">{c.phone}</p>
-                    <span className="text-[11px] text-slate-400">{c.address || `State Code: ${c.stateCode}`}</span>
+                    <p className="text-xs font-medium text-[#4D4F4A]">{c.phone}</p>
+                    <span className="text-[11px] text-[#8E908A]">{c.address ||`State Code: ${c.stateCode}`}</span>
                   </TableCell>
                   <TableCell>
                     <Badge variant={c.gstin ? "info" : "default"} size="sm">
                       {c.gstin ? "B2B GST" : "Retail / B2C"}
                     </Badge>
-                    <p className="font-mono text-[11px] text-slate-500 mt-0.5">
+                    <p className="font-mono text-[11px] text-[#757771] mt-0.5">
                       {c.gstin || "Unregistered"}
                     </p>
                   </TableCell>
-                  <TableCell className="text-right text-xs font-medium text-slate-500">
+                  <TableCell className="text-right text-xs font-medium text-[#757771]">
                     {formatINR(c.creditLimit)}
                   </TableCell>
                   <TableCell className="text-right">
@@ -229,7 +229,7 @@ export default function UniversalCustomersPage() {
                       size="sm"
                       onClick={() => setSelectedCustomer(c)}
                     >
-                      <Eye className="h-3.5 w-3.5 mr-1" /> Ledger
+                      <Eye className="h-3.5 w-3.5 mr-1"/> Ledger
                     </Button>
                   </TableCell>
                 </TableRow>
@@ -306,11 +306,11 @@ export default function UniversalCustomersPage() {
             onChange={(e) => setNewCustomer({ ...newCustomer, address: e.target.value })}
           />
 
-          <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
+          <div className="flex justify-end gap-2 pt-3 border-t border-[#ECEAE4]">
             <Button type="button" variant="outline" onClick={() => setIsAddModalOpen(false)}>
               Cancel
             </Button>
-            <Button type="submit" className="bg-blue-600 hover:bg-blue-700" disabled={isSaving}>
+            <Button type="submit" className="bg-[#3A6B4C] hover:bg-[#2E553D]" disabled={isSaving}>
               {isSaving ? "Saving..." : "Save Client Profile"}
             </Button>
           </div>
@@ -327,9 +327,9 @@ export default function UniversalCustomersPage() {
           maxWidth="xl"
         >
           <div className="space-y-4 text-xs sm:text-sm">
-            <div className="rounded-xl bg-slate-50 p-4 border border-slate-200 flex justify-between items-center">
+            <div className="rounded-xl bg-[#F3F1EC] p-4 border border-[#E3E1DC] flex justify-between items-center">
               <div>
-                <p className="text-xs text-slate-500">Current Outstanding Receivable:</p>
+                <p className="text-xs text-[#757771]">Current Outstanding Receivable:</p>
                 <p className="text-2xl font-bold text-rose-600">{formatINR(selectedCustomer.outstandingBalance)}</p>
               </div>
               <div>
@@ -341,7 +341,7 @@ export default function UniversalCustomersPage() {
               </div>
             </div>
 
-            <div className="rounded-lg border border-slate-100 bg-white p-3 space-y-1 text-xs">
+            <div className="rounded-lg border border-[#ECEAE4] bg-white p-3 space-y-1 text-xs">
               <p><strong>Phone:</strong> {selectedCustomer.phone}</p>
               {selectedCustomer.email && <p><strong>Email:</strong> {selectedCustomer.email}</p>}
               {selectedCustomer.gstin && <p><strong>GSTIN:</strong> {selectedCustomer.gstin}</p>}
@@ -349,7 +349,7 @@ export default function UniversalCustomersPage() {
               <p><strong>Credit Limit:</strong> {formatINR(selectedCustomer.creditLimit)}</p>
             </div>
 
-            <div className="flex justify-end pt-2 border-t border-slate-100">
+            <div className="flex justify-end pt-2 border-t border-[#ECEAE4]">
               <Button variant="outline" onClick={() => setSelectedCustomer(null)}>
                 Close
               </Button>

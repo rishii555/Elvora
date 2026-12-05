@@ -179,7 +179,7 @@ export default function HomePage() {
   ];
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F8FAFC] text-[#475569]">
+    <div className="flex min-h-screen flex-col bg-[#EBE9E5] text-[#4D4F4A]">
       <JsonLd
         data={[
           getOrganizationSchema(),
@@ -194,16 +194,16 @@ export default function HomePage() {
 
       {/* 2. Hero Section */}
       <main className="flex-1">
-        <section className="relative overflow-hidden bg-gradient-to-b from-white via-[#F8FAFC] to-[#F8FAFC] px-4 pt-16 pb-12 sm:px-6 lg:pt-20 lg:pb-16">
-          <div className="mx-auto max-w-4xl text-center">
+        <section className="relative overflow-hidden bg-[#EBE9E5] px-4 pt-16 pb-12 sm:px-6 lg:pt-20 lg:pb-16">
+          <div className="mx-auto max-w-4xl text-center elvora-reveal">
             {/* Main Headline */}
-            <h1 className="text-3xl font-bold tracking-tight text-[#111827] sm:text-4xl lg:text-5xl leading-tight">
+            <h1 className="text-3xl font-medium tracking-tight text-[#1A1B19] sm:text-4xl lg:text-5xl leading-tight">
               The Universal Operating System <br className="hidden sm:inline" />
-              <span className="text-[#2563EB]">for Modern Growing Businesses.</span>
+              <span className="text-[#3A6B4C]">for Modern Growing Businesses</span>
             </h1>
 
             {/* Supporting Subtitle */}
-            <p className="mx-auto mt-6 max-w-2xl text-base sm:text-lg text-[#475569] leading-relaxed">
+            <p className="mx-auto mt-6 max-w-2xl text-base sm:text-lg text-[#4D4F4A] leading-relaxed">
               Manage billing, inventory, sales, purchases, customers, expenses, and business finances — all from one intelligent platform.
             </p>
 
@@ -211,14 +211,14 @@ export default function HomePage() {
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5 sm:gap-4">
               <Link
                 href="/register"
-                className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-6 py-3 text-sm sm:text-base font-semibold text-white shadow-sm hover:bg-blue-700 active:bg-blue-800 transition-all"
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#1D1D1D] px-6 text-sm font-medium text-white shadow-[0_1px_2px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.12)] hover:bg-[#3A6B4C] active:scale-[0.98] transition-[background-color,transform] duration-150"
               >
                 Get Started Free
-                <ArrowRight className="h-4 w-4" />
+                <ArrowRight className="h-4 w-4" strokeWidth={1.65} />
               </Link>
               <Link
                 href="/login"
-                className="inline-flex items-center justify-center rounded-lg border border-[#E2E8F0] bg-white px-6 py-3 text-sm sm:text-base font-semibold text-[#111827] hover:bg-slate-50 transition-colors shadow-xs"
+                className="inline-flex h-11 items-center justify-center rounded-xl border border-[#DCDAD3] bg-[#FAFAF7] px-6 text-sm font-medium text-[#1A1B19] hover:bg-[#EAE8E3] transition-colors duration-150"
               >
                 Sign In
               </Link>
@@ -226,7 +226,7 @@ export default function HomePage() {
 
             {/* Real Product Interface Screenshot */}
             <div className="mx-auto mt-12 max-w-5xl">
-              <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white p-2 sm:p-3 shadow-xl shadow-slate-200/60">
+              <div className="overflow-hidden rounded-2xl border border-[#E3E1DC] bg-[#FAFAF7] p-2 sm:p-3 shadow-[0_8px_28px_rgba(24,24,22,0.06)]">
                 <Image
                   src="/images/elvora-financial-dashboard-overview.webp"
                   alt="Elvora Business Management & GST Billing Live Dashboard Overview"
@@ -239,15 +239,15 @@ export default function HomePage() {
             </div>
 
             {/* Supported Sectors */}
-            <div className="mt-12 pt-8 border-t border-[#E2E8F0]">
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#64748B] mb-3">
+            <div className="mt-12 pt-8 border-t border-[#DCDAD3]">
+              <p className="text-xs font-medium text-[#757771] mb-3">
                 Built for every commercial trade and industry
               </p>
               <div className="flex flex-wrap items-center justify-center gap-2">
                 {industries.map((ind) => (
                   <span
                     key={ind}
-                    className="rounded-lg bg-white border border-[#E2E8F0] px-3.5 py-1.5 text-xs font-medium text-[#475569] shadow-2xs hover:border-slate-300 transition-colors"
+                    className="rounded-lg bg-[#FAFAF7] border border-[#E3E1DC] px-3 py-1.5 text-xs font-medium text-[#4D4F4A] hover:border-[#9CC2A5] transition-colors duration-150"
                   >
                     {ind}
                   </span>
@@ -260,11 +260,11 @@ export default function HomePage() {
         {/* 3. Core Solutions Pillar Grid (Google Sitelinks Preparation) */}
         <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:py-20">
           <div className="text-center mb-12">
-            <h2 className="text-2xl font-bold text-[#111827] sm:text-3xl">
+            <h2 className="text-2xl font-medium text-[#1A1B19] sm:text-3xl">
               Core Business Solutions &amp; Capabilities
             </h2>
-            <p className="mt-2 text-sm text-[#64748B] max-w-2xl mx-auto">
-              Everything your business needs to operate faster, remain compliant, and scale profitably.
+            <p className="mt-2 text-sm text-[#757771] max-w-2xl mx-auto">
+              Everything your business needs to operate faster, remain compliant, and scale profitably
             </p>
           </div>
 
@@ -275,27 +275,27 @@ export default function HomePage() {
                 <Link
                   key={sol.href}
                   href={sol.href}
-                  className="group rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-xs hover:border-blue-500 hover:shadow-md transition-all flex flex-col justify-between"
+                  className="group rounded-2xl border border-[#E3E1DC] bg-[#FAFAF7] p-6 shadow-[0_1px_2px_rgba(24,24,22,0.04)] hover:border-[#3A6B4C] transition-colors duration-150 flex flex-col justify-between"
                 >
                   <div>
                     <div className="flex items-center justify-between mb-4">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600 group-hover:bg-blue-600 group-hover:text-white transition-colors">
-                        <Icon className="h-5 w-5" />
+                      <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#E5F0E5] text-[#3A6B4C] group-hover:bg-[#3A6B4C] group-hover:text-white transition-colors duration-150">
+                        <Icon className="h-5 w-5" strokeWidth={1.6} />
                       </div>
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-blue-700 bg-blue-50 px-2 py-0.5 rounded">
+                      <span className="text-xs font-medium text-[#2F6644] bg-[#E5F0E5] px-2.5 py-0.5 rounded-md">
                         {sol.tag}
                       </span>
                     </div>
-                    <h3 className="text-base font-bold text-[#111827] group-hover:text-blue-600 transition-colors">
+                    <h3 className="text-base font-medium text-[#1A1B19] group-hover:text-[#3A6B4C] transition-colors duration-150">
                       {sol.title}
                     </h3>
-                    <p className="mt-2 text-xs sm:text-sm text-[#475569] leading-relaxed">
+                    <p className="mt-2 text-xs sm:text-sm text-[#4D4F4A] leading-relaxed">
                       {sol.desc}
                     </p>
                   </div>
-                  <div className="mt-4 pt-3 border-t border-slate-100 flex items-center text-xs font-bold text-blue-600 gap-1 group-hover:gap-2 transition-all">
+                  <div className="mt-4 pt-3 border-t border-[#ECEAE4] flex items-center text-xs font-medium text-[#3A6B4C] gap-1.5">
                     <span>Learn More</span>
-                    <ArrowRight className="h-3.5 w-3.5" />
+                    <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.65} />
                   </div>
                 </Link>
               );
@@ -304,18 +304,18 @@ export default function HomePage() {
         </section>
 
         {/* 4. Counter POS High-Throughput Preview */}
-        <section className="bg-white border-y border-[#E2E8F0] px-4 py-16 sm:px-6 lg:py-20">
+        <section className="bg-[#FAFAF7] border-y border-[#E3E1DC] px-4 py-16 sm:px-6 lg:py-20">
           <div className="mx-auto max-w-7xl">
             <div className="text-center mb-10">
-              <h2 className="text-2xl font-bold text-[#111827] sm:text-3xl">
+              <h2 className="text-2xl font-medium text-[#1A1B19] sm:text-3xl">
                 Engineered for Rush-Hour Counter Checkout
               </h2>
-              <p className="mt-2 text-sm text-[#64748B] max-w-xl mx-auto">
-                F2 keyboard lookup, barcode reader support, and instant thermal receipt printing keeps checkout lines moving without delays.
+              <p className="mt-2 text-sm text-[#757771] max-w-xl mx-auto">
+                F2 keyboard lookup, barcode reader support, and instant thermal receipt printing keep checkout lines moving
               </p>
             </div>
 
-            <div className="mx-auto max-w-5xl overflow-hidden rounded-2xl border border-slate-200 bg-white p-2 sm:p-3 shadow-lg">
+            <div className="mx-auto max-w-5xl overflow-hidden rounded-2xl border border-[#E3E1DC] bg-[#F4F3EF] p-2 sm:p-3 shadow-[0_8px_24px_rgba(24,24,22,0.06)]">
               <Image
                 src="/images/elvora-counter-pos-interface.webp"
                 alt="Elvora Counter POS Interface — Fast Barcode Billing and Instant Print"
@@ -332,11 +332,11 @@ export default function HomePage() {
         <section className="px-4 py-16 sm:px-6 lg:py-24">
           <div className="mx-auto max-w-7xl">
             <div className="text-center mb-16">
-              <h2 className="text-2xl font-bold text-[#111827] sm:text-3xl">
+              <h2 className="text-2xl font-medium text-[#1A1B19] sm:text-3xl">
                 Everything You Need to Power Your Business
               </h2>
-              <p className="mt-2 text-sm text-[#64748B]">
-                Purpose-built tools replacing five disjointed software subscriptions with one unified workspace.
+              <p className="mt-2 text-sm text-[#757771]">
+                Purpose-built tools replacing five disjointed subscriptions with one unified workspace
               </p>
             </div>
 
@@ -346,21 +346,21 @@ export default function HomePage() {
                 return (
                   <div
                     key={feat.title}
-                    className="flex flex-col justify-between rounded-xl border border-[#E2E8F0] bg-white p-6 shadow-xs hover:border-slate-300 transition-colors"
+                    className="flex flex-col justify-between rounded-2xl border border-[#E3E1DC] bg-[#FAFAF7] p-6 shadow-[0_1px_2px_rgba(24,24,22,0.04)] hover:border-[#9CC2A5] transition-colors duration-150"
                   >
                     <div>
-                      <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 text-[#2563EB]">
-                        <Icon className="h-5 w-5" />
+                      <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#E5F0E5] text-[#3A6B4C]">
+                        <Icon className="h-5 w-5" strokeWidth={1.6} />
                       </div>
-                      <h3 className="mt-4 text-base font-bold text-[#111827]">
+                      <h3 className="mt-4 text-base font-medium text-[#1A1B19]">
                         {feat.title}
                       </h3>
-                      <p className="mt-2 text-xs sm:text-sm text-[#475569] leading-relaxed">
+                      <p className="mt-2 text-xs sm:text-sm text-[#4D4F4A] leading-relaxed">
                         {feat.description}
                       </p>
                     </div>
-                    <div className="mt-4 pt-3 border-t border-slate-100">
-                      <span className="text-[11px] font-bold text-[#2563EB]">
+                    <div className="mt-4 pt-3 border-t border-[#ECEAE4]">
+                      <span className="text-xs font-medium text-[#3A6B4C]">
                         {feat.highlight}
                       </span>
                     </div>
@@ -372,13 +372,13 @@ export default function HomePage() {
         </section>
 
         {/* 6. Frequently Asked Questions (FAQ) */}
-        <section className="bg-white border-t border-[#E2E8F0] px-4 py-16 sm:px-6 lg:py-20">
+        <section className="bg-[#FAFAF7] border-t border-[#E3E1DC] px-4 py-16 sm:px-6 lg:py-20">
           <div className="mx-auto max-w-4xl">
             <div className="text-center mb-12">
-              <h2 className="text-2xl font-bold text-[#111827] sm:text-3xl">
+              <h2 className="text-2xl font-medium text-[#1A1B19] sm:text-3xl">
                 Frequently Asked Questions
               </h2>
-              <p className="mt-2 text-sm text-[#64748B]">
+              <p className="mt-2 text-sm text-[#757771]">
                 Everything you need to know about Elvora billing and management
               </p>
             </div>
@@ -387,13 +387,13 @@ export default function HomePage() {
               {faqs.map((faq) => (
                 <div
                   key={faq.q}
-                  className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-5 transition-colors hover:border-slate-300"
+                  className="rounded-xl border border-[#E3E1DC] bg-[#F2F0EB] p-5 transition-colors duration-150 hover:border-[#9CC2A5]"
                 >
-                  <h3 className="text-sm font-bold text-[#111827] flex items-center gap-2">
-                    <HelpCircle className="h-4 w-4 text-[#2563EB] flex-shrink-0" />
+                  <h3 className="text-sm font-medium text-[#1A1B19] flex items-center gap-2">
+                    <HelpCircle className="h-4 w-4 text-[#3A6B4C] flex-shrink-0" strokeWidth={1.65} />
                     {faq.q}
                   </h3>
-                  <p className="mt-2 text-xs sm:text-sm text-[#475569] leading-relaxed pl-6">
+                  <p className="mt-2 text-xs sm:text-sm text-[#4D4F4A] leading-relaxed pl-6">
                     {faq.a}
                   </p>
                 </div>
