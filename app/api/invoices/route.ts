@@ -1,10 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { requireTenantContext, TenantAuthorizationError } from "@/lib/tenant/context";
-import { requirePermission } from "@/lib/auth/permissions";
+import { requirePermission, PermissionDeniedError } from "@/lib/auth/permissions";
+import { CrossTenantAccessDeniedError, CrossTenantReferenceError } from "@/lib/tenant/isolation";
 import { createSalesInvoice, listSalesInvoices } from "@/lib/invoices/service";
 import { PlanLimitExceededError } from "@/lib/billing/types";
 import { DatabaseTransactionUnavailableError } from "@/lib/db/prisma";
+import { getIdempotencyHttpError } from "@/lib/db/idempotency";
 
 const CreateInvoiceItemSchema = z.object({
   variantId: z.string().min(1, "Variant ID is required"),
@@ -72,6 +74,13 @@ export async function GET(req: NextRequest) {
     if (error instanceof TenantAuthorizationError) {
       return NextResponse.json({ success: false, error: error.message }, { status: 401 });
     }
+    if (
+      error instanceof PermissionDeniedError ||
+      error instanceof CrossTenantReferenceError ||
+      error instanceof CrossTenantAccessDeniedError
+    ) {
+      return NextResponse.json({ success: false, error: error.message }, { status: 403 });
+    }
     const message = error instanceof Error ? error.message : "Failed to load invoices";
     return NextResponse.json({ success: false, error: message }, { status: 500 });
   }
@@ -97,7 +106,7 @@ export async function POST(req: NextRequest) {
       billingAddress: validated.billingAddress,
       shippingAddress: validated.shippingAddress,
       placeOfSupply: validated.placeOfSupply,
-      invoiceDate: validated.invoiceDate ? new Date(validated.invoiceDate) : new Date(),
+      invoiceDate: validated.invoiceDate ? new Date(validated.invoiceDate) : undefined,
       dueDate: validated.dueDate ? new Date(validated.dueDate) : undefined,
       items: validated.items,
       additionalDiscount: validated.additionalDiscount || 0,
@@ -105,7 +114,7 @@ export async function POST(req: NextRequest) {
       paymentMode: validated.paymentMode,
       notes: validated.notes,
       status: validated.status,
-      idempotencyKey: validated.idempotencyKey,
+      idempotencyKey: validated.idempotencyKey || req.headers.get("idempotency-key") || undefined,
     });
 
     return NextResponse.json({
@@ -117,8 +126,19 @@ export async function POST(req: NextRequest) {
       invoice: result.invoice,
     });
   } catch (error: unknown) {
+    const idempErr = getIdempotencyHttpError(error);
+    if (idempErr) {
+      return NextResponse.json(idempErr.body, { status: idempErr.status });
+    }
     if (error instanceof TenantAuthorizationError) {
       return NextResponse.json({ success: false, error: error.message }, { status: 401 });
+    }
+    if (
+      error instanceof PermissionDeniedError ||
+      error instanceof CrossTenantReferenceError ||
+      error instanceof CrossTenantAccessDeniedError
+    ) {
+      return NextResponse.json({ success: false, error: error.message }, { status: 403 });
     }
     if (error instanceof PlanLimitExceededError) {
       return NextResponse.json(

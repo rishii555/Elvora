@@ -8,6 +8,7 @@ import {
   UnbalancedJournalEntryError,
 } from "@/lib/accounting/service";
 import { DatabaseTransactionUnavailableError } from "@/lib/db/prisma";
+import { getIdempotencyHttpError } from "@/lib/db/idempotency";
 
 const JournalLineSchema = z.object({
   accountCode: z.string().min(1, "Account code is required"),
@@ -23,6 +24,7 @@ const CreateJournalEntrySchema = z.object({
   lines: z
     .array(JournalLineSchema)
     .min(2, "Journal entry must have at least two lines (one debit and one credit)"),
+  idempotencyKey: z.string().optional(),
 });
 
 export async function GET(req: NextRequest) {
@@ -75,21 +77,29 @@ export async function POST(req: NextRequest) {
     const validated = CreateJournalEntrySchema.parse(body);
 
     const result = await createManualJournalEntry(context.tenantId, {
-      entryDate: validated.entryDate ? new Date(validated.entryDate) : new Date(),
+      entryDate: validated.entryDate ? new Date(validated.entryDate) : undefined,
       narration: validated.narration,
       referenceId: validated.referenceId,
       lines: validated.lines,
+      idempotencyKey: validated.idempotencyKey || req.headers.get("idempotency-key") || undefined,
     });
 
     return NextResponse.json(
       {
         success: true,
-        message: `Journal voucher #${result.journalEntry.entryNumber} posted successfully`,
+        isDuplicate: result.isDuplicate,
+        message: result.isDuplicate
+          ? `Journal voucher #${result.journalEntry.entryNumber} already posted (idempotent)`
+          : `Journal voucher #${result.journalEntry.entryNumber} posted successfully`,
         journalEntry: result.journalEntry,
       },
-      { status: 201 }
+      { status: result.isDuplicate ? 200 : 201 }
     );
   } catch (error: unknown) {
+    const idempErr = getIdempotencyHttpError(error);
+    if (idempErr) {
+      return NextResponse.json(idempErr.body, { status: idempErr.status });
+    }
     if (error instanceof TenantAuthorizationError) {
       return NextResponse.json({ success: false, error: error.message }, { status: 401 });
     }

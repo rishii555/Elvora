@@ -4,6 +4,7 @@ import { requireTenantContext, TenantAuthorizationError } from "@/lib/tenant/con
 import { requirePermission } from "@/lib/auth/permissions";
 import { createPurchaseReturn } from "@/lib/purchases/service";
 import { DatabaseTransactionUnavailableError } from "@/lib/db/prisma";
+import { getIdempotencyHttpError } from "@/lib/db/idempotency";
 
 const DebitNoteSchema = z.object({
   reason: z.string().min(3, "Debit note reason is required"),
@@ -16,6 +17,7 @@ const DebitNoteSchema = z.object({
       })
     )
     .min(1, "At least one item must be returned"),
+  idempotencyKey: z.string().optional(),
 });
 
 export async function POST(
@@ -36,15 +38,23 @@ export async function POST(
       purchaseInvoiceId: id,
       reason: validated.reason,
       items: validated.items,
+      idempotencyKey: validated.idempotencyKey || req.headers.get("idempotency-key") || undefined,
     });
 
     return NextResponse.json({
       success: true,
-      message: `Debit Note #${result.debitNote.noteNumber} issued and stock returned to vendor`,
+      isDuplicate: result.isDuplicate,
+      message: result.isDuplicate
+        ? `Debit Note #${result.debitNote.noteNumber} already issued (idempotent)`
+        : `Debit Note #${result.debitNote.noteNumber} issued and stock returned to vendor`,
       purchaseReturn: result.purchaseReturn,
       debitNote: result.debitNote,
     });
   } catch (error: unknown) {
+    const idempErr = getIdempotencyHttpError(error);
+    if (idempErr) {
+      return NextResponse.json(idempErr.body, { status: idempErr.status });
+    }
     if (error instanceof TenantAuthorizationError) {
       return NextResponse.json({ success: false, error: error.message }, { status: 401 });
     }

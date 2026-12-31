@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { requireTenantContext, TenantAuthorizationError } from "@/lib/tenant/context";
-import { requirePermission } from "@/lib/auth/permissions";
+import { requirePermission, PermissionDeniedError } from "@/lib/auth/permissions";
+import { CrossTenantAccessDeniedError, CrossTenantReferenceError } from "@/lib/tenant/isolation";
 import { cancelSalesInvoice } from "@/lib/invoices/service";
 import { DatabaseTransactionUnavailableError } from "@/lib/db/prisma";
 
@@ -36,6 +37,13 @@ export async function POST(
   } catch (error: unknown) {
     if (error instanceof TenantAuthorizationError) {
       return NextResponse.json({ success: false, error: error.message }, { status: 401 });
+    }
+    if (
+      error instanceof PermissionDeniedError ||
+      error instanceof CrossTenantReferenceError ||
+      error instanceof CrossTenantAccessDeniedError
+    ) {
+      return NextResponse.json({ success: false, error: error.message }, { status: 403 });
     }
     if (error instanceof DatabaseTransactionUnavailableError) {
       return NextResponse.json({ success: false, error: error.message }, { status: 503 });

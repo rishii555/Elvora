@@ -124,17 +124,132 @@ export function calculateInvoiceItem(input: InvoiceItemCalculationInput): Invoic
 }
 
 /**
- * Aggregates all items in an invoice, calculates round-off to nearest rupee, and produces final totals.
+ * Proportionally allocates a pre-tax additional discount across calculated line items
+ * and recalculates each line's taxable amount and GST cleanly.
+ */
+export function allocateAdditionalDiscountToItems(
+  items: InvoiceItemCalculationResult[],
+  additionalDiscountInput: number | string = 0
+): {
+  additionalDiscount: Decimal;
+  items: InvoiceItemCalculationResult[];
+} {
+  const additionalDiscount = new Decimal(additionalDiscountInput || 0).toDecimalPlaces(2);
+  if (additionalDiscount.isNegative()) {
+    throw new Error("Additional discount cannot be negative");
+  }
+
+  let baseTaxableTotal = new Decimal(0);
+  let lastPositiveIdx = -1;
+  items.forEach((item, idx) => {
+    const t = new Decimal(item.taxableAmount);
+    baseTaxableTotal = baseTaxableTotal.plus(t);
+    if (t.gt(0)) lastPositiveIdx = idx;
+  });
+
+  if (additionalDiscount.gt(baseTaxableTotal)) {
+    throw new Error(
+      `Additional discount (₹${additionalDiscount.toFixed(2)}) cannot exceed total taxable amount (₹${baseTaxableTotal.toFixed(2)}).`
+    );
+  }
+
+  if (additionalDiscount.eq(0) || baseTaxableTotal.eq(0)) {
+    return { additionalDiscount: new Decimal(0), items };
+  }
+
+  // Pass 1: proportional rounded allocation clamped strictly to [0, min(origTaxable, remaining)]
+  const shares: Decimal[] = items.map(() => new Decimal(0));
+  let remaining = additionalDiscount;
+
+  items.forEach((item, idx) => {
+    const origTaxable = new Decimal(item.taxableAmount);
+    if (origTaxable.lte(0) || remaining.lte(0)) return;
+
+    const proportional =
+      idx === lastPositiveIdx
+        ? remaining
+        : additionalDiscount.times(origTaxable).dividedBy(baseTaxableTotal).toDecimalPlaces(2);
+
+    const share = Decimal.max(
+      new Decimal(0),
+      Decimal.min(proportional, origTaxable, remaining)
+    ).toDecimalPlaces(2);
+
+    shares[idx] = share;
+    remaining = remaining.minus(share).toDecimalPlaces(2);
+  });
+
+  // Pass 2: sweep any unallocated residual across positive lines that still have taxable headroom
+  if (remaining.gt(0)) {
+    for (let idx = items.length - 1; idx >= 0 && remaining.gt(0); idx--) {
+      const origTaxable = new Decimal(items[idx].taxableAmount);
+      const headroom = origTaxable.minus(shares[idx]).toDecimalPlaces(2);
+      if (headroom.lte(0)) continue;
+      const extra = Decimal.min(headroom, remaining).toDecimalPlaces(2);
+      shares[idx] = shares[idx].plus(extra);
+      remaining = remaining.minus(extra).toDecimalPlaces(2);
+    }
+  }
+
+  const adjustedItems = items.map((item, idx) => {
+    const origTaxable = new Decimal(item.taxableAmount);
+    if (origTaxable.lte(0)) {
+      return item;
+    }
+
+    const share = shares[idx];
+    const newTaxable = origTaxable.minus(share).toDecimalPlaces(2);
+    const gstRate = new Decimal(item.gstRate);
+    const rateFactor = gstRate.dividedBy(100);
+    const isInterState = new Decimal(item.igstAmount).gt(0);
+
+    let cgst = new Decimal(0);
+    let sgst = new Decimal(0);
+    let igst = new Decimal(0);
+
+    if (isInterState) {
+      igst = newTaxable.times(rateFactor).toDecimalPlaces(2);
+    } else {
+      const halfTax = newTaxable.times(rateFactor).dividedBy(2).toDecimalPlaces(2);
+      cgst = halfTax;
+      sgst = halfTax;
+    }
+
+    const totalTax = cgst.plus(sgst).plus(igst);
+    const totalAmount = newTaxable.plus(totalTax);
+
+    return {
+      ...item,
+      taxableAmount: newTaxable.toFixed(2),
+      cgstAmount: cgst.toFixed(2),
+      sgstAmount: sgst.toFixed(2),
+      igstAmount: igst.toFixed(2),
+      totalTaxAmount: totalTax.toFixed(2),
+      totalAmount: totalAmount.toFixed(2),
+    };
+  });
+
+  return { additionalDiscount, items: adjustedItems };
+}
+
+/**
+ * Aggregates all items in an invoice, applies pre-tax additionalDiscount proportionally,
+ * calculates round-off to nearest rupee, and produces final totals.
  */
 export function calculateInvoiceSummary(input: InvoiceSummaryCalculationInput): InvoiceSummaryCalculationResult {
+  const { additionalDiscount, items: effectiveItems } = allocateAdditionalDiscountToItems(
+    input.items,
+    input.additionalDiscount || 0
+  );
+
   let subtotal = new Decimal(0);
-  let totalDiscount = new Decimal(input.additionalDiscount || 0);
+  let totalDiscount = additionalDiscount;
   let taxableAmount = new Decimal(0);
   let cgstTotal = new Decimal(0);
   let sgstTotal = new Decimal(0);
   let igstTotal = new Decimal(0);
 
-  for (const item of input.items) {
+  for (const item of effectiveItems) {
     subtotal = subtotal.plus(item.grossAmount);
     totalDiscount = totalDiscount.plus(item.discountAmount);
     taxableAmount = taxableAmount.plus(item.taxableAmount);
@@ -143,8 +258,13 @@ export function calculateInvoiceSummary(input: InvoiceSummaryCalculationInput): 
     igstTotal = igstTotal.plus(item.igstAmount);
   }
 
-  const totalTax = cgstTotal.plus(sgstTotal).plus(igstTotal);
-  const rawGrandTotal = taxableAmount.plus(totalTax);
+  const taxableRounded = taxableAmount.toDecimalPlaces(2);
+  const cgstRounded = cgstTotal.toDecimalPlaces(2);
+  const sgstRounded = sgstTotal.toDecimalPlaces(2);
+  const igstRounded = igstTotal.toDecimalPlaces(2);
+
+  const totalTax = cgstRounded.plus(sgstRounded).plus(igstRounded);
+  const rawGrandTotal = taxableRounded.plus(totalTax);
 
   // Round off to nearest whole rupee (standard Indian accounting convention)
   const roundedGrandTotal = rawGrandTotal.round();
@@ -153,10 +273,10 @@ export function calculateInvoiceSummary(input: InvoiceSummaryCalculationInput): 
   return {
     subtotal: subtotal.toFixed(2),
     totalDiscount: totalDiscount.toFixed(2),
-    taxableAmount: taxableAmount.toFixed(2),
-    cgstTotal: cgstTotal.toFixed(2),
-    sgstTotal: sgstTotal.toFixed(2),
-    igstTotal: igstTotal.toFixed(2),
+    taxableAmount: taxableRounded.toFixed(2),
+    cgstTotal: cgstRounded.toFixed(2),
+    sgstTotal: sgstRounded.toFixed(2),
+    igstTotal: igstRounded.toFixed(2),
     totalTax: totalTax.toFixed(2),
     rawGrandTotal: rawGrandTotal.toFixed(2),
     roundOff: roundOff.toFixed(2),

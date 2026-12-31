@@ -195,13 +195,14 @@ model InventoryLocation {
 }
 
 model LocationStock {
-  id         String            @id @default(auto()) @map("_id") @db.ObjectId
-  tenantId   String            @map("tenant_id") @db.ObjectId
-  locationId String            @map("location_id") @db.ObjectId
-  variantId  String            @map("variant_id") @db.ObjectId
-  stock      Float             @default(0.0) @db.Double
-  createdAt  DateTime          @default(now()) @map("created_at")
-  updatedAt  DateTime          @updatedAt @map("updated_at")
+  id            String            @id @default(auto()) @map("_id") @db.ObjectId
+  tenantId      String            @map("tenant_id") @db.ObjectId
+  locationId    String            @map("location_id") @db.ObjectId
+  variantId     String            @map("variant_id") @db.ObjectId
+  stock         Float             @default(0.0) @db.Double
+  reservedStock Float?            @default(0.0) @map("reserved_stock") @db.Double
+  createdAt     DateTime          @default(now()) @map("created_at")
+  updatedAt     DateTime          @updatedAt @map("updated_at")
 
   tenant     Tenant            @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   location   InventoryLocation @relation(fields: [locationId], references: [id], onDelete: Cascade)
@@ -332,6 +333,7 @@ model ProductVariant {
   mrp              Float                 @default(0.00) @map("mrp")
   gstRate          Float                 @default(18.00) @map("gst_rate")
   currentStock     Float                 @default(0.0) @map("current_stock") @db.Double
+  reservedStock    Float?                @default(0.0) @map("reserved_stock") @db.Double
   isActive         Boolean               @default(true) @map("is_active")
   createdAt        DateTime              @default(now()) @map("created_at")
   updatedAt        DateTime              @updatedAt @map("updated_at")
@@ -1342,6 +1344,7 @@ model IdempotencyRecord {
   tenantId     String   @map("tenant_id") @db.ObjectId
   key          String   @map("key")
   action       String   @map("action")
+  requestHash  String?  @map("request_hash")
   status       String   @default("PENDING") // PENDING, COMPLETED, FAILED
   responseJson String?  @map("response_json")
   createdAt    DateTime @default(now()) @map("created_at")

@@ -212,20 +212,20 @@ export default function OnlineInvoicingSoftwarePage() {
         {/* Bottom CTA */}
         <section className="bg-[#182C1E] text-white py-14 px-4 text-center">
           <div className="max-w-3xl mx-auto space-y-4">
-            <h2 className="text-2xl sm:text-3xl font-semibold">Start Invoicing Smarter Today</h2>
-            <p className="text-sm text-blue-100 max-w-xl mx-auto">
+            <h2 className="text-2xl sm:text-3xl font-medium text-[#FAFAF7]">Start Invoicing Smarter Today</h2>
+            <p className="text-sm text-[#D5E2D7] max-w-xl mx-auto">
               Create and share your first professional online invoice in under 2 minutes with Elvora.
             </p>
-            <div className="pt-2 flex justify-center gap-4">
+            <div className="pt-2 flex flex-wrap justify-center gap-4">
               <Link
                 href="/register"
-                className="rounded-lg bg-white px-6 py-3 text-xs sm:text-sm font-bold text-[#3A6B4C] shadow-sm hover:bg-[#EAE8E3] transition-colors"
+                className="rounded-lg bg-[#FAFAF7] px-6 py-3 text-xs sm:text-sm font-medium text-[#1C3425] shadow-sm hover:bg-[#EAE8E3] transition-colors duration-150"
               >
                 Register Your Store
               </Link>
               <Link
                 href="/gst-billing-software"
-                className="rounded-lg border border-blue-400 bg-transparent px-6 py-3 text-xs sm:text-sm font-bold text-white hover:bg-blue-800/50 transition-colors"
+                className="rounded-lg border border-white/25 bg-transparent px-6 py-3 text-xs sm:text-sm font-medium text-[#FAFAF7] hover:bg-white/10 transition-colors duration-150"
               >
                 Learn About GST Compliance
               </Link>

@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import {
+  prisma,
   runInTransaction,
   isTransientTransactionError,
   isAmbiguousCommitError,
@@ -49,6 +50,49 @@ describe("Phase 10: Production Readiness, Reliability & Performance Suite", () =
   const USER_ID = "665555555555555555555501";
 
   beforeEach(async () => {
+    vi.restoreAllMocks();
+    const idempStore = new Map<string, any>();
+    const revokedStore = new Map<string, any>();
+
+    vi.spyOn(prisma.idempotencyRecord as any, "deleteMany").mockImplementation(async () => {
+      const count = idempStore.size;
+      idempStore.clear();
+      return { count };
+    });
+    vi.spyOn(prisma.idempotencyRecord as any, "findUnique").mockImplementation(async ({ where }: any) => {
+      const k = `${where.tenantId_key.tenantId}:${where.tenantId_key.key}`;
+      return idempStore.get(k) || null;
+    });
+    vi.spyOn(prisma.idempotencyRecord as any, "upsert").mockImplementation(async ({ where, update, create }: any) => {
+      const k = `${where.tenantId_key.tenantId}:${where.tenantId_key.key}`;
+      const existing = idempStore.get(k);
+      const next = existing ? { ...existing, ...update } : { ...create, responseJson: null };
+      idempStore.set(k, next);
+      return next;
+    });
+    vi.spyOn(prisma.idempotencyRecord as any, "update").mockImplementation(async ({ where, data }: any) => {
+      const k = `${where.tenantId_key.tenantId}:${where.tenantId_key.key}`;
+      const existing = idempStore.get(k) || {};
+      const next = { ...existing, ...data };
+      idempStore.set(k, next);
+      return next;
+    });
+
+    vi.spyOn(prisma.revokedToken as any, "deleteMany").mockImplementation(async () => {
+      const count = revokedStore.size;
+      revokedStore.clear();
+      return { count };
+    });
+    vi.spyOn(prisma.revokedToken as any, "findUnique").mockImplementation(async ({ where }: any) => {
+      return revokedStore.get(where.tokenHash) || null;
+    });
+    vi.spyOn(prisma.revokedToken as any, "upsert").mockImplementation(async ({ where, update, create }: any) => {
+      const existing = revokedStore.get(where.tokenHash);
+      const next = existing ? { ...existing, ...update } : { ...create };
+      revokedStore.set(where.tokenHash, next);
+      return next;
+    });
+
     await clearRevokedTokensForTests();
     clearAllRateLimitsForTests();
     await clearIdempotencyForTests();

@@ -195,7 +195,7 @@ export function ElvoriRichCard({ data, language = "hinglish", onActionClick }: R
             <Link
               href={data.navigationLink.href}
               onClick={onActionClick}
-              className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-blue-50 px-3 py-1.5 text-xs font-bold text-blue-700 hover:bg-blue-100 transition-colors border border-blue-200/60"
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#E5F0E5] px-3 py-1.5 text-xs font-medium text-[#2F6644] hover:bg-[#D5E6D6] transition-colors duration-150 border border-[#C6DBD0]"
             >
               <span>{data.navigationLink.label}</span>
               <ArrowRight className="h-3 w-3" />
@@ -277,7 +277,7 @@ export function ElvoriRichCard({ data, language = "hinglish", onActionClick }: R
             <Link
               href={data.navigationLink.href}
               onClick={onActionClick}
-              className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-blue-50 px-3 py-1.5 text-xs font-bold text-blue-700 hover:bg-blue-100 transition-colors border border-blue-200/60"
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#E5F0E5] px-3 py-1.5 text-xs font-medium text-[#2F6644] hover:bg-[#D5E6D6] transition-colors duration-150 border border-[#C6DBD0]"
             >
               <span>{data.navigationLink.label}</span>
               <ArrowRight className="h-3 w-3" />
@@ -306,7 +306,7 @@ export function ElvoriRichCard({ data, language = "hinglish", onActionClick }: R
         <Link
           href={data.navigationLink.href}
           onClick={onActionClick}
-          className="inline-flex items-center gap-1.5 text-[11px] font-bold text-blue-600 hover:text-blue-800 bg-blue-50/80 px-2.5 py-1.5 rounded-lg border border-blue-200/60 transition-colors"
+          className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#3A6B4C] hover:text-[#2D553C] bg-[#E5F0E5] px-2.5 py-1.5 rounded-lg border border-[#C6DBD0] transition-colors duration-150"
         >
           <span>{data.navigationLink.label}</span>
           <ArrowRight className="h-3 w-3" />

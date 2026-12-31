@@ -1,6 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { requirePlatformAdminContext, PlatformAdminAuthError } from "@/lib/admin/auth";
+import {
+  requirePlatformAdminContext,
+  requirePlatformAdminRole,
+  PlatformAdminAuthError,
+  PlatformAdminForbiddenError,
+} from "@/lib/admin/auth";
 import {
   updateTenantSubscriptionByAdmin,
   toggleTenantAccountActive,
@@ -18,7 +23,8 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    await requirePlatformAdminContext(req);
+    const admin = await requirePlatformAdminContext(req);
+    requirePlatformAdminRole(admin, ["SUPER_ADMIN"]);
     const { id } = await params;
 
     const json = await req.json();
@@ -44,10 +50,12 @@ export async function PATCH(
     if (error instanceof PlatformAdminAuthError) {
       return NextResponse.json({ success: false, error: error.message }, { status: 401 });
     }
+    if (error instanceof PlatformAdminForbiddenError) {
+      return NextResponse.json({ success: false, error: error.message }, { status: 403 });
+    }
     if (error instanceof z.ZodError) {
       return NextResponse.json({ success: false, error: error.errors[0].message }, { status: 400 });
     }
-    const message = error instanceof Error ? error.message : "Failed to update tenant";
-    return NextResponse.json({ success: false, error: message }, { status: 500 });
+    return NextResponse.json({ success: false, error: "Failed to update tenant" }, { status: 500 });
   }
 }

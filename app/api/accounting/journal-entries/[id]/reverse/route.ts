@@ -5,10 +5,12 @@ import { requirePermission, PermissionDeniedError } from "@/lib/auth/permissions
 import { reverseJournalEntry } from "@/lib/accounting/service";
 import { CrossTenantAccessDeniedError } from "@/lib/tenant/isolation";
 import { DatabaseTransactionUnavailableError } from "@/lib/db/prisma";
+import { getIdempotencyHttpError } from "@/lib/db/idempotency";
 
 const ReverseJournalSchema = z.object({
   reversalDate: z.string().optional(),
   reason: z.string().min(3, "Reversal reason is required").optional(),
+  idempotencyKey: z.string().optional(),
 });
 
 export async function POST(
@@ -32,15 +34,24 @@ export async function POST(
       context.tenantId,
       id,
       validated.reversalDate ? new Date(validated.reversalDate) : new Date(),
-      validated.reason
+      validated.reason,
+      undefined,
+      validated.idempotencyKey || req.headers.get("idempotency-key") || undefined
     );
 
     return NextResponse.json({
       success: true,
-      message: `Reversal voucher #${result.journalEntry.entryNumber} posted successfully`,
+      isDuplicate: result.isDuplicate,
+      message: result.isDuplicate
+        ? `Reversal voucher #${result.journalEntry.entryNumber} already posted (idempotent)`
+        : `Reversal voucher #${result.journalEntry.entryNumber} posted successfully`,
       journalEntry: result.journalEntry,
     });
   } catch (error: unknown) {
+    const idempErr = getIdempotencyHttpError(error);
+    if (idempErr) {
+      return NextResponse.json(idempErr.body, { status: idempErr.status });
+    }
     if (error instanceof TenantAuthorizationError) {
       return NextResponse.json({ success: false, error: error.message }, { status: 401 });
     }

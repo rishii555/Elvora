@@ -82,7 +82,7 @@ export default function PlatformAdminLoginPage() {
           <Button
             type="submit"
             disabled={isLoading}
-            className="w-full bg-blue-600 hover:bg-blue-700 font-bold text-white"
+            className="w-full bg-[#3A6B4C] hover:bg-[#2D553C] font-medium text-white"
           >
             {isLoading ? "Authenticating..." : "Sign In to Admin Console"}
             <ArrowRight className="h-4 w-4 ml-1.5" />

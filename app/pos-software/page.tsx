@@ -1,6 +1,5 @@
 import React from "react";
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { 
   Keyboard, 
@@ -14,6 +13,7 @@ import {
 } from "lucide-react";
 import { PublicHeader } from "@/components/public-header";
 import { PublicFooter } from "@/components/public-footer";
+import { PosPreviewFrame } from "@/components/previews/pos-preview-frame";
 import { JsonLd } from "@/components/seo/json-ld";
 import { getBreadcrumbSchema, getFaqSchema, siteConfig } from "@/lib/seo/config";
 
@@ -101,16 +101,9 @@ export default function PosSoftwarePage() {
               </Link>
             </div>
 
-            {/* POS Interface Preview Screenshot */}
-            <div className="mx-auto mt-12 max-w-5xl overflow-hidden rounded-2xl border border-[#E3E1DC] bg-white p-2 sm:p-3 shadow-xl shadow-slate-200/50">
-              <Image
-                src="/images/elvora-counter-pos-interface.webp"
-                alt="Elvora Retail Counter POS Interface with Barcode Scanning and Thermal Printing"
-                width={1000}
-                height={650}
-                priority
-                className="w-full rounded-xl object-cover"
-              />
+            {/* POS Interface Preview */}
+            <div className="mx-auto mt-12 max-w-5xl text-left">
+              <PosPreviewFrame />
             </div>
           </div>
         </section>
@@ -159,8 +152,8 @@ export default function PosSoftwarePage() {
 
             <div className="rounded-xl border border-[#E3E1DC] bg-white p-6 flex flex-col justify-between">
               <div>
-                <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-purple-50 text-purple-600 border border-purple-100">
-                  <Printer className="h-5 w-5" />
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#E5F0E5] text-[#3A6B4C] border border-[#C6DBD0]">
+                  <Printer className="h-5 w-5" strokeWidth={1.6} />
                 </div>
                 <h3 className="mt-4 text-base font-bold text-[#1A1B19]">Universal Printer Support</h3>
                 <p className="mt-2 text-xs sm:text-sm text-[#5B5D57] leading-relaxed">
@@ -204,15 +197,15 @@ export default function PosSoftwarePage() {
 
             <div className="rounded-xl border border-[#E3E1DC] bg-white p-6 flex flex-col justify-between">
               <div>
-                <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 border border-indigo-100">
-                  <ShieldCheck className="h-5 w-5" />
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#EEECE7] text-[#1A1B19] border border-[#DCDAD3]">
+                  <ShieldCheck className="h-5 w-5" strokeWidth={1.6} />
                 </div>
                 <h3 className="mt-4 text-base font-bold text-[#1A1B19]">Role-Based Cashier Security</h3>
                 <p className="mt-2 text-xs sm:text-sm text-[#5B5D57] leading-relaxed">
                   Restrict cashiers from viewing supplier purchase prices, editing finalized bills, or canceling invoices without manager authorization.
                 </p>
               </div>
-              <div className="mt-4 pt-3 border-t border-[#ECEAE4] text-xs font-semibold text-indigo-600">
+              <div className="mt-4 pt-3 border-t border-[#ECEAE4] text-xs font-medium text-[#3A6B4C]">
                 Staff RBAC & Audit Trail
               </div>
             </div>
