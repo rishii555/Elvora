@@ -1,4 +1,5 @@
-import prisma, { runInTransaction } from "@/lib/db/prisma";
+import prisma, { runTransactionWithRetry } from "@/lib/db/prisma";
+import { executeIdempotentTransaction } from "@/lib/db/idempotency";
 import { Decimal } from "@/lib/finance/decimal";
 import { getIndianFinancialYear } from "@/lib/finance/decimal";
 import { getNextSequentialNumber } from "@/lib/invoices/service";
@@ -31,6 +32,7 @@ export interface PostJournalEntryParams {
   referenceType?: string; // "SALES_INVOICE", "PURCHASE_INVOICE", "PAYMENT", "EXPENSE", "MANUAL"
   referenceId?: string;
   lines: JournalLineInput[];
+  idempotencyKey?: string;
 }
 
 export interface SystemAccountDef {
@@ -119,28 +121,13 @@ export async function postJournalEntry(
   params: PostJournalEntryParams,
   client: any = prisma
 ) {
-  const { tenantId, entryDate = new Date(), narration, referenceType, referenceId, lines } = params;
+  const { tenantId, entryDate, narration, referenceType, referenceId, lines, idempotencyKey } = params;
 
   if (!lines || lines.length < 2) {
     throw new Error("A journal entry requires at least two lines (one debit and one credit)");
   }
 
-  // 1. Idempotency check: prevent duplicate posting for same event
-  if (referenceType && referenceId) {
-    const existing = await client.journalEntry.findFirst({
-      where: {
-        tenantId,
-        referenceType,
-        referenceId,
-      },
-      include: { lines: { include: { account: true } } },
-    });
-    if (existing) {
-      return { isDuplicate: true, journalEntry: existing };
-    }
-  }
-
-  // 2. Validate double-entry equality invariant (sum(Dr) === sum(Cr))
+  // Validate double-entry equality invariant (sum(Dr) === sum(Cr))
   let totalDebit = new Decimal(0);
   let totalCredit = new Decimal(0);
 
@@ -155,9 +142,25 @@ export async function postJournalEntry(
   }
 
   const executePost = async (tx: any) => {
+    // 1. Inside-tx idempotency check: prevent duplicate posting for same reference
+    if (referenceType && referenceId && typeof tx.journalEntry?.findFirst === "function") {
+      const existing = await tx.journalEntry.findFirst({
+        where: {
+          tenantId,
+          referenceType,
+          referenceId,
+        },
+        include: { lines: { include: { account: true } } },
+      });
+      if (existing) {
+        return { isDuplicate: true, journalEntry: existing };
+      }
+    }
+
     const accountMap = await ensureChartOfAccounts(tenantId, tx);
 
-    const fiscalYear = getIndianFinancialYear(entryDate);
+    const effectiveEntryDate = entryDate ? new Date(entryDate) : new Date();
+    const fiscalYear = getIndianFinancialYear(effectiveEntryDate);
     const entryNumber = await getNextSequentialNumber(
       tenantId,
       "JOURNAL_ENTRY",
@@ -201,7 +204,7 @@ export async function postJournalEntry(
         data: {
           tenantId,
           accountId: acc.id,
-          entryDate,
+          entryDate: effectiveEntryDate,
           description: l.description || narration,
           debit: dr,
           credit: cr,
@@ -215,7 +218,7 @@ export async function postJournalEntry(
       data: {
         tenantId,
         entryNumber,
-        entryDate,
+        entryDate: effectiveEntryDate,
         narration,
         referenceType: referenceType || null,
         referenceId: referenceId || null,
@@ -233,7 +236,28 @@ export async function postJournalEntry(
     return { isDuplicate: false, journalEntry: journal };
   };
 
-  return await runInTransaction(client, executePost);
+  if (idempotencyKey) {
+    const outcome = await executeIdempotentTransaction<any>({
+      client,
+      tenantId,
+      idempotencyKey,
+      action: "POST_JOURNAL_ENTRY",
+      payload: {
+        entryDate: params.entryDate ? new Date(params.entryDate) : null,
+        narration,
+        referenceType: referenceType || null,
+        referenceId: referenceId || null,
+        lines,
+      },
+      execute: executePost,
+    });
+    return {
+      isDuplicate: outcome.isDuplicate || outcome.result.isDuplicate,
+      journalEntry: outcome.result.journalEntry,
+    };
+  }
+
+  return await runTransactionWithRetry(client, executePost);
 }
 
 /**
@@ -637,6 +661,26 @@ export async function postSalesReturnAccounting(
     description: `Credit issued to customer for CN #${creditNote.creditNoteNumber}`,
   });
 
+  // 4. Round-off adjustment when grandTotal is rounded
+  if (creditNote.roundOff && Math.abs(creditNote.roundOff) > 0.001) {
+    if (creditNote.roundOff > 0) {
+      // Rounded up refund: extra expense/debit
+      lines.push({
+        accountCode: "5090_ROUND_OFF",
+        debit: Math.abs(creditNote.roundOff),
+        credit: 0,
+        description: `Round-off adjustment on CN #${creditNote.creditNoteNumber}`,
+      });
+    } else {
+      lines.push({
+        accountCode: "5090_ROUND_OFF",
+        debit: 0,
+        credit: Math.abs(creditNote.roundOff),
+        description: `Round-off adjustment on CN #${creditNote.creditNoteNumber}`,
+      });
+    }
+  }
+
   return await postJournalEntry(
     {
       tenantId,
@@ -701,6 +745,25 @@ export async function postPurchaseReturnAccounting(
       credit: debitNote.igstAmount,
       description: `Input IGST reversal for DN #${debitNote.debitNoteNumber}`,
     });
+  }
+
+  // 4. Round-off adjustment when grandTotal is rounded
+  if (debitNote.roundOff && Math.abs(debitNote.roundOff) > 0.001) {
+    if (debitNote.roundOff > 0) {
+      lines.push({
+        accountCode: "5090_ROUND_OFF",
+        debit: 0,
+        credit: Math.abs(debitNote.roundOff),
+        description: `Round-off adjustment on DN #${debitNote.debitNoteNumber}`,
+      });
+    } else {
+      lines.push({
+        accountCode: "5090_ROUND_OFF",
+        debit: Math.abs(debitNote.roundOff),
+        credit: 0,
+        description: `Round-off adjustment on DN #${debitNote.debitNoteNumber}`,
+      });
+    }
   }
 
   return await postJournalEntry(
@@ -1095,6 +1158,7 @@ export async function createManualJournalEntry(
     narration: string;
     referenceId?: string;
     lines: JournalLineInput[];
+    idempotencyKey?: string;
   },
   client: any = prisma
 ) {
@@ -1104,11 +1168,12 @@ export async function createManualJournalEntry(
   return await postJournalEntry(
     {
       tenantId,
-      entryDate: params.entryDate || new Date(),
+      entryDate: params.entryDate,
       narration: params.narration.trim(),
       referenceType: "MANUAL",
       referenceId: params.referenceId?.trim() || undefined,
       lines: params.lines,
+      idempotencyKey: params.idempotencyKey,
     },
     client
   );
@@ -1122,57 +1187,83 @@ export async function reverseJournalEntry(
   journalId: string,
   reversalDate: Date = new Date(),
   reason?: string,
-  client: any = prisma
+  client: any = prisma,
+  idempotencyKey?: string
 ) {
-  const journal = await client.journalEntry.findFirst({
-    where: { id: journalId, tenantId },
-    include: {
-      lines: {
-        include: { account: true },
+  const effectiveKey = idempotencyKey?.trim() || `REV_JRN:${tenantId}:${journalId}`;
+  const runReversal = async (tx: any) => {
+    const journal = await tx.journalEntry.findFirst({
+      where: { id: journalId, tenantId },
+      include: {
+        lines: {
+          include: { account: true },
+        },
       },
-    },
-  });
+    });
 
-  if (!journal) {
-    throw new CrossTenantAccessDeniedError("Journal entry not found");
-  }
+    if (!journal) {
+      throw new CrossTenantAccessDeniedError("Journal entry not found");
+    }
 
-  if (journal.referenceType === "REVERSAL") {
-    throw new Error("Cannot reverse an existing reversal entry");
-  }
+    if (journal.referenceType === "REVERSAL") {
+      throw new Error("Cannot reverse an existing reversal entry");
+    }
 
-  const existingReversal = await client.journalEntry.findFirst({
-    where: {
+    const existingReversal = await tx.journalEntry.findFirst({
+      where: {
+        tenantId,
+        referenceType: "REVERSAL",
+        referenceId: journal.id,
+      },
+    });
+
+    if (existingReversal) {
+      throw new Error(`This journal entry has already been reversed by voucher #${existingReversal.entryNumber}`);
+    }
+
+    const reversingLines: JournalLineInput[] = journal.lines.map((l: any) => ({
+      accountCode: l.account.code,
+      debit: l.credit,
+      credit: l.debit,
+      description: `Reversal: ${l.description || journal.narration}`,
+    }));
+
+    const reversalNarration = `Reversal of ${journal.entryNumber}${reason ? `: ${reason}` : ` (${journal.narration})`}`;
+
+    return await postJournalEntry(
+      {
+        tenantId,
+        entryDate: reversalDate,
+        narration: reversalNarration,
+        referenceType: "REVERSAL",
+        referenceId: journal.id,
+        lines: reversingLines,
+      },
+      tx
+    );
+  };
+
+  if (idempotencyKey || (typeof client?.idempotencyRecord?.create === "function" && typeof client?.$transaction === "function")) {
+    const outcome = await executeIdempotentTransaction<any>({
+      client,
       tenantId,
-      referenceType: "REVERSAL",
-      referenceId: journal.id,
-    },
-  });
-
-  if (existingReversal) {
-    throw new Error(`This journal entry has already been reversed by voucher #${existingReversal.entryNumber}`);
+      idempotencyKey: effectiveKey,
+      action: "REVERSE_JOURNAL_ENTRY",
+      payload: { journalId },
+      execute: runReversal,
+    });
+    if (outcome.isDuplicate) {
+      if (idempotencyKey?.trim()) {
+        return { isDuplicate: true, journalEntry: outcome.result.journalEntry };
+      }
+      throw new Error(
+        `This journal entry has already been reversed by voucher #${outcome.result.journalEntry?.entryNumber}`
+      );
+    }
+    return outcome.result;
   }
 
-  const reversingLines: JournalLineInput[] = journal.lines.map((l: any) => ({
-    accountCode: l.account.code,
-    debit: l.credit,
-    credit: l.debit,
-    description: `Reversal: ${l.description || journal.narration}`,
-  }));
-
-  const reversalNarration = `Reversal of ${journal.entryNumber}${reason ? `: ${reason}` : ` (${journal.narration})`}`;
-
-  return await postJournalEntry(
-    {
-      tenantId,
-      entryDate: reversalDate,
-      narration: reversalNarration,
-      referenceType: "REVERSAL",
-      referenceId: journal.id,
-      lines: reversingLines,
-    },
-    client
-  );
+  return await runTransactionWithRetry(client, runReversal);
 }
 
 /**

@@ -136,7 +136,7 @@ export default function DashboardOverviewPage() {
           </Link>
           <Link href="/inventory">
             <Button size="sm" variant="outline">
-              <Plus className="h-4 w-4 text-[#3A6B4C]" strokeWidth={1.65} />
+              <Plus className="h-4 w-4 text-[#757771]" strokeWidth={1.65} />
               {t("inventory.addProduct")}
             </Button>
           </Link>

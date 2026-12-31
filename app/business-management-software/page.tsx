@@ -1,6 +1,5 @@
 import React from "react";
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { 
   ArrowRight, 
@@ -13,6 +12,7 @@ import {
 } from "lucide-react";
 import { PublicHeader } from "@/components/public-header";
 import { PublicFooter } from "@/components/public-footer";
+import { DashboardPreviewFrame } from "@/components/previews/dashboard-preview-frame";
 import { JsonLd } from "@/components/seo/json-ld";
 import { getBreadcrumbSchema, getFaqSchema, siteConfig } from "@/lib/seo/config";
 
@@ -123,16 +123,9 @@ export default function BusinessManagementSoftwarePage() {
               </Link>
             </div>
 
-            {/* Business Suite Dashboard Preview Screenshot */}
-            <div className="mx-auto mt-12 max-w-5xl overflow-hidden rounded-2xl border border-[#E3E1DC] bg-white p-2 sm:p-3 shadow-xl shadow-slate-200/50">
-              <Image
-                src="/images/elvora-financial-dashboard-overview.webp"
-                alt="Elvora Business Management Suite Live Dashboard Overview"
-                width={1000}
-                height={650}
-                priority
-                className="w-full rounded-xl object-cover"
-              />
+            {/* Business Suite Dashboard Preview */}
+            <div className="mx-auto mt-12 max-w-5xl text-left">
+              <DashboardPreviewFrame />
             </div>
           </div>
         </section>
@@ -256,20 +249,20 @@ export default function BusinessManagementSoftwarePage() {
         {/* Bottom CTA Banner */}
         <section className="bg-[#182C1E] text-white py-14 px-4 text-center">
           <div className="max-w-3xl mx-auto space-y-4">
-            <h2 className="text-2xl sm:text-3xl font-semibold">Ready to Modernize Your Business Operations?</h2>
-            <p className="text-sm text-blue-100 max-w-xl mx-auto">
+            <h2 className="text-2xl sm:text-3xl font-medium text-[#FAFAF7]">Ready to Modernize Your Business Operations?</h2>
+            <p className="text-sm text-[#D5E2D7] max-w-xl mx-auto">
               Experience fast billing, automated stock audits, and real-time ledger accounting with Elvora today.
             </p>
-            <div className="pt-2 flex justify-center gap-4">
+            <div className="pt-2 flex flex-wrap justify-center gap-4">
               <Link
                 href="/register"
-                className="rounded-lg bg-white px-6 py-3 text-xs sm:text-sm font-bold text-[#3A6B4C] shadow-sm hover:bg-[#EAE8E3] transition-colors"
+                className="rounded-lg bg-[#FAFAF7] px-6 py-3 text-xs sm:text-sm font-medium text-[#1C3425] shadow-sm hover:bg-[#EAE8E3] transition-colors duration-150"
               >
                 Get Started Today
               </Link>
               <Link
                 href="/contact"
-                className="rounded-lg border border-blue-400 bg-transparent px-6 py-3 text-xs sm:text-sm font-bold text-white hover:bg-blue-800/50 transition-colors"
+                className="rounded-lg border border-white/25 bg-transparent px-6 py-3 text-xs sm:text-sm font-medium text-[#FAFAF7] hover:bg-white/10 transition-colors duration-150"
               >
                 Contact Sales
               </Link>

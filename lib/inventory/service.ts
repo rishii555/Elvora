@@ -1,4 +1,5 @@
-import prisma, { runInTransaction } from "@/lib/db/prisma";
+import prisma, { runInTransaction, runTransactionWithRetry } from "@/lib/db/prisma";
+import { executeIdempotentTransaction } from "@/lib/db/idempotency";
 import { Decimal } from "@/lib/finance/decimal";
 import { hasPermission, TenantRole } from "@/lib/auth/permissions";
 import { CrossTenantReferenceError, CrossTenantAccessDeniedError } from "@/lib/tenant/isolation";
@@ -48,6 +49,7 @@ export interface StockAdjustmentParams {
   reason: StockAdjustmentReason;
   notes?: string;
   unitCost?: number;
+  idempotencyKey?: string;
 }
 
 export interface SaleDeductionItem {
@@ -263,7 +265,7 @@ async function resolveLocationForSync(
   return null;
 }
 
-// Helper to atomically synchronize location stock decrement
+// Helper to atomically synchronize location stock decrement without cross-location fabrication
 async function syncLocationDecrement(
   tx: any,
   tenantId: string,
@@ -271,7 +273,7 @@ async function syncLocationDecrement(
   variantId: string,
   qty: number,
   allowNegative: boolean,
-  currentVariantStockFallback: number
+  variantBalanceAfterDecrement: number
 ) {
   if (!tx.locationStock || typeof tx.locationStock.updateMany !== "function") return;
 
@@ -288,16 +290,38 @@ async function syncLocationDecrement(
           })
         : null;
 
-      if (!locStock && currentVariantStockFallback >= qty) {
-        await tx.locationStock.create({
-          data: {
-            tenantId,
-            locationId,
-            variantId,
-            stock: currentVariantStockFallback - qty,
-          },
-        });
-        return;
+      if (!locStock) {
+        // Legacy initialization is permitted ONLY when target is an active default location
+        // AND zero LocationStock rows exist anywhere for this variant (never steal from other warehouses).
+        const isDefaultLoc = tx.inventoryLocation?.findFirst
+          ? Boolean(
+              await tx.inventoryLocation.findFirst({
+                where: { id: locationId, tenantId, isDefault: true, isActive: true },
+                select: { id: true },
+              })
+            )
+          : false;
+        const anyLocStockCount =
+          typeof tx.locationStock.count === "function"
+            ? await tx.locationStock.count({ where: { tenantId, variantId } })
+            : typeof tx.locationStock.findMany === "function"
+            ? (await tx.locationStock.findMany({ where: { tenantId, variantId }, take: 1 })).length
+            : 1;
+
+        if (isDefaultLoc && anyLocStockCount === 0) {
+          if (variantBalanceAfterDecrement < 0) {
+            throw new InsufficientStockError(variantId, variantBalanceAfterDecrement + qty, qty);
+          }
+          await tx.locationStock.create({
+            data: {
+              tenantId,
+              locationId,
+              variantId,
+              stock: variantBalanceAfterDecrement,
+            },
+          });
+          return;
+        }
       }
       throw new InsufficientStockError(variantId, locStock?.stock ?? 0, qty);
     }
@@ -307,20 +331,39 @@ async function syncLocationDecrement(
       data: { stock: { decrement: qty } },
     });
     if (res.count === 0) {
+      const isDefaultLoc = tx.inventoryLocation?.findFirst
+        ? Boolean(
+            await tx.inventoryLocation.findFirst({
+              where: { id: locationId, tenantId, isDefault: true, isActive: true },
+              select: { id: true },
+            })
+          )
+        : false;
+      const anyLocStockCount =
+        typeof tx.locationStock.count === "function"
+          ? await tx.locationStock.count({ where: { tenantId, variantId } })
+          : typeof tx.locationStock.findMany === "function"
+          ? (await tx.locationStock.findMany({ where: { tenantId, variantId }, take: 1 })).length
+          : 1;
+
+      const initialStock =
+        isDefaultLoc && anyLocStockCount === 0 ? variantBalanceAfterDecrement : -qty;
+
       await tx.locationStock.create({
-        data: { tenantId, locationId, variantId, stock: -qty },
+        data: { tenantId, locationId, variantId, stock: initialStock },
       });
     }
   }
 }
 
-// Helper to atomically synchronize location stock increment
+// Helper to atomically synchronize location stock increment without losing legacy default stock
 async function syncLocationIncrement(
   tx: any,
   tenantId: string,
   locationId: string,
   variantId: string,
-  qty: number
+  qty: number,
+  variantBalanceAfterIncrement?: number
 ) {
   if (!tx.locationStock || typeof tx.locationStock.updateMany !== "function") return;
 
@@ -329,8 +372,28 @@ async function syncLocationIncrement(
     data: { stock: { increment: qty } },
   });
   if (res.count === 0) {
+    let initialStock = qty;
+    if (variantBalanceAfterIncrement !== undefined) {
+      const isDefaultLoc = tx.inventoryLocation?.findFirst
+        ? Boolean(
+            await tx.inventoryLocation.findFirst({
+              where: { id: locationId, tenantId, isDefault: true, isActive: true },
+              select: { id: true },
+            })
+          )
+        : false;
+      const anyLocStockCount =
+        typeof tx.locationStock.count === "function"
+          ? await tx.locationStock.count({ where: { tenantId, variantId } })
+          : typeof tx.locationStock.findMany === "function"
+          ? (await tx.locationStock.findMany({ where: { tenantId, variantId }, take: 1 })).length
+          : 1;
+      if (isDefaultLoc && anyLocStockCount === 0) {
+        initialStock = variantBalanceAfterIncrement;
+      }
+    }
     await tx.locationStock.create({
-      data: { tenantId, locationId, variantId, stock: qty },
+      data: { tenantId, locationId, variantId, stock: initialStock },
     });
   }
 }
@@ -343,13 +406,26 @@ export async function recordStockAdjustment(
   params: StockAdjustmentParams,
   client: any = prisma
 ) {
-  const { tenantId, variantId, locationId, quantityDelta, reason, notes, unitCost } = params;
+  const { tenantId, variantId, locationId, quantityDelta, reason, notes, unitCost, idempotencyKey } = params;
 
   if (quantityDelta === 0 || quantityDelta === "0") {
     throw new Error("Quantity delta cannot be zero for stock adjustment");
   }
 
-  return await runInTransaction(client, async (tx: any) => {
+  const outcome = await executeIdempotentTransaction<any>({
+    client,
+    tenantId,
+    idempotencyKey,
+    action: "STOCK_ADJUSTMENT",
+    payload: {
+      variantId,
+      locationId: locationId || null,
+      quantityDelta: String(quantityDelta),
+      reason,
+      notes: notes || null,
+      unitCost: unitCost ?? null,
+    },
+    execute: async (tx: any) => {
     // 1. Fetch tenant policy for negative stock
     const tenant = await tx.tenant.findUnique({
       where: { id: tenantId },
@@ -418,10 +494,10 @@ export async function recordStockAdjustment(
           variantId,
           absQty,
           tenant.allowNegativeStock,
-          variant.currentStock
+          newBalance
         );
       } else {
-        await syncLocationIncrement(tx, tenantId, resolvedLocId, variantId, absQty);
+        await syncLocationIncrement(tx, tenantId, resolvedLocId, variantId, absQty, newBalance);
       }
     }
 
@@ -445,7 +521,10 @@ export async function recordStockAdjustment(
     });
 
     return { variant: updatedVariant, movement };
+    },
   });
+
+  return outcome.result;
 }
 
 /**
@@ -459,8 +538,8 @@ export async function processStockDeductionFromSale(
   const { tenantId, salesInvoiceId, locationId, items, idempotencyKey } = params;
   const refId = idempotencyKey || salesInvoiceId;
 
-  // Idempotency check: see if movements for this reference already exist
-  const existingMovements = await client.stockMovement.findMany({
+  // Fast-path replay check; re-verified inside the active transaction to avoid TOCTOU races
+  const preExistingMovements = await client.stockMovement.findMany({
     where: {
       tenantId,
       referenceId: refId,
@@ -468,12 +547,22 @@ export async function processStockDeductionFromSale(
     },
   });
 
-  if (existingMovements.length > 0) {
-    // Already processed, return idempotently without duplicate deduction
-    return { idempotent: true, movements: existingMovements };
+  if (preExistingMovements.length > 0) {
+    return { idempotent: true, movements: preExistingMovements };
   }
 
-  return await runInTransaction(client, async (tx: any) => {
+  return await runTransactionWithRetry(client, async (tx: any) => {
+    const existingMovements = await tx.stockMovement.findMany({
+      where: {
+        tenantId,
+        referenceId: refId,
+        type: "SALE",
+      },
+    });
+
+    if (existingMovements.length > 0) {
+      return { idempotent: true, movements: existingMovements };
+    }
     // 1. Fetch tenant policy
     const tenant = await tx.tenant.findUnique({
       where: { id: tenantId },
@@ -533,7 +622,7 @@ export async function processStockDeductionFromSale(
           consolidated.variantId,
           qtyToDeduct,
           tenant.allowNegativeStock,
-          variant.currentStock
+          decResult.balanceAfter
         );
       }
 
@@ -570,8 +659,7 @@ export async function processStockReceiptFromPurchase(
 ) {
   const { tenantId, purchaseInvoiceId, supplierId, locationId, items } = params;
 
-  // Check idempotency
-  const existingMovements = await client.stockMovement.findMany({
+  const preExistingMovements = await client.stockMovement.findMany({
     where: {
       tenantId,
       referenceId: purchaseInvoiceId,
@@ -579,11 +667,23 @@ export async function processStockReceiptFromPurchase(
     },
   });
 
-  if (existingMovements.length > 0) {
-    return { idempotent: true, movements: existingMovements };
+  if (preExistingMovements.length > 0) {
+    return { idempotent: true, movements: preExistingMovements };
   }
 
-  return await runInTransaction(client, async (tx: any) => {
+  return await runTransactionWithRetry(client, async (tx: any) => {
+    // Re-verify idempotency inside transaction
+    const existingMovements = await tx.stockMovement.findMany({
+      where: {
+        tenantId,
+        referenceId: purchaseInvoiceId,
+        type: "PURCHASE",
+      },
+    });
+
+    if (existingMovements.length > 0) {
+      return { idempotent: true, movements: existingMovements };
+    }
     // 1. Fetch and validate variants
     const variantIds = Array.from(new Set(items.map((i) => i.variantId)));
     const variants = await fetchVariantsBatch(tx, variantIds, tenantId);
@@ -626,7 +726,14 @@ export async function processStockReceiptFromPurchase(
       );
 
       if (resolvedLocId) {
-        await syncLocationIncrement(tx, tenantId, resolvedLocId, consolidated.variantId, qtyToAdd);
+        await syncLocationIncrement(
+          tx,
+          tenantId,
+          resolvedLocId,
+          consolidated.variantId,
+          qtyToAdd,
+          incResult.balanceAfter
+        );
       }
 
       // Update supplier-specific purchase price if supplier is provided
@@ -747,7 +854,14 @@ export async function processStockReturn(
         balanceAfter = res.balanceAfter;
 
         if (resolvedLocId) {
-          await syncLocationIncrement(tx, tenantId, resolvedLocId, consolidated.variantId, qty);
+          await syncLocationIncrement(
+            tx,
+            tenantId,
+            resolvedLocId,
+            consolidated.variantId,
+            qty,
+            balanceAfter
+          );
         }
       } else {
         // Purchase return: send stock back to vendor (decrement)
@@ -769,7 +883,7 @@ export async function processStockReturn(
             consolidated.variantId,
             qty,
             tenant.allowNegativeStock,
-            variant.currentStock
+            balanceAfter
           );
         }
       }
@@ -958,9 +1072,11 @@ export async function listInventoryItems(params: ListInventoryParams, client: an
 
     const resList = await client.stockReservation.findMany({
       where: resWhere,
-      select: { variantId: true, quantity: true },
+      select: { variantId: true, quantity: true, expiresAt: true },
     });
+    const now = new Date();
     for (const r of resList) {
+      if (r.expiresAt && new Date(r.expiresAt) <= now) continue;
       const cur = reservationMap.get(r.variantId) || 0;
       reservationMap.set(r.variantId, cur + r.quantity);
     }

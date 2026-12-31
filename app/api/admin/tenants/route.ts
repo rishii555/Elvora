@@ -1,10 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
-import { requirePlatformAdminContext, PlatformAdminAuthError } from "@/lib/admin/auth";
+import {
+  requirePlatformAdminContext,
+  requirePlatformAdminRole,
+  PlatformAdminAuthError,
+  PlatformAdminForbiddenError,
+} from "@/lib/admin/auth";
 import { listPlatformTenants, getPlatformStats } from "@/lib/admin/service";
 
 export async function GET(req: NextRequest) {
   try {
-    await requirePlatformAdminContext(req);
+    const admin = await requirePlatformAdminContext(req);
+    requirePlatformAdminRole(admin, ["SUPER_ADMIN", "SUPPORT_AGENT"]);
 
     const { searchParams } = new URL(req.url);
     const search = searchParams.get("search") || undefined;
@@ -27,7 +33,9 @@ export async function GET(req: NextRequest) {
     if (error instanceof PlatformAdminAuthError) {
       return NextResponse.json({ success: false, error: error.message }, { status: 401 });
     }
-    const message = error instanceof Error ? error.message : "Failed to load platform tenants";
-    return NextResponse.json({ success: false, error: message }, { status: 500 });
+    if (error instanceof PlatformAdminForbiddenError) {
+      return NextResponse.json({ success: false, error: error.message }, { status: 403 });
+    }
+    return NextResponse.json({ success: false, error: "Failed to load platform tenants" }, { status: 500 });
   }
 }

@@ -2,12 +2,16 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/db/prisma";
 import { requireTenantContext, TenantAuthorizationError } from "@/lib/tenant/context";
+import { requirePermission, PermissionDeniedError } from "@/lib/auth/permissions";
+import { recordAuditLog } from "@/lib/audit/service";
 import {
   getOnboardingState,
   saveOnboardingDraft,
   provisionTenantTemplate,
   getTemplateOrThrow,
 } from "@/lib/templates/service";
+
+const GSTIN_REGEX = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/;
 
 const saveDraftSchema = z.object({
   action: z.literal("save_draft"),
@@ -17,12 +21,20 @@ const saveDraftSchema = z.object({
 });
 
 const completeOnboardingSchema = z.object({
-  action: z.literal("complete").optional(),
+  action: z.literal("complete"),
+  confirmReconfigure: z.boolean().optional(),
   businessType: z.string().min(2, "Business template selection is required"),
   // Step 2 details
   tradeName: z.string().min(2, "Business name must be at least 2 characters"),
   legalName: z.string().optional(),
-  gstin: z.string().optional().nullable().or(z.literal("")),
+  gstin: z
+    .string()
+    .trim()
+    .transform((v) => v.toUpperCase())
+    .refine((v) => v === "" || GSTIN_REGEX.test(v), "Invalid 15-character GSTIN format")
+    .optional()
+    .nullable()
+    .or(z.literal("")),
   stateCode: z.string().length(2, "Valid 2-digit state code required").optional(),
   phone: z.string().min(10, "Valid phone number required").optional(),
   email: z.string().email("Valid email required").optional().nullable().or(z.literal("")),
@@ -46,18 +58,7 @@ const completeOnboardingSchema = z.object({
 export async function GET(req: NextRequest) {
   try {
     const context = await requireTenantContext(req);
-
-    if (context.tenantId === "demo-tenant-id") {
-      return NextResponse.json({
-        success: true,
-        onboardingStep: 1,
-        onboardingCompleted: true,
-        tenant: {
-          id: "demo-tenant-id",
-          tradeName: "Universal Enterprises (Demo)",
-        },
-      });
-    }
+    requirePermission(context.role, "EDIT_SHOP_PROFILE");
 
     const state = await getOnboardingState(context.tenantId, prisma);
 
@@ -67,20 +68,38 @@ export async function GET(req: NextRequest) {
     });
   } catch (error: unknown) {
     if (error instanceof TenantAuthorizationError) {
-      return NextResponse.json({ error: error.message }, { status: 401 });
+      return NextResponse.json({ success: false, error: error.message }, { status: 401 });
     }
-    const message = error instanceof Error ? error.message : "Failed to load onboarding state";
-    return NextResponse.json({ error: message }, { status: 500 });
+    if (error instanceof PermissionDeniedError) {
+      return NextResponse.json({ success: false, error: error.message }, { status: 403 });
+    }
+    return NextResponse.json({ success: false, error: "Failed to load onboarding state" }, { status: 500 });
   }
 }
 
 export async function POST(req: NextRequest) {
   try {
     const context = await requireTenantContext(req);
+    requirePermission(context.role, "EDIT_SHOP_PROFILE");
+
     const body = await req.json();
+    const existingConfig = await prisma.tenantConfig.findUnique({
+      where: { tenantId: context.tenantId },
+      select: { onboardingCompleted: true },
+    });
 
     // Check if this is a draft save request
-    if (body.action === "save_draft") {
+    if (body?.action === "save_draft") {
+      if (existingConfig?.onboardingCompleted) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: "Onboarding is already completed. Use Shop Settings to update workspace configuration.",
+          },
+          { status: 409 }
+        );
+      }
+
       const draft = saveDraftSchema.parse(body);
       await saveOnboardingDraft({
         tenantId: context.tenantId,
@@ -90,6 +109,18 @@ export async function POST(req: NextRequest) {
         db: prisma,
       });
 
+      await recordAuditLog({
+        tenantId: context.tenantId,
+        userId: context.userId,
+        action: "ONBOARDING_DRAFT_SAVED",
+        entityType: "TenantConfig",
+        entityId: context.tenantId,
+        changes: {
+          step: draft.step,
+          businessType: draft.businessType || null,
+        },
+      });
+
       return NextResponse.json({
         success: true,
         message: `Step ${draft.step} progress saved successfully`,
@@ -97,8 +128,19 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    // Otherwise, execute Step 8 Finalization & Tenant Configuration
+    // Otherwise, require explicit completion action and validate payload
     const validated = completeOnboardingSchema.parse(body);
+
+    if (existingConfig?.onboardingCompleted && !validated.confirmReconfigure) {
+      return NextResponse.json(
+        {
+          success: false,
+          error:
+            "Onboarding is already completed. Pass confirmReconfigure: true or use Shop Settings to update configuration.",
+        },
+        { status: 409 }
+      );
+    }
 
     // Validate that the business template exists
     const template = getTemplateOrThrow(validated.businessType);
@@ -147,6 +189,30 @@ export async function POST(req: NextRequest) {
       },
     });
 
+    // Record audit log without storing sensitive bankDetails or upiId values
+    await recordAuditLog({
+      tenantId: context.tenantId,
+      userId: context.userId,
+      action: existingConfig?.onboardingCompleted
+        ? "SHOP_ONBOARDING_RECONFIGURED"
+        : "SHOP_ONBOARDING_COMPLETED",
+      entityType: "Tenant",
+      entityId: context.tenantId,
+      changes: {
+        businessType: template.id,
+        tradeName: validated.tradeName,
+        legalName: validated.legalName || validated.tradeName,
+        stateCode: validated.stateCode || "09",
+        hasGstin: Boolean(validated.gstin?.trim()),
+        enableWarehouses: validated.enableWarehouses,
+        allowNegativeStock: validated.allowNegativeStock ?? false,
+        invoicePrefix: validated.invoicePrefix?.trim() || "INV-",
+        printFormat: invoiceSettings.printFormat,
+        hasBankDetails: Boolean(validated.bankDetails?.trim()),
+        hasUpiId: Boolean(validated.upiId?.trim()),
+      },
+    });
+
     return NextResponse.json({
       success: true,
       message: `Successfully configured ${template.name} workspace!`,
@@ -158,12 +224,20 @@ export async function POST(req: NextRequest) {
     });
   } catch (error: unknown) {
     if (error instanceof TenantAuthorizationError) {
-      return NextResponse.json({ error: error.message }, { status: 401 });
+      return NextResponse.json({ success: false, error: error.message }, { status: 401 });
+    }
+    if (error instanceof PermissionDeniedError) {
+      return NextResponse.json({ success: false, error: error.message }, { status: 403 });
     }
     if (error instanceof z.ZodError) {
-      return NextResponse.json({ error: error.errors[0]?.message || "Validation failed" }, { status: 400 });
+      return NextResponse.json(
+        { success: false, error: error.errors[0]?.message || "Validation failed" },
+        { status: 400 }
+      );
     }
-    const message = error instanceof Error ? error.message : "Failed to process onboarding";
-    return NextResponse.json({ error: message }, { status: 500 });
+    if (error instanceof SyntaxError) {
+      return NextResponse.json({ success: false, error: "Invalid JSON payload" }, { status: 400 });
+    }
+    return NextResponse.json({ success: false, error: "Failed to process onboarding" }, { status: 500 });
   }
 }

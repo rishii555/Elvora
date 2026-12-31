@@ -105,8 +105,8 @@ export default function PlatformAdminDashboardPage() {
               <BrandEmblem size={28} variant="color" />
             </div>
             <div>
-              <span className="font-bold text-white text-base">Elvora Platform Console</span>
-              <span className="ml-2 text-xs text-blue-400 font-mono bg-blue-950/80 px-2 py-0.5 rounded border border-blue-800/60">
+              <span className="font-medium text-white text-base">Elvora Platform Console</span>
+              <span className="ml-2 text-xs text-[#9CC2A5] font-mono bg-[#1C3425] px-2 py-0.5 rounded border border-[#3A6B4C]/60">
                 Registration Approvals & Workspaces
               </span>
             </div>

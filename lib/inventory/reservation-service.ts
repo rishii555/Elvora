@@ -1,4 +1,4 @@
-import prisma, { runInTransaction } from "@/lib/db/prisma";
+import prisma, { runTransactionWithRetry } from "@/lib/db/prisma";
 import { Decimal } from "@/lib/finance/decimal";
 import { CrossTenantReferenceError } from "@/lib/tenant/isolation";
 import {
@@ -69,10 +69,105 @@ export interface StockAvailabilityResult {
   minStockAlert: number;
 }
 
+function isReservationActive(r: { status: string; expiresAt?: Date | string | null }, now: Date): boolean {
+  if (r.status !== "PENDING" && r.status !== "CONFIRMED") return false;
+  if (!r.expiresAt) return true;
+  return new Date(r.expiresAt) > now;
+}
+
+async function releaseExpiredReservationsInTx(
+  tx: any,
+  tenantId: string,
+  variantId: string,
+  now: Date
+) {
+  const candidates = await tx.stockReservation.findMany({
+    where: {
+      tenantId,
+      variantId,
+      status: { in: ["PENDING", "CONFIRMED"] },
+    },
+    select: { id: true, status: true, expiresAt: true, notes: true, locationId: true },
+  });
+
+  const overdue = candidates.filter((r: any) => r.expiresAt && new Date(r.expiresAt) <= now);
+  const affectedLocations = new Set<string>();
+  for (const r of overdue) {
+    const expiredNote = r.notes ? `${r.notes} [AUTO-EXPIRED]` : "[AUTO-EXPIRED]";
+    if (typeof tx.stockReservation?.updateMany === "function") {
+      await tx.stockReservation.updateMany({
+        where: { id: r.id, tenantId, status: { in: ["PENDING", "CONFIRMED"] } },
+        data: { status: "RELEASED", notes: expiredNote },
+      });
+    } else if (typeof tx.stockReservation?.update === "function") {
+      await tx.stockReservation.update({
+        where: { id: r.id },
+        data: { status: "RELEASED", notes: expiredNote },
+      });
+    }
+    if (r.locationId) {
+      affectedLocations.add(r.locationId);
+    }
+  }
+  if (overdue.length > 0) {
+    await syncReservedCountersInTx(tx, tenantId, variantId, null, now);
+    for (const locId of affectedLocations) {
+      await syncReservedCountersInTx(tx, tenantId, variantId, locId, now);
+    }
+  }
+}
+
+async function syncReservedCountersInTx(
+  tx: any,
+  tenantId: string,
+  variantId: string,
+  locationId: string | null | undefined,
+  now: Date
+) {
+  if (typeof tx.productVariant?.updateMany !== "function") return;
+
+  const variant = await tx.productVariant.findFirst({
+    where: { id: variantId, tenantId },
+    select: { id: true, reservedStock: true },
+  });
+  if (!variant) return;
+
+  const allVariantRes = await tx.stockReservation.findMany({
+    where: {
+      tenantId,
+      variantId,
+      status: { in: ["PENDING", "CONFIRMED"] },
+    },
+    select: { quantity: true, locationId: true, expiresAt: true, status: true },
+  });
+
+  const activeVariantRes = allVariantRes.filter((r: any) => isReservationActive(r, now));
+  const variantTotal = activeVariantRes
+    .reduce((acc: Decimal, r: any) => acc.plus(new Decimal(r.quantity)), new Decimal(0))
+    .toNumber();
+
+  await tx.productVariant.updateMany({
+    where: { id: variantId, tenantId },
+    data: { reservedStock: variantTotal },
+  });
+
+  if (locationId && typeof tx.locationStock?.updateMany === "function") {
+    const locTotal = activeVariantRes
+      .filter((r: any) => r.locationId === locationId)
+      .reduce((acc: Decimal, r: any) => acc.plus(new Decimal(r.quantity)), new Decimal(0))
+      .toNumber();
+
+    await tx.locationStock.updateMany({
+      where: { tenantId, locationId, variantId },
+      data: { reservedStock: locTotal },
+    });
+  }
+}
+
 /**
  * Calculates real-time stock availability for a variant, distinguishing:
  * - physicalStock: Current physical stock on hand (from ProductVariant or LocationStock)
- * - reservedStock: Sum of active (PENDING, CONFIRMED) reservations
+ * - reservedStock: Sum of active non-expired (PENDING, CONFIRMED) reservations
  * - availableStock: max(0, physicalStock - reservedStock)
  */
 export async function getVariantStockAvailability(
@@ -81,6 +176,7 @@ export async function getVariantStockAvailability(
   locationId?: string | null,
   client: any = prisma
 ): Promise<StockAvailabilityResult> {
+  const now = new Date();
   const variant = await client.productVariant.findFirst({
     where: { id: variantId, tenantId },
     include: { product: true },
@@ -100,7 +196,7 @@ export async function getVariantStockAvailability(
     physicalStock = locStock?.stock ?? 0;
   }
 
-  // Query active reservations
+  // Query active non-expired reservations
   const resWhere: any = {
     tenantId,
     variantId,
@@ -110,10 +206,12 @@ export async function getVariantStockAvailability(
     resWhere.locationId = locationId;
   }
 
-  const activeReservations = await client.stockReservation.findMany({
+  const candidateReservations = await client.stockReservation.findMany({
     where: resWhere,
-    select: { quantity: true },
+    select: { quantity: true, expiresAt: true, status: true },
   });
+
+  const activeReservations = candidateReservations.filter((r: any) => isReservationActive(r, now));
 
   const reservedDecimal = activeReservations.reduce(
     (acc: Decimal, r: any) => acc.plus(new Decimal(r.quantity)),
@@ -140,115 +238,285 @@ export async function getVariantStockAvailability(
 
 /**
  * Creates a stock reservation against available inventory.
- * Validates UOM precision, verifies availableStock >= requestedQuantity,
- * and records the reservation atomically.
+ * Atomically expires stale holds, acquires a WiredTiger CAS lock on stock counters,
+ * and enforces availableStock >= requestedQuantity inside a retryable transaction.
  */
 export async function reserveStock(input: ReserveStockInput, client: any = prisma) {
   const { tenantId, variantId, locationId, quantity, referenceType, referenceId, notes, expiresAt } = input;
+  const idempotencyKey = `RESERVE:${tenantId}:${variantId}:${referenceType}:${referenceId}`;
 
-  return await runInTransaction(client, async (tx: any) => {
-    // 1. Fetch variant with tenant boundary
-    const variant = await tx.productVariant.findFirst({
-      where: { id: variantId, tenantId },
-      include: { product: true },
-    });
-    if (!variant) {
-      throw new CrossTenantReferenceError(`Variant '${variantId}' does not belong to tenant '${tenantId}'`);
-    }
+  return await runTransactionWithRetry(
+    client,
+    async (tx: any) => {
+      const now = new Date();
 
-    // 2. Validate location if supplied
-    if (locationId) {
-      const location = await tx.inventoryLocation.findFirst({
-        where: { id: locationId, tenantId },
+      // 1. Fetch variant with tenant boundary
+      const variant = await tx.productVariant.findFirst({
+        where: { id: variantId, tenantId },
+        include: { product: true },
       });
-      if (!location) {
-        throw new CrossTenantReferenceError(`Location '${locationId}' does not belong to tenant '${tenantId}'`);
+      if (!variant) {
+        throw new CrossTenantReferenceError(`Variant '${variantId}' does not belong to tenant '${tenantId}'`);
       }
-      if (!location.isActive) {
-        throw new InvalidReservationStateError(`Cannot reserve stock in inactive location '${location.name}'`);
+
+      // 2. Validate location if supplied
+      if (locationId) {
+        const location = await tx.inventoryLocation.findFirst({
+          where: { id: locationId, tenantId },
+        });
+        if (!location) {
+          throw new CrossTenantReferenceError(`Location '${locationId}' does not belong to tenant '${tenantId}'`);
+        }
+        if (!location.isActive) {
+          throw new InvalidReservationStateError(`Cannot reserve stock in inactive location '${location.name}'`);
+        }
       }
-    }
 
-    // 3. Precision validation against UOM
-    const validatedQtyDecimal = parseAndValidateQuantity(quantity, variant.product.uom);
-    const requestedQty = toPrismaQuantity(validatedQtyDecimal);
+      // 3. Precision validation against UOM
+      const validatedQtyDecimal = parseAndValidateQuantity(quantity, variant.product.uom);
+      const requestedQty = toPrismaQuantity(validatedQtyDecimal);
 
-    // 4. Calculate available stock
-    const availability = await getVariantStockAvailability(tenantId, variantId, locationId, tx);
+      // 4. Expire overdue reservations before checking idempotency & availability
+      await releaseExpiredReservationsInTx(tx, tenantId, variantId, now);
 
-    if (requestedQty > availability.availableStock) {
-      throw new InsufficientAvailableStockError(
-        variantId,
-        availability.physicalStock,
-        availability.reservedStock,
-        availability.availableStock,
-        requestedQty
-      );
-    }
+      // 5. Re-fetch refreshed variant and location stock AFTER expiry cleanup inside the active tx
+      const refreshedVariant = await tx.productVariant.findFirst({
+        where: { id: variantId, tenantId },
+        include: { product: true },
+      });
+      if (!refreshedVariant) {
+        throw new CrossTenantReferenceError(`Variant '${variantId}' does not belong to tenant '${tenantId}'`);
+      }
 
-    // 5. Idempotency check: see if reservation for this reference already exists
-    const existing = await tx.stockReservation.findFirst({
-      where: {
-        tenantId,
-        referenceType,
-        referenceId,
-        variantId,
-        status: { in: ["PENDING", "CONFIRMED"] },
-      },
-    });
+      let refreshedLocStock: any = null;
+      if (locationId) {
+        refreshedLocStock = await tx.locationStock.findUnique({
+          where: { locationId_variantId: { locationId, variantId } },
+          select: { id: true, stock: true, reservedStock: true },
+        });
+      }
 
-    if (existing) {
-      return {
-        idempotent: true,
-        reservation: existing,
-        availability,
-      };
-    }
-
-    // 6. Create reservation
-    const reservation = await tx.stockReservation.create({
-      data: {
-        tenantId,
-        locationId: locationId || null,
-        variantId,
-        quantity: requestedQty,
-        status: "CONFIRMED",
-        referenceType,
-        referenceId,
-        notes: notes || null,
-        expiresAt: expiresAt ? new Date(expiresAt) : null,
-      },
-      include: {
-        variant: {
-          include: { product: true },
+      // 6. Idempotency check: active non-expired reservation for this reference (reject mismatched location)
+      const existing = await tx.stockReservation.findFirst({
+        where: {
+          tenantId,
+          referenceType,
+          referenceId,
+          variantId,
+          status: { in: ["PENDING", "CONFIRMED"] },
         },
-        location: true,
-      },
-    });
+      });
 
-    const newAvailable = Math.max(0, availability.availableStock - requestedQty);
+      const availability = await getVariantStockAvailability(tenantId, variantId, locationId, tx);
 
-    return {
-      idempotent: false,
-      reservation,
-      availability: {
-        ...availability,
-        reservedStock: availability.reservedStock + requestedQty,
-        availableStock: newAvailable,
-      },
-    };
-  });
+      if (existing && isReservationActive(existing, now)) {
+        const existingLoc = existing.locationId || null;
+        const requestedLoc = locationId || null;
+        if (existingLoc !== requestedLoc) {
+          throw new InvalidReservationStateError(
+            `Active reservation already exists for '${referenceType}#${referenceId}' at a different location.`
+          );
+        }
+        return {
+          idempotent: true,
+          reservation: existing,
+          availability,
+        };
+      }
+
+      // Check global variant availability as well when locationId is provided
+      if (requestedQty > availability.availableStock) {
+        throw new InsufficientAvailableStockError(
+          variantId,
+          availability.physicalStock,
+          availability.reservedStock,
+          availability.availableStock,
+          requestedQty
+        );
+      }
+
+      const globalAvail = locationId
+        ? await getVariantStockAvailability(tenantId, variantId, null, tx)
+        : availability;
+
+      if (requestedQty > globalAvail.availableStock) {
+        throw new InsufficientAvailableStockError(
+          variantId,
+          globalAvail.physicalStock,
+          globalAvail.reservedStock,
+          globalAvail.availableStock,
+          requestedQty
+        );
+      }
+
+      // 7. Atomic Compare-And-Swap lock using post-cleanup refreshed ProductVariant / LocationStock counters
+      if (typeof tx.productVariant?.updateMany === "function") {
+        const nextVariantReserved = new Decimal(globalAvail.reservedStock)
+          .plus(requestedQty)
+          .toNumber();
+        const variantExpectedReserved = refreshedVariant.reservedStock ?? null;
+        let lockRes = await tx.productVariant.updateMany({
+          where: {
+            id: variantId,
+            tenantId,
+            currentStock: refreshedVariant.currentStock,
+            reservedStock: variantExpectedReserved,
+          },
+          data: {
+            reservedStock: nextVariantReserved,
+          },
+        });
+        // Support legacy MongoDB docs where @default(0) hydrated 0 on read while stored BSON field is null/missing
+        if ((!lockRes || lockRes.count !== 1) && variantExpectedReserved === 0) {
+          lockRes = await tx.productVariant.updateMany({
+            where: {
+              id: variantId,
+              tenantId,
+              currentStock: refreshedVariant.currentStock,
+              reservedStock: null,
+            },
+            data: {
+              reservedStock: nextVariantReserved,
+            },
+          });
+        }
+        if (!lockRes || lockRes.count !== 1) {
+          throw new InsufficientAvailableStockError(
+            variantId,
+            availability.physicalStock,
+            availability.reservedStock,
+            availability.availableStock,
+            requestedQty
+          );
+        }
+
+        if (locationId && refreshedLocStock && typeof tx.locationStock?.updateMany === "function") {
+          const nextLocReserved = new Decimal(availability.reservedStock)
+            .plus(requestedQty)
+            .toNumber();
+          const locExpectedReserved = refreshedLocStock.reservedStock ?? null;
+          let locLockRes = await tx.locationStock.updateMany({
+            where: {
+              tenantId,
+              locationId,
+              variantId,
+              stock: refreshedLocStock.stock,
+              reservedStock: locExpectedReserved,
+            },
+            data: {
+              reservedStock: nextLocReserved,
+            },
+          });
+          if ((!locLockRes || locLockRes.count !== 1) && locExpectedReserved === 0) {
+            locLockRes = await tx.locationStock.updateMany({
+              where: {
+                tenantId,
+                locationId,
+                variantId,
+                stock: refreshedLocStock.stock,
+                reservedStock: null,
+              },
+              data: {
+                reservedStock: nextLocReserved,
+              },
+            });
+          }
+          if (!locLockRes || locLockRes.count !== 1) {
+            throw new InsufficientAvailableStockError(
+              variantId,
+              availability.physicalStock,
+              availability.reservedStock,
+              availability.availableStock,
+              requestedQty
+            );
+          }
+        }
+      }
+
+      // 8. Create reservation
+      const reservation = await tx.stockReservation.create({
+        data: {
+          tenantId,
+          locationId: locationId || null,
+          variantId,
+          quantity: requestedQty,
+          status: "CONFIRMED",
+          referenceType,
+          referenceId,
+          notes: notes || null,
+          expiresAt: expiresAt ? new Date(expiresAt) : null,
+        },
+        include: {
+          variant: {
+            include: { product: true },
+          },
+          location: true,
+        },
+      });
+
+      const newAvailable = Math.max(0, availability.availableStock - requestedQty);
+
+      return {
+        idempotent: false,
+        reservation,
+        availability: {
+          ...availability,
+          reservedStock: availability.reservedStock + requestedQty,
+          availableStock: newAvailable,
+        },
+      };
+    },
+    { maxRetries: 6, baseDelayMs: 50, maxDelayMs: 500, idempotencyKey }
+  );
 }
 
 /**
- * Releases an active stock reservation back to available inventory.
+ * Releases an active stock reservation back to available inventory atomically.
  */
 export async function releaseStockReservation(
   tenantId: string,
   reservationId: string,
   client: any = prisma
 ) {
-  return await runInTransaction(client, async (tx: any) => {
+  return await runTransactionWithRetry(client, async (tx: any) => {
+    if (typeof tx.stockReservation?.updateMany === "function") {
+      const transition = await tx.stockReservation.updateMany({
+        where: {
+          id: reservationId,
+          tenantId,
+          status: { in: ["PENDING", "CONFIRMED"] },
+        },
+        data: { status: "RELEASED" },
+      });
+
+      const reservation = await tx.stockReservation.findFirst({
+        where: { id: reservationId, tenantId },
+      });
+
+      if (!reservation) {
+        throw new ReservationNotFoundError(reservationId);
+      }
+
+      if (transition.count === 0) {
+        if (reservation.status === "RELEASED") {
+          return { idempotent: true, reservation };
+        }
+        if (reservation.status === "CONSUMED") {
+          throw new InvalidReservationStateError("Cannot release an already consumed reservation");
+        }
+        throw new InvalidReservationStateError(`Cannot release reservation in status '${reservation.status}'`);
+      }
+
+      await syncReservedCountersInTx(
+        tx,
+        tenantId,
+        reservation.variantId,
+        reservation.locationId,
+        new Date()
+      );
+      return { idempotent: false, reservation };
+    }
+
     const reservation = await tx.stockReservation.findFirst({
       where: { id: reservationId, tenantId },
     });
@@ -275,14 +543,52 @@ export async function releaseStockReservation(
 }
 
 /**
- * Marks a stock reservation as consumed when the related order/invoice completes.
+ * Marks a stock reservation as consumed atomically when the related order/invoice completes.
  */
 export async function consumeStockReservation(
   tenantId: string,
   reservationId: string,
   client: any = prisma
 ) {
-  return await runInTransaction(client, async (tx: any) => {
+  return await runTransactionWithRetry(client, async (tx: any) => {
+    if (typeof tx.stockReservation?.updateMany === "function") {
+      const transition = await tx.stockReservation.updateMany({
+        where: {
+          id: reservationId,
+          tenantId,
+          status: { in: ["PENDING", "CONFIRMED"] },
+        },
+        data: { status: "CONSUMED" },
+      });
+
+      const reservation = await tx.stockReservation.findFirst({
+        where: { id: reservationId, tenantId },
+      });
+
+      if (!reservation) {
+        throw new ReservationNotFoundError(reservationId);
+      }
+
+      if (transition.count === 0) {
+        if (reservation.status === "CONSUMED") {
+          return { idempotent: true, reservation };
+        }
+        if (reservation.status === "RELEASED") {
+          throw new InvalidReservationStateError("Cannot consume an already released reservation");
+        }
+        throw new InvalidReservationStateError(`Cannot consume reservation in status '${reservation.status}'`);
+      }
+
+      await syncReservedCountersInTx(
+        tx,
+        tenantId,
+        reservation.variantId,
+        reservation.locationId,
+        new Date()
+      );
+      return { idempotent: false, reservation };
+    }
+
     const reservation = await tx.stockReservation.findFirst({
       where: { id: reservationId, tenantId },
     });
@@ -364,7 +670,8 @@ export async function getLowStockInventory(
 ) {
   const where: any = { tenantId, isActive: true };
 
-  const [variants, locations, activeReservations] = await Promise.all([
+  const now = new Date();
+  const [variants, locations, candidateReservations] = await Promise.all([
     client.productVariant.findMany({
       where,
       include: {
@@ -377,9 +684,11 @@ export async function getLowStockInventory(
     }),
     client.stockReservation.findMany({
       where: { tenantId, status: { in: ["PENDING", "CONFIRMED"] } },
-      select: { variantId: true, locationId: true, quantity: true },
+      select: { variantId: true, locationId: true, quantity: true, expiresAt: true, status: true },
     }),
   ]);
+
+  const activeReservations = candidateReservations.filter((r: any) => isReservationActive(r, now));
 
   // Map active reservations by variantId and optional locationId
   const reservationMap = new Map<string, Decimal>();

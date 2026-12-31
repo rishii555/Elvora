@@ -177,7 +177,7 @@ export function FloatingAssistantLauncher() {
       label: language === "hi" ? "ग्राहक उधार" : language === "hinglish" ? "Customer Udhar" : "Customer Udhar",
       query: language === "hi" ? "ग्राहकों का कितना उधार बाकी है?" : language === "hinglish" ? "Customer udhar kitna baaki hai?" : "How much total Udhar is pending from customers?",
       icon: Users,
-      color: "text-indigo-600",
+      color: "text-[#3A6B4C]",
     },
     {
       label: language === "hi" ? "सहायता" : language === "hinglish" ? "Help & Support" : "Help & Support",

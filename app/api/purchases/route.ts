@@ -4,6 +4,7 @@ import { requireTenantContext, TenantAuthorizationError } from "@/lib/tenant/con
 import { requirePermission } from "@/lib/auth/permissions";
 import { createPurchaseInvoice, listPurchaseInvoices } from "@/lib/purchases/service";
 import { DatabaseTransactionUnavailableError } from "@/lib/db/prisma";
+import { getIdempotencyHttpError } from "@/lib/db/idempotency";
 
 const PurchaseItemSchema = z.object({
   variantId: z.string().min(1, "Variant ID is required"),
@@ -27,6 +28,7 @@ const CreatePurchaseInvoiceSchema = z.object({
   paymentMode: z.enum(["CASH", "BANK_TRANSFER", "UPI", "CHEQUE"]).default("BANK_TRANSFER"),
   paymentReference: z.string().optional(),
   notes: z.string().optional(),
+  idempotencyKey: z.string().optional(),
 });
 
 export async function GET(req: NextRequest) {
@@ -85,6 +87,7 @@ export async function POST(req: NextRequest) {
       paymentMode: validated.paymentMode,
       paymentReference: validated.paymentReference,
       notes: validated.notes,
+      idempotencyKey: validated.idempotencyKey || req.headers.get("idempotency-key") || undefined,
     });
 
     return NextResponse.json({
@@ -93,6 +96,10 @@ export async function POST(req: NextRequest) {
       invoice,
     });
   } catch (error: unknown) {
+    const idempErr = getIdempotencyHttpError(error);
+    if (idempErr) {
+      return NextResponse.json(idempErr.body, { status: idempErr.status });
+    }
     if (error instanceof TenantAuthorizationError) {
       return NextResponse.json({ success: false, error: error.message }, { status: 401 });
     }

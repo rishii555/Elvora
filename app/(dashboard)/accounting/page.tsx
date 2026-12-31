@@ -680,7 +680,7 @@ export default function AccountingDashboardPage() {
                                   : acc.type === "LIABILITY"
                                   ? "bg-amber-50 text-amber-700 border-amber-200"
                                   : acc.type === "EQUITY"
-                                  ? "bg-purple-50 text-purple-700 border-purple-200"
+                                  ? "bg-[#EFECE6] text-[#1A1B19] border-[#DCDAD3]"
                                   : acc.type === "REVENUE"
                                   ?"bg-[#EBF2ED] text-[#3A6B4C] border-[#D4E2D8]"
                                   : "bg-rose-50 text-rose-700 border-rose-200"
@@ -814,7 +814,7 @@ export default function AccountingDashboardPage() {
                               variant="outline"
                               className={
                                 isReversal
-                                  ? "bg-purple-50 text-purple-700 border-purple-200"
+                                  ? "bg-amber-50 text-amber-800 border-amber-200"
                                   : entry.referenceType === "MANUAL"
                                   ?"bg-[#EBF2ED] text-[#3A6B4C] border-[#D4E2D8]"
                                   : entry.referenceType === "CONTRA"
@@ -1095,7 +1095,7 @@ export default function AccountingDashboardPage() {
                     ))}
                   </div>
 
-                  <div className="flex justify-between items-center bg-purple-50 text-purple-900 p-2.5 rounded-lg font-bold text-sm mt-4">
+                  <div className="flex justify-between items-center bg-[#EEECE7] text-[#1A1B19] border border-[#DCDAD3] p-2.5 rounded-lg font-medium text-sm mt-4">
                     <span>OWNER&apos;S EQUITY & RESERVES</span>
                     <span>{formatINR(bsData?.report?.equity?.total || 0)}</span>
                   </div>

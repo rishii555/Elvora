@@ -261,6 +261,26 @@ describe("Elvora Unified Business Assistant & Support Engine Suite", () => {
   describe("5. Business Tools Execution & RBAC Enforcement", () => {
     const dummyRange = parseDateRange("this month");
 
+    beforeEach(() => {
+      const ledgerAccountsStore: any[] = [];
+
+      vi.spyOn(prisma.productVariant as any, "count").mockResolvedValue(0);
+      vi.spyOn(prisma.productVariant as any, "findMany").mockResolvedValue([]);
+      vi.spyOn(prisma.stockReservation as any, "findMany").mockResolvedValue([]);
+      vi.spyOn(prisma.salesInvoice as any, "findMany").mockResolvedValue([]);
+      vi.spyOn(prisma.salesReturn as any, "findMany").mockResolvedValue([]);
+      vi.spyOn(prisma.ledgerAccount as any, "findMany").mockImplementation(async ({ where }: any = {}) =>
+        ledgerAccountsStore
+          .filter((a) => (!where?.tenantId || a.tenantId === where.tenantId) && (!where?.type?.in || where.type.in.includes(a.type)))
+          .map((a) => ({ ...a, journalLines: [] }))
+      );
+      vi.spyOn(prisma.ledgerAccount as any, "create").mockImplementation(async ({ data }: any) => {
+        const created = { id: `acc_${ledgerAccountsStore.length + 1}`, ...data };
+        ledgerAccountsStore.push(created);
+        return created;
+      });
+    });
+
     it("blocks BILLER role from accessing Profit and Loss (Fails Closed)", async () => {
       // BILLER does NOT have VIEW_FINANCIAL_REPORTS
       const res = await BusinessToolsRegistry.execute(
