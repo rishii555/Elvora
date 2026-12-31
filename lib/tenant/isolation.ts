@@ -214,27 +214,60 @@ export async function createTenantScopedInvoice(
       },
     });
 
-    // 5. Decrement Stock and Record Stock Movements
+    // 5. Atomically Decrement Stock and Record Stock Movements
+    const tenantPolicy = tx.tenant?.findUnique
+      ? await tx.tenant.findUnique({
+          where: { id: tenantId },
+          select: { allowNegativeStock: true },
+        })
+      : null;
+    const allowNegativeStock = Boolean(tenantPolicy?.allowNegativeStock);
+
     for (const line of items) {
-      const variant = await tx.productVariant.findFirst({
-        where: { id: line.variantId, tenantId },
-        select: { id: true, currentStock: true, purchasePrice: true },
-      });
+      let newBalance = 0;
+      let purchasePrice = 0;
 
-      const newBalance = (variant?.currentStock || 0) - line.quantity;
-
-      await tx.productVariant.update({
-        where: { id: line.variantId },
-        data: { currentStock: newBalance },
-      });
+      if (typeof tx.productVariant?.updateMany === "function") {
+        const stockWhere: any = { id: line.variantId, tenantId };
+        if (!allowNegativeStock) {
+          stockWhere.currentStock = { gte: line.quantity };
+        }
+        const decRes = await tx.productVariant.updateMany({
+          where: stockWhere,
+          data: { currentStock: { decrement: line.quantity } },
+        });
+        if (!decRes || decRes.count !== 1) {
+          throw new Error(`Insufficient stock for variant '${line.variantId}'`);
+        }
+        const updatedVariant = await tx.productVariant.findFirst({
+          where: { id: line.variantId, tenantId },
+          select: { currentStock: true, purchasePrice: true },
+        });
+        newBalance = updatedVariant?.currentStock ?? 0;
+        purchasePrice = updatedVariant?.purchasePrice ?? 0;
+      } else {
+        const variant = await tx.productVariant.findFirst({
+          where: { id: line.variantId, tenantId },
+          select: { id: true, currentStock: true, purchasePrice: true },
+        });
+        newBalance = (variant?.currentStock || 0) - line.quantity;
+        if (!allowNegativeStock && newBalance < 0) {
+          throw new Error(`Insufficient stock for variant '${line.variantId}'`);
+        }
+        purchasePrice = variant?.purchasePrice || 0;
+        await tx.productVariant.update({
+          where: { id: line.variantId },
+          data: { currentStock: newBalance },
+        });
+      }
 
       await tx.stockMovement.create({
         data: {
           tenantId,
           variantId: line.variantId,
           type: "SALE",
-          quantity: -line.quantity,
-          unitCost: variant?.purchasePrice || 0,
+          quantity: line.quantity,
+          unitCost: purchasePrice,
           balanceAfter: newBalance,
           referenceType: "SALES_INVOICE",
           referenceId: invoice.id,

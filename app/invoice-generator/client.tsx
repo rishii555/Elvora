@@ -808,7 +808,7 @@ export function InvoiceGeneratorClient() {
                       value={item.description}
                       onChange={(e) => updateItem(item.id, "description", e.target.value)}
                       placeholder="Product / service name"
-                      className="w-full bg-transparent border-b border-transparent hover:border-slate-300 focus:border-blue-500 focus:outline-none print:hidden font-medium"
+                      className="w-full bg-transparent border-b border-transparent hover:border-slate-300 focus:border-[#3A6B4C] focus:outline-none print:hidden font-medium"
                     />
                     <span className="hidden print:inline font-medium text-slate-900 leading-snug">
                       {item.description || "Item " + (idx + 1)}
@@ -819,7 +819,7 @@ export function InvoiceGeneratorClient() {
                       type="text"
                       value={item.hsn}
                       onChange={(e) => updateItem(item.id, "hsn", e.target.value)}
-                      className="w-full text-center bg-transparent border-b border-transparent hover:border-slate-300 focus:border-blue-500 focus:outline-none font-mono print:hidden"
+                      className="w-full text-center bg-transparent border-b border-transparent hover:border-slate-300 focus:border-[#3A6B4C] focus:outline-none font-mono print:hidden"
                     />
                     <span className="hidden print:inline font-mono">{item.hsn || "-"}</span>
                   </td>
@@ -829,7 +829,7 @@ export function InvoiceGeneratorClient() {
                       min="1"
                       value={item.qty}
                       onChange={(e) => updateItem(item.id, "qty", Number(e.target.value) || 0)}
-                      className="w-full text-center bg-transparent border-b border-transparent hover:border-slate-300 focus:border-blue-500 focus:outline-none print:hidden font-semibold"
+                      className="w-full text-center bg-transparent border-b border-transparent hover:border-slate-300 focus:border-[#3A6B4C] focus:outline-none print:hidden font-semibold"
                     />
                     <span className="hidden print:inline font-semibold">{item.qty}</span>
                   </td>
@@ -838,7 +838,7 @@ export function InvoiceGeneratorClient() {
                       type="text"
                       value={item.unit}
                       onChange={(e) => updateItem(item.id, "unit", e.target.value.toUpperCase())}
-                      className="w-full text-center bg-transparent border-b border-transparent hover:border-slate-300 focus:border-blue-500 focus:outline-none uppercase print:hidden text-[11px]"
+                      className="w-full text-center bg-transparent border-b border-transparent hover:border-slate-300 focus:border-[#3A6B4C] focus:outline-none uppercase print:hidden text-[11px]"
                     />
                     <span className="hidden print:inline uppercase text-[11px]">{item.unit || "PCS"}</span>
                   </td>
@@ -849,7 +849,7 @@ export function InvoiceGeneratorClient() {
                       step="0.01"
                       value={item.rate}
                       onChange={(e) => updateItem(item.id, "rate", Number(e.target.value) || 0)}
-                      className="w-full text-right bg-transparent border-b border-transparent hover:border-slate-300 focus:border-blue-500 focus:outline-none print:hidden font-mono"
+                      className="w-full text-right bg-transparent border-b border-transparent hover:border-slate-300 focus:border-[#3A6B4C] focus:outline-none print:hidden font-mono"
                     />
                     <span className="hidden print:inline font-mono">{formatINR(item.rate)}</span>
                   </td>
@@ -860,7 +860,7 @@ export function InvoiceGeneratorClient() {
                       step="0.01"
                       value={item.discount}
                       onChange={(e) => updateItem(item.id, "discount", Number(e.target.value) || 0)}
-                      className="w-full text-right bg-transparent border-b border-transparent hover:border-slate-300 focus:border-blue-500 focus:outline-none print:hidden font-mono text-slate-500"
+                      className="w-full text-right bg-transparent border-b border-transparent hover:border-slate-300 focus:border-[#3A6B4C] focus:outline-none print:hidden font-mono text-slate-500"
                     />
                     <span className="hidden print:inline font-mono text-slate-600">
                       {item.discount > 0 ? formatINR(item.discount) : "-"}
@@ -976,7 +976,7 @@ export function InvoiceGeneratorClient() {
           <button
             type="button"
             onClick={addItem}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-blue-600 hover:bg-slate-50 hover:text-blue-700 transition"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#DCDAD3] bg-[#FAFAF7] px-3 py-1.5 text-xs font-medium text-[#3A6B4C] hover:bg-[#F2F0EB] hover:text-[#2D553C] transition-colors duration-150"
           >
             <Plus className="h-4 w-4" /> Add Line Item
           </button>

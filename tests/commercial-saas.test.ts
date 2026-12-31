@@ -7,7 +7,7 @@ import {
   upgradeTenantSubscription,
 } from "@/lib/billing/service";
 import { PlanLimitExceededError } from "@/lib/billing/types";
-import { MockBillingProvider } from "@/lib/billing/mock-provider";
+import { MockBillingProvider, signMockWebhookPayload } from "@/lib/billing/mock-provider";
 import {
   listPlatformTenants,
   updateTenantSubscriptionByAdmin,
@@ -288,11 +288,15 @@ describe("Commercial SaaS, Subscription Plans & Platform Administration Suite", 
         planCode: "GROWTH",
         subscriptionId: "sub_mock_123",
       };
+      const rawPayload = JSON.stringify(payload);
+      const testSecret = "mock_secret_elvora_dev_test_only";
+      const { signature, timestamp } = signMockWebhookPayload(rawPayload, testSecret);
 
       const result = await provider.verifyWebhookSignature(
-        payload,
-        "mock_signature_test",
-        "mock_secret_elvora_dev"
+        rawPayload,
+        signature,
+        testSecret,
+        timestamp
       );
 
       expect(result.isValid).toBe(true);

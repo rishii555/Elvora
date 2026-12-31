@@ -161,8 +161,8 @@ export default function InventorySoftwarePage() {
 
             <div className="rounded-xl border border-[#E3E1DC] bg-white p-6 flex flex-col justify-between">
               <div>
-                <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-purple-50 text-purple-600 border border-purple-100">
-                  <History className="h-5 w-5" />
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#E5F0E5] text-[#3A6B4C] border border-[#C6DBD0]">
+                  <History className="h-5 w-5" strokeWidth={1.6} />
                 </div>
                 <h3 className="mt-4 text-base font-bold text-[#1A1B19]">Stock Movement Audit Ledger</h3>
                 <p className="mt-2 text-xs sm:text-sm text-[#5B5D57] leading-relaxed">
@@ -191,15 +191,15 @@ export default function InventorySoftwarePage() {
 
             <div className="rounded-xl border border-[#E3E1DC] bg-white p-6 flex flex-col justify-between">
               <div>
-                <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 border border-indigo-100">
-                  <PackageCheck className="h-5 w-5" />
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#EEECE7] text-[#1A1B19] border border-[#DCDAD3]">
+                  <PackageCheck className="h-5 w-5" strokeWidth={1.6} />
                 </div>
                 <h3 className="mt-4 text-base font-bold text-[#1A1B19]">Real-Time Stock Valuation</h3>
                 <p className="mt-2 text-xs sm:text-sm text-[#5B5D57] leading-relaxed">
                   Calculates total monetary value of on-hand stock based on weighted average purchase costs, ready for tax filing and lender audits.
                 </p>
               </div>
-              <div className="mt-4 pt-3 border-t border-[#ECEAE4] text-xs font-semibold text-indigo-600">
+              <div className="mt-4 pt-3 border-t border-[#ECEAE4] text-xs font-medium text-[#3A6B4C]">
                 Weighted average cost formula
               </div>
             </div>

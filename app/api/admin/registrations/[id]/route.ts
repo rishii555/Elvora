@@ -1,6 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { requirePlatformAdminContext, PlatformAdminAuthError } from "@/lib/admin/auth";
+import {
+  requirePlatformAdminContext,
+  requirePlatformAdminRole,
+  PlatformAdminAuthError,
+  PlatformAdminForbiddenError,
+} from "@/lib/admin/auth";
 import { reviewRegistration } from "@/lib/admin/registrations-service";
 
 const reviewSchema = z.object({
@@ -14,6 +19,7 @@ export async function POST(
 ) {
   try {
     const admin = await requirePlatformAdminContext(req);
+    requirePlatformAdminRole(admin, ["SUPER_ADMIN"]);
     const { id } = await params;
 
     const body = await req.json();
@@ -33,10 +39,12 @@ export async function POST(
     if (error instanceof PlatformAdminAuthError) {
       return NextResponse.json({ success: false, error: error.message }, { status: 401 });
     }
+    if (error instanceof PlatformAdminForbiddenError) {
+      return NextResponse.json({ success: false, error: error.message }, { status: 403 });
+    }
     if (error instanceof z.ZodError) {
       return NextResponse.json({ success: false, error: error.errors[0]?.message || "Validation failed" }, { status: 400 });
     }
-    const message = error instanceof Error ? error.message : "Failed to review registration";
-    return NextResponse.json({ success: false, error: message }, { status: 500 });
+    return NextResponse.json({ success: false, error: "Failed to review registration" }, { status: 500 });
   }
 }

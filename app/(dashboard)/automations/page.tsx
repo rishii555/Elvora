@@ -355,8 +355,8 @@ export default function AutomationsPage() {
         <div className="rounded-2xl border border-[#E3E1DC] bg-[#FAFAF7] p-4 shadow-sm">
           <div className="text-xs font-medium text-[#757771]">Active Recurring</div>
           <div className="mt-1 flex items-baseline justify-between">
-            <div className="text-2xl font-bold text-purple-700">{activeRecurringCount}</div>
-            <span className="rounded bg-purple-50 px-2 py-0.5 text-xs font-semibold text-purple-700">
+            <div className="text-2xl font-semibold text-[#1A1B19] tabular-nums">{activeRecurringCount}</div>
+            <span className="rounded bg-[#E5F0E5] px-2 py-0.5 text-xs font-medium text-[#2F6644]">
               Auto-bills
             </span>
           </div>
@@ -365,8 +365,8 @@ export default function AutomationsPage() {
         <div className="rounded-2xl border border-[#E3E1DC] bg-[#FAFAF7] p-4 shadow-sm">
           <div className="text-xs font-medium text-[#757771]">Due Follow-ups</div>
           <div className="mt-1 flex items-baseline justify-between">
-            <div className="text-2xl font-bold text-indigo-700">{pendingFollowupsCount}</div>
-            <span className="rounded bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-700">
+            <div className="text-2xl font-semibold text-[#3A6B4C] tabular-nums">{pendingFollowupsCount}</div>
+            <span className="rounded bg-[#EEECE7] px-2 py-0.5 text-xs font-medium text-[#4D4F4A]">
               Tasks
             </span>
           </div>
@@ -697,7 +697,7 @@ export default function AutomationsPage() {
                 <div key={item.id} className="flex flex-col justify-between gap-4 py-4 md:flex-row md:items-center">
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="rounded bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-700">
+                      <span className="rounded bg-[#EEECE7] px-2 py-0.5 text-xs font-medium text-[#4D4F4A]">
                         {item.workflowType.replace(/_/g, " ")}
                       </span>
                       <span className="font-mono text-xs text-[#8E908A]">
@@ -763,7 +763,7 @@ export default function AutomationsPage() {
             </div>
             <button
               onClick={() => setShowRecurringModal(true)}
-              className="flex items-center gap-1.5 rounded-lg bg-purple-600 px-3 py-2 text-xs font-semibold text-white hover:bg-purple-700"
+              className="flex items-center gap-1.5 rounded-lg bg-[#1D1D1D] px-3 py-2 text-xs font-medium text-white hover:bg-[#3A6B4C] transition-colors duration-150"
             >
               <Plus className="h-4 w-4"/> New Recurring Setup
             </button>
@@ -858,7 +858,7 @@ export default function AutomationsPage() {
             </div>
             <button
               onClick={() => setShowFollowupModal(true)}
-              className="flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+              className="flex items-center gap-1.5 rounded-lg bg-[#3A6B4C] px-3 py-2 text-xs font-medium text-white hover:bg-[#2D553C] transition-colors duration-150"
             >
               <Plus className="h-4 w-4"/> Add Task
             </button>
@@ -1313,7 +1313,7 @@ export default function AutomationsPage() {
                 </button>
                 <button
                   type="submit"
-                  className="rounded-lg bg-purple-600 px-4 py-2 font-semibold text-white hover:bg-purple-700"
+                  className="rounded-lg bg-[#1D1D1D] px-4 py-2 font-medium text-white hover:bg-[#3A6B4C] transition-colors duration-150"
                 >
                   Create Setup
                 </button>
@@ -1396,7 +1396,7 @@ export default function AutomationsPage() {
                 </button>
                 <button
                   type="submit"
-                  className="rounded-lg bg-indigo-600 px-4 py-2 font-semibold text-white hover:bg-indigo-700"
+                  className="rounded-lg bg-[#3A6B4C] px-4 py-2 font-medium text-white hover:bg-[#2D553C] transition-colors duration-150"
                 >
                   Save Task
                 </button>

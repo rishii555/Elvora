@@ -1,6 +1,9 @@
-import prisma, { runInTransaction, runTransactionWithRetry } from "@/lib/db/prisma";
+import prisma, { runTransactionWithRetry } from "@/lib/db/prisma";
+import { executeIdempotentTransaction } from "@/lib/db/idempotency";
 import { checkPlanLimit } from "@/lib/billing/service";
 import {
+  Decimal,
+  allocateAdditionalDiscountToItems,
   calculateInvoiceItem,
   calculateInvoiceSummary,
   getIndianFinancialYear,
@@ -9,11 +12,16 @@ import {
   InvoiceItemCalculationResult,
 } from "@/lib/finance/decimal";
 import { processStockDeductionFromSale, processStockReturn } from "@/lib/inventory/service";
-import { CrossTenantReferenceError, CrossTenantAccessDeniedError } from "@/lib/tenant/isolation";
+import {
+  CrossTenantReferenceError,
+  CrossTenantAccessDeniedError,
+  validateEntityOwnership,
+} from "@/lib/tenant/isolation";
 import {
   postSalesInvoiceAccounting,
   postCustomerReceiptAccounting,
   postSalesReturnAccounting,
+  reverseJournalEntry,
 } from "@/lib/accounting/service";
 import { clearTenantDashboardMetricsCache } from "@/lib/dashboard/metrics";
 import { publishAutomationEvent } from "@/lib/automation/events";
@@ -69,6 +77,7 @@ export interface CreateCreditNoteParams {
   reason: string;
   items: CreditNoteItemInput[];
   userId: string;
+  idempotencyKey?: string;
 }
 
 /**
@@ -164,7 +173,7 @@ export async function createSalesInvoice(
     billingAddress,
     shippingAddress,
     placeOfSupply,
-    invoiceDate = new Date(),
+    invoiceDate,
     dueDate,
     items,
     additionalDiscount = 0,
@@ -179,18 +188,7 @@ export async function createSalesInvoice(
     throw new Error("Cannot create invoice without line items");
   }
 
-  // 1. Check idempotency if key provided
-  if (idempotencyKey) {
-    const existing = await client.salesInvoice.findFirst({
-      where: { tenantId, idempotencyKey },
-      include: { items: true, customer: true },
-    });
-    if (existing) {
-      return { isDuplicate: true, invoice: existing };
-    }
-  }
-
-  // 1.5. Server-side Commercial Plan Quota & Subscription Status Enforcement
+  // 1. Server-side Commercial Plan Quota & Subscription Status Enforcement
   if (client.subscriptionPlan && client.subscription) {
     await checkPlanLimit(tenantId, "INVOICE_CREATION", client);
   }
@@ -229,18 +227,38 @@ export async function createSalesInvoice(
 
   const defaultPrefix = isTenantGstRegistered ? (isB2B ? "INV-" : "RET-") : "BOS-";
 
-  // Execute entire invoice creation & stock deduction inside transaction with transient conflict retries
-  const result = await runTransactionWithRetry(
+  // Execute idempotency claim, invoice creation & stock deduction atomically in the same transaction
+  const idempotentOutcome = await executeIdempotentTransaction<any>({
     client,
-    async (tx: any) => {
-    // Generate sequential number
-    const invoiceNumber = await getNextSequentialNumber(
-      tenantId,
-      seriesType,
-      getIndianFinancialYear(invoiceDate),
-      defaultPrefix,
-      client
-    );
+    tenantId,
+    idempotencyKey,
+    action: "CREATE_SALES_INVOICE",
+    payload: {
+      customerId: customerId || null,
+      customerName: customerName.trim(),
+      customerGstin: customerGstin ? customerGstin.trim().toUpperCase() : null,
+      customerStateCode: effectiveCustomerState,
+      invoiceDate: params.invoiceDate ? new Date(params.invoiceDate) : null,
+      dueDate: dueDate || null,
+      items,
+      additionalDiscount,
+      paidAmount,
+      paymentMode,
+      status,
+    },
+    retryOptions: { maxRetries: 8, baseDelayMs: 250, maxDelayMs: 3000 },
+    legacyMockReplayCheck: idempotencyKey
+      ? async (tx: any) =>
+          await tx.salesInvoice.findFirst({
+            where: { tenantId, idempotencyKey: idempotencyKey.trim() },
+            include: { items: true, customer: true },
+          })
+      : undefined,
+    execute: async (tx: any) => {
+    // Verify customer ownership inside transaction before sequence generation or invoice creation
+    if (customerId) {
+      await validateEntityOwnership(tx, tenantId, "customer", customerId);
+    }
 
     // Fetch and snapshot line items
     const processedItems: any[] = [];
@@ -302,6 +320,21 @@ export async function createSalesInvoice(
       });
     }
 
+    // Reconcile line items if pre-tax additionalDiscount is applied
+    if (additionalDiscount > 0) {
+      const { items: reconciledItems } = allocateAdditionalDiscountToItems(
+        calculatedItemsForSummary,
+        additionalDiscount
+      );
+      reconciledItems.forEach((adj, idx) => {
+        processedItems[idx].taxableAmount = Number(adj.taxableAmount);
+        processedItems[idx].cgstAmount = Number(adj.cgstAmount);
+        processedItems[idx].sgstAmount = Number(adj.sgstAmount);
+        processedItems[idx].igstAmount = Number(adj.igstAmount);
+        processedItems[idx].totalAmount = Number(adj.totalAmount);
+      });
+    }
+
     // Summarize totals with rounding
     const summary = calculateInvoiceSummary({
       items: calculatedItemsForSummary,
@@ -313,6 +346,16 @@ export async function createSalesInvoice(
     const balanceAmount = Math.max(0, grandTotal - safePaidAmount);
 
     const posLabel = placeOfSupply || `${effectiveCustomerState}-${getStateNameByCode(effectiveCustomerState)}`;
+
+    // Generate sequential number atomically inside the active transaction after pre-validations
+    const effectiveInvoiceDate = invoiceDate ? new Date(invoiceDate) : new Date();
+    const invoiceNumber = await getNextSequentialNumber(
+      tenantId,
+      seriesType,
+      getIndianFinancialYear(effectiveInvoiceDate),
+      defaultPrefix,
+      tx
+    );
 
     // Create SalesInvoice
     const invoice = await tx.salesInvoice.create({
@@ -327,7 +370,7 @@ export async function createSalesInvoice(
         shippingAddress: shippingAddress || billingAddress || null,
         placeOfSupply: posLabel,
         invoiceNumber,
-        invoiceDate,
+        invoiceDate: effectiveInvoiceDate,
         dueDate: dueDate || null,
         invoiceType: isB2B ? "B2B_TAX_INVOICE" : "B2C_RETAIL_BILL",
         isInterState,
@@ -356,12 +399,25 @@ export async function createSalesInvoice(
       },
     });
 
-    // If customer has an account and balance remains, update outstandingBalance
+    // If customer has an account and balance remains, update outstandingBalance with strict tenant scoping
     if (customerId && balanceAmount > 0) {
-      await tx.customer.update({
-        where: { id: customerId },
-        data: { outstandingBalance: { increment: balanceAmount } },
-      });
+      if (typeof tx.customer?.updateMany === "function") {
+        const updatedCustomer = await tx.customer.updateMany({
+          where: { id: customerId, tenantId },
+          data: { outstandingBalance: { increment: balanceAmount } },
+        });
+        if (!updatedCustomer || updatedCustomer.count !== 1) {
+          throw new CrossTenantReferenceError(
+            `Cross-tenant violation: customer ID '${customerId}' does not belong to authorized tenant '${tenantId}'`
+          );
+        }
+      } else {
+        await validateEntityOwnership(tx, tenantId, "customer", customerId);
+        await tx.customer.update({
+          where: { id: customerId },
+          data: { outstandingBalance: { increment: balanceAmount } },
+        });
+      }
     }
 
     // If invoice is finalized, atomically deduct stock
@@ -396,8 +452,14 @@ export async function createSalesInvoice(
     }
 
     clearTenantDashboardMetricsCache(tenantId);
-    return { isDuplicate: false, invoice };
-  }, { maxRetries: 8, baseDelayMs: 250, maxDelayMs: 3000, idempotencyKey });
+    return invoice;
+    },
+  });
+
+  const result = {
+    isDuplicate: idempotentOutcome.isDuplicate,
+    invoice: idempotentOutcome.result,
+  };
 
   if (!result.isDuplicate && result.invoice) {
     publishAutomationEvent(
@@ -410,7 +472,7 @@ export async function createSalesInvoice(
           invoiceNumber: result.invoice.invoiceNumber,
           customerName: result.invoice.customerName,
           customerId: result.invoice.customerId,
-          totalAmount: result.invoice.totalAmount,
+          totalAmount: result.invoice.grandTotal ?? result.invoice.totalAmount,
           balanceAmount: result.invoice.balanceAmount,
           status: result.invoice.status,
           dueDate: result.invoice.dueDate,
@@ -437,7 +499,7 @@ export async function cancelSalesInvoice(
     throw new Error("A cancellation reason is strictly required.");
   }
 
-  return await runInTransaction(client, async (tx: any) => {
+  return await runTransactionWithRetry(client, async (tx: any) => {
     const invoice = await tx.salesInvoice.findFirst({
       where: { id: invoiceId, tenantId },
       include: { items: true },
@@ -451,38 +513,123 @@ export async function cancelSalesInvoice(
       throw new Error(`Invoice #${invoice.invoiceNumber} has already been cancelled.`);
     }
 
-    // If finalized, return items to inventory
+    // If finalized, return remaining unreturned items, check allocated receipts, and reverse GL
     if (invoice.status === "FINALIZED") {
-      const returnItems = invoice.items.map((it: any) => ({
-        variantId: it.variantId,
-        quantity: it.quantity,
-        unitCost: it.unitPrice,
-      }));
-
-      await processStockReturn(
-        {
-          tenantId,
-          returnId: invoice.id,
-          returnType: "SALES_RETURN",
-          items: returnItems,
-        },
-        tx
-      );
-
-      // Revert customer outstanding balance if unpaid balance existed
-      if (invoice.customerId && invoice.balanceAmount > 0) {
-        await tx.customer.update({
-          where: { id: invoice.customerId },
-          data: { outstandingBalance: { decrement: invoice.balanceAmount } },
+      if (typeof tx.paymentAllocation?.findMany === "function") {
+        const allocations = await tx.paymentAllocation.findMany({
+          where: { tenantId, salesInvoiceId: invoice.id },
         });
+        if (allocations.length > 0) {
+          throw new Error(
+            `Cannot cancel invoice #${invoice.invoiceNumber} because customer payments have already been allocated against it. Issue a Credit Note or refund the payment first.`
+          );
+        }
+      }
+
+      // Reconcile prior SalesReturns to avoid double-restocking
+      const returnedByVariant = new Map<string, Decimal>();
+      let priorReturnsCount = 0;
+      if (typeof tx.salesReturn?.findMany === "function") {
+        const priorReturns = await tx.salesReturn.findMany({
+          where: { tenantId, originalInvoiceId: invoice.id },
+          include: { items: true },
+        });
+        priorReturnsCount = priorReturns.length;
+        for (const ret of priorReturns) {
+          for (const retItem of ret.items || []) {
+            const prev = returnedByVariant.get(retItem.variantId) || new Decimal(0);
+            returnedByVariant.set(retItem.variantId, prev.plus(retItem.quantity || 0));
+          }
+        }
+      }
+
+      const soldByVariant = new Map<string, { qty: Decimal; unitCost: number }>();
+      for (const it of invoice.items || []) {
+        const prev = soldByVariant.get(it.variantId);
+        const qty = (prev?.qty || new Decimal(0)).plus(it.quantity || 0);
+        soldByVariant.set(it.variantId, { qty, unitCost: it.unitPrice });
+      }
+
+      const returnItems: Array<{ variantId: string; quantity: number; unitCost: number }> = [];
+      for (const [variantId, info] of soldByVariant.entries()) {
+        const returned = returnedByVariant.get(variantId) || new Decimal(0);
+        const remaining = info.qty.minus(returned);
+        if (remaining.gt(0)) {
+          returnItems.push({
+            variantId,
+            quantity: remaining.toNumber(),
+            unitCost: info.unitCost,
+          });
+        }
+      }
+
+      if (tx.ledgerAccount && typeof tx.journalEntry?.findFirst === "function") {
+        const origJournal = await tx.journalEntry.findFirst({
+          where: {
+            tenantId,
+            referenceType: "SALES_INVOICE",
+            referenceId: invoice.id,
+          },
+        });
+
+        if (origJournal) {
+          if (priorReturnsCount > 0 && returnItems.length > 0) {
+            throw new Error(
+              `Cannot cancel invoice #${invoice.invoiceNumber} with existing partial Credit Notes when GL entries exist; issue a Credit Note for remaining items instead.`
+            );
+          }
+          if (priorReturnsCount === 0) {
+            await reverseJournalEntry(
+              tenantId,
+              origJournal.id,
+              new Date(),
+              `Cancelled invoice #${invoice.invoiceNumber}: ${cancelReason.trim()}`,
+              tx
+            );
+          }
+        }
+      }
+
+      if (returnItems.length > 0) {
+        await processStockReturn(
+          {
+            tenantId,
+            returnId: invoice.id,
+            returnType: "SALES_RETURN",
+            items: returnItems,
+          },
+          tx
+        );
+      }
+
+      // Revert customer outstanding balance if unpaid balance existed with strict tenant scoping
+      if (invoice.customerId && invoice.balanceAmount > 0) {
+        if (typeof tx.customer?.updateMany === "function") {
+          const updatedCustomer = await tx.customer.updateMany({
+            where: { id: invoice.customerId, tenantId },
+            data: { outstandingBalance: { decrement: invoice.balanceAmount } },
+          });
+          if (!updatedCustomer || updatedCustomer.count !== 1) {
+            throw new CrossTenantReferenceError(
+              `Cross-tenant violation: customer ID '${invoice.customerId}' does not belong to authorized tenant '${tenantId}'`
+            );
+          }
+        } else {
+          await validateEntityOwnership(tx, tenantId, "customer", invoice.customerId);
+          await tx.customer.update({
+            where: { id: invoice.customerId },
+            data: { outstandingBalance: { decrement: invoice.balanceAmount } },
+          });
+        }
       }
     }
 
-    // Update status to CANCELLED
+    // Update status to CANCELLED and zero remaining receivable balance
     const updated = await tx.salesInvoice.update({
       where: { id: invoice.id },
       data: {
         status: "CANCELLED",
+        balanceAmount: 0,
         cancelReason: cancelReason.trim(),
         cancelledAt: new Date(),
         notes: invoice.notes
@@ -504,9 +651,15 @@ export async function createCreditNoteForInvoice(
   params: CreateCreditNoteParams,
   client: any = prisma
 ) {
-  const { tenantId, invoiceId, reason, items, userId } = params;
+  const { tenantId, invoiceId, reason, items, userId, idempotencyKey } = params;
 
-  return await runInTransaction(client, async (tx: any) => {
+  const outcome = await executeIdempotentTransaction({
+    client,
+    tenantId,
+    idempotencyKey,
+    action: "CREATE_CREDIT_NOTE",
+    payload: { invoiceId, reason, items },
+    execute: async (tx: any) => {
     const invoice = await tx.salesInvoice.findFirst({
       where: { id: invoiceId, tenantId },
       include: { items: true },
@@ -514,6 +667,61 @@ export async function createCreditNoteForInvoice(
 
     if (!invoice) {
       throw new CrossTenantAccessDeniedError(`Invoice '${invoiceId}' not found`);
+    }
+
+    if (invoice.status !== "FINALIZED") {
+      throw new Error(
+        `Cannot issue credit note for ${invoice.status} invoice #${invoice.invoiceNumber}.`
+      );
+    }
+
+    // Validate items & enforce cumulative return qty <= original invoiced qty inside tx
+    const soldByVariant = new Map<string, Decimal>();
+    for (const line of invoice.items || []) {
+      const prev = soldByVariant.get(line.variantId) || new Decimal(0);
+      soldByVariant.set(line.variantId, prev.plus(line.quantity || 0));
+    }
+
+    const alreadyReturnedByVariant = new Map<string, Decimal>();
+    if (typeof tx.salesReturn?.findMany === "function") {
+      const priorReturns = await tx.salesReturn.findMany({
+        where: { tenantId, originalInvoiceId: invoice.id },
+        include: { items: true },
+      });
+      for (const ret of priorReturns) {
+        for (const retItem of ret.items || []) {
+          const prev = alreadyReturnedByVariant.get(retItem.variantId) || new Decimal(0);
+          alreadyReturnedByVariant.set(retItem.variantId, prev.plus(retItem.quantity || 0));
+        }
+      }
+    }
+
+    const requestedByVariant = new Map<string, Decimal>();
+    for (const item of items) {
+      if (item.quantity <= 0) {
+        throw new Error("Return quantity must be greater than zero");
+      }
+      if (!soldByVariant.has(item.variantId)) {
+        throw new Error(
+          `Item '${item.variantId}' does not exist on original invoice #${invoice.invoiceNumber}`
+        );
+      }
+      const nextReq = (requestedByVariant.get(item.variantId) || new Decimal(0)).plus(item.quantity);
+      requestedByVariant.set(item.variantId, nextReq);
+    }
+
+    for (const [variantId, reqQty] of requestedByVariant.entries()) {
+      const soldQty = soldByVariant.get(variantId) || new Decimal(0);
+      const returnedQty = alreadyReturnedByVariant.get(variantId) || new Decimal(0);
+      const remainingReturnable = soldQty.minus(returnedQty);
+      if (reqQty.gt(remainingReturnable)) {
+        throw new Error(
+          `Return quantity (${reqQty.toNumber()}) exceeds remaining returnable quantity (${Math.max(
+            0,
+            remainingReturnable.toNumber()
+          )}) for variant '${variantId}'.`
+        );
+      }
     }
 
     const fiscalYear = getIndianFinancialYear();
@@ -525,8 +733,11 @@ export async function createCreditNoteForInvoice(
       tx
     );
 
-    let subtotal = 0;
-    let taxTotal = 0;
+    let subtotalDec = new Decimal(0);
+    let taxTotalDec = new Decimal(0);
+    let cgstDec = new Decimal(0);
+    let sgstDec = new Decimal(0);
+    let igstDec = new Decimal(0);
     const returnItems: any[] = [];
     const stockItems: any[] = [];
 
@@ -542,8 +753,11 @@ export async function createCreditNoteForInvoice(
         isInterState: invoice.isInterState,
       });
 
-      subtotal += Number(calc.taxableAmount);
-      taxTotal += Number(calc.totalTaxAmount);
+      subtotalDec = subtotalDec.plus(calc.taxableAmount);
+      taxTotalDec = taxTotalDec.plus(calc.totalTaxAmount);
+      cgstDec = cgstDec.plus(calc.cgstAmount);
+      sgstDec = sgstDec.plus(calc.sgstAmount);
+      igstDec = igstDec.plus(calc.igstAmount);
 
       returnItems.push({
         tenantId,
@@ -561,7 +775,16 @@ export async function createCreditNoteForInvoice(
       });
     }
 
-    const grandTotal = Math.round(subtotal + taxTotal);
+    const subtotal = subtotalDec.toDecimalPlaces(2).toNumber();
+    const taxTotal = taxTotalDec.toDecimalPlaces(2).toNumber();
+    const cgstAmt = invoice.isInterState ? 0 : cgstDec.toDecimalPlaces(2).toNumber();
+    const sgstAmt = invoice.isInterState ? 0 : sgstDec.toDecimalPlaces(2).toNumber();
+    const igstAmt = invoice.isInterState ? igstDec.toDecimalPlaces(2).toNumber() : 0;
+    const grandTotal = subtotalDec.plus(taxTotalDec).round().toNumber();
+    const returnRoundOff = new Decimal(grandTotal)
+      .minus(new Decimal(subtotal).plus(cgstAmt).plus(sgstAmt).plus(igstAmt))
+      .toDecimalPlaces(2)
+      .toNumber();
 
     // Create SalesReturn record
     const salesReturn = await tx.salesReturn.create({
@@ -587,7 +810,9 @@ export async function createCreditNoteForInvoice(
         originalInvoiceId: invoice.id,
         noteType: "CREDIT_NOTE",
         noteNumber: creditNoteNumber,
-        amount: grandTotal,
+        subtotal,
+        taxAmount: taxTotal,
+        grandTotal,
         reason,
         createdByUserId: userId,
       },
@@ -604,13 +829,44 @@ export async function createCreditNoteForInvoice(
       tx
     );
 
+    // Reconcile invoice balance and customer receivable balance
+    if (invoice.balanceAmount > 0 && grandTotal > 0) {
+      const nextBalance = Math.max(0, invoice.balanceAmount - grandTotal);
+      if (typeof tx.salesInvoice?.updateMany === "function") {
+        await tx.salesInvoice.updateMany({
+          where: { id: invoice.id, tenantId },
+          data: { balanceAmount: nextBalance },
+        });
+      } else {
+        await tx.salesInvoice.update({
+          where: { id: invoice.id },
+          data: { balanceAmount: nextBalance },
+        });
+      }
+    }
+
+    if (invoice.customerId && grandTotal > 0) {
+      if (typeof tx.customer?.updateMany === "function") {
+        const updatedCustomer = await tx.customer.updateMany({
+          where: { id: invoice.customerId, tenantId },
+          data: { outstandingBalance: { decrement: grandTotal } },
+        });
+        if (!updatedCustomer || updatedCustomer.count !== 1) {
+          throw new CrossTenantReferenceError(
+            `Cross-tenant violation: customer ID '${invoice.customerId}' does not belong to authorized tenant '${tenantId}'`
+          );
+        }
+      } else {
+        await validateEntityOwnership(tx, tenantId, "customer", invoice.customerId);
+        await tx.customer.update({
+          where: { id: invoice.customerId },
+          data: { outstandingBalance: { decrement: grandTotal } },
+        });
+      }
+    }
+
     // Double-entry accounting for sales return (credit note)
     if (tx.ledgerAccount) {
-      const cgstAmt = invoice.isInterState ? 0 : Math.round((taxTotal / 2) * 100) / 100;
-      const sgstAmt = invoice.isInterState ? 0 : Math.round((taxTotal / 2) * 100) / 100;
-      const igstAmt = invoice.isInterState ? taxTotal : 0;
-      const returnTotal = Math.round((subtotal + cgstAmt + sgstAmt + igstAmt) * 100) / 100;
-
       await postSalesReturnAccounting(
         tenantId,
         {
@@ -620,7 +876,8 @@ export async function createCreditNoteForInvoice(
           cgstAmount: cgstAmt,
           sgstAmount: sgstAmt,
           igstAmount: igstAmt,
-          totalAmount: returnTotal,
+          roundOff: returnRoundOff,
+          totalAmount: grandTotal,
           createdAt: creditNote.createdAt,
         },
         tx
@@ -628,7 +885,13 @@ export async function createCreditNoteForInvoice(
     }
 
     return { creditNote, salesReturn };
+    },
   });
+
+  return {
+    ...outcome.result,
+    isDuplicate: outcome.isDuplicate,
+  };
 }
 
 /**
@@ -776,6 +1039,7 @@ export interface RecordCustomerPaymentParams {
   paymentDate?: Date;
   referenceNumber?: string;
   notes?: string;
+  idempotencyKey?: string;
 }
 
 /**
@@ -792,9 +1056,10 @@ export async function recordCustomerPayment(
     invoiceId,
     amount,
     paymentMode,
-    paymentDate = new Date(),
+    paymentDate,
     referenceNumber,
     notes,
+    idempotencyKey,
   } = params;
 
   if (amount <= 0) {
@@ -802,6 +1067,7 @@ export async function recordCustomerPayment(
   }
 
   const runPayment = async (tx: any) => {
+    const effectivePaymentDate = paymentDate ? new Date(paymentDate) : new Date();
     const invoice = await tx.salesInvoice.findFirst({
       where: { id: invoiceId, tenantId },
       include: { customer: true },
@@ -809,6 +1075,12 @@ export async function recordCustomerPayment(
 
     if (!invoice) {
       throw new CrossTenantAccessDeniedError(`Invoice '${invoiceId}' not found for tenant`);
+    }
+
+    if (invoice.status !== "FINALIZED") {
+      throw new Error(
+        `Cannot record payment against ${invoice.status} invoice #${invoice.invoiceNumber}.`
+      );
     }
 
     if (invoice.balanceAmount <= 0.001) {
@@ -819,7 +1091,7 @@ export async function recordCustomerPayment(
     const newPaidAmount = invoice.paidAmount + appliedAmount;
     const newBalanceAmount = invoice.grandTotal - newPaidAmount;
 
-    const fiscalYear = getIndianFinancialYear(paymentDate);
+    const fiscalYear = getIndianFinancialYear(effectivePaymentDate);
     const paymentNumber = await getNextSequentialNumber(
       tenantId,
       "CUSTOMER_PAYMENT",
@@ -833,7 +1105,7 @@ export async function recordCustomerPayment(
         tenantId,
         paymentNumber,
         paymentType: "CUSTOMER_RECEIPT",
-        paymentDate,
+        paymentDate: effectivePaymentDate,
         customerId: invoice.customerId || null,
         amount: appliedAmount,
         paymentMode,
@@ -851,19 +1123,45 @@ export async function recordCustomerPayment(
       },
     });
 
-    await tx.salesInvoice.update({
-      where: { id: invoice.id },
-      data: {
-        paidAmount: newPaidAmount,
-        balanceAmount: Math.max(0, newBalanceAmount),
-      },
-    });
+    if (typeof tx.salesInvoice?.updateMany === "function") {
+      const updatedInvoice = await tx.salesInvoice.updateMany({
+        where: { id: invoice.id, tenantId },
+        data: {
+          paidAmount: newPaidAmount,
+          balanceAmount: Math.max(0, newBalanceAmount),
+        },
+      });
+      if (!updatedInvoice || updatedInvoice.count !== 1) {
+        throw new CrossTenantAccessDeniedError(`Invoice '${invoice.id}' not found for tenant`);
+      }
+    } else {
+      await tx.salesInvoice.update({
+        where: { id: invoice.id },
+        data: {
+          paidAmount: newPaidAmount,
+          balanceAmount: Math.max(0, newBalanceAmount),
+        },
+      });
+    }
 
     if (invoice.customerId) {
-      await tx.customer.update({
-        where: { id: invoice.customerId },
-        data: { outstandingBalance: { decrement: appliedAmount } },
-      });
+      if (typeof tx.customer?.updateMany === "function") {
+        const updatedCustomer = await tx.customer.updateMany({
+          where: { id: invoice.customerId, tenantId },
+          data: { outstandingBalance: { decrement: appliedAmount } },
+        });
+        if (!updatedCustomer || updatedCustomer.count !== 1) {
+          throw new CrossTenantReferenceError(
+            `Cross-tenant violation: customer ID '${invoice.customerId}' does not belong to authorized tenant '${tenantId}'`
+          );
+        }
+      } else {
+        await validateEntityOwnership(tx, tenantId, "customer", invoice.customerId);
+        await tx.customer.update({
+          where: { id: invoice.customerId },
+          data: { outstandingBalance: { decrement: appliedAmount } },
+        });
+      }
     }
 
     if (tx.ledgerAccount) {
@@ -882,9 +1180,28 @@ export async function recordCustomerPayment(
     };
   };
 
-  const result = await runInTransaction(client, runPayment);
+  const outcome = await executeIdempotentTransaction({
+    client,
+    tenantId,
+    idempotencyKey,
+    action: "RECORD_CUSTOMER_PAYMENT",
+    payload: {
+      invoiceId,
+      amount,
+      paymentMode,
+      paymentDate: params.paymentDate ? new Date(params.paymentDate) : null,
+      referenceNumber: referenceNumber || null,
+      notes: notes || null,
+    },
+    execute: runPayment,
+  });
 
-  if (result && result.payment) {
+  const result = {
+    ...outcome.result,
+    isDuplicate: outcome.isDuplicate,
+  };
+
+  if (!outcome.isDuplicate && result.payment) {
     publishAutomationEvent(
       {
         tenantId,

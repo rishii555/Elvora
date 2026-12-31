@@ -342,8 +342,8 @@ export default function BusinessIntelligencePage() {
             <div className="p-4 rounded-xl bg-white border border-[#E3E1DC] shadow-sm">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-[#757771]">Payables (AP)</span>
-                <div className="p-2 rounded-lg bg-purple-50 text-purple-600">
-                  <Building2 className="w-4 h-4"/>
+                <div className="p-2 rounded-lg bg-[#EEECE7] text-[#4D4F4A]">
+                  <Building2 className="w-4 h-4" strokeWidth={1.6} />
                 </div>
               </div>
               <div className="mt-3">
@@ -417,8 +417,8 @@ export default function BusinessIntelligencePage() {
             <div className="p-4 rounded-xl bg-white border border-[#E3E1DC] shadow-sm">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-[#757771]">Registered Vendors</span>
-                <div className="p-2 rounded-lg bg-indigo-50 text-indigo-600">
-                  <Building2 className="w-4 h-4"/>
+                <div className="p-2 rounded-lg bg-[#E5F0E5] text-[#3A6B4C]">
+                  <Building2 className="w-4 h-4" strokeWidth={1.6} />
                 </div>
               </div>
               <div className="mt-3">
@@ -841,9 +841,9 @@ export default function BusinessIntelligencePage() {
       {activeTab === "CUSTOMERS" && (
         <div className="space-y-6">
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-            <div className="p-3.5 rounded-xl bg-purple-50 border border-purple-200 text-center">
-              <span className="text-xs text-purple-700 font-medium">High Value</span>
-              <div className="text-xl font-bold text-purple-900 mt-1">
+            <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-center">
+              <span className="text-xs text-amber-800 font-medium">High Value</span>
+              <div className="text-xl font-semibold text-amber-950 mt-1 tabular-nums">
                 {customerData?.segmentsCount?.HIGH_VALUE || 0}
               </div>
             </div>

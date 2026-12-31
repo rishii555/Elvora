@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import prisma, { runInTransaction, DatabaseTransactionUnavailableError } from "@/lib/db/prisma";
+import prisma, { DatabaseTransactionUnavailableError } from "@/lib/db/prisma";
+import { executeIdempotentTransaction, getIdempotencyHttpError } from "@/lib/db/idempotency";
 import { requireTenantContext, TenantAuthorizationError } from "@/lib/tenant/context";
 import { requirePermission, PermissionDeniedError } from "@/lib/auth/permissions";
 import { getIndianFinancialYear } from "@/lib/finance/decimal";
@@ -18,6 +19,7 @@ const CreateExpenseSchema = z.object({
   description: z.string().optional(),
   notes: z.string().optional(),
   expenseDate: z.string().optional(),
+  idempotencyKey: z.string().optional(),
 });
 
 export async function GET(req: NextRequest) {
@@ -103,41 +105,62 @@ export async function POST(req: NextRequest) {
     const json = await req.json();
     const parsed = CreateExpenseSchema.parse(json);
 
-    const expenseDate = parsed.expenseDate ? new Date(parsed.expenseDate) : new Date();
-    const fiscalYear = getIndianFinancialYear(expenseDate);
+    const idempotencyKey =
+      parsed.idempotencyKey?.trim() || req.headers.get("idempotency-key")?.trim() || undefined;
 
-    const result = await runInTransaction(prisma, async (tx: any) => {
-      const expenseNumber = await getNextSequentialNumber(
-        context.tenantId,
-        "EXPENSE",
-        fiscalYear,
-        "EXP-",
-        tx
-      );
+    const outcome = await executeIdempotentTransaction<any>({
+      client: prisma,
+      tenantId: context.tenantId,
+      idempotencyKey,
+      action: "CREATE_EXPENSE",
+      payload: {
+        category: parsed.category.toUpperCase().replace(/\s+/g, "_"),
+        payee: parsed.payee.trim(),
+        amount: parsed.amount,
+        taxAmount: parsed.taxAmount,
+        paymentMode: parsed.paymentMode,
+        paymentRef: parsed.paymentRef?.trim() || null,
+        description: parsed.description?.trim() || null,
+        notes: parsed.notes?.trim() || null,
+        expenseDate: parsed.expenseDate ? new Date(parsed.expenseDate) : null,
+      },
+      execute: async (tx: any) => {
+        const effectiveExpenseDate = parsed.expenseDate ? new Date(parsed.expenseDate) : new Date();
+        const fiscalYear = getIndianFinancialYear(effectiveExpenseDate);
+        const expenseNumber = await getNextSequentialNumber(
+          context.tenantId,
+          "EXPENSE",
+          fiscalYear,
+          "EXP-",
+          tx
+        );
 
-      const created = await tx.expense.create({
-        data: {
-          tenantId: context.tenantId,
-          expenseNumber,
-          expenseDate,
-          category: parsed.category.toUpperCase().replace(/\s+/g, "_"),
-          payee: parsed.payee.trim(),
-          amount: parsed.amount,
-          taxAmount: parsed.taxAmount,
-          paymentMode: parsed.paymentMode,
-          paymentRef: parsed.paymentRef?.trim() || null,
-          description: parsed.description?.trim() || null,
-          notes: parsed.notes?.trim() || null,
-        },
-      });
+        const created = await tx.expense.create({
+          data: {
+            tenantId: context.tenantId,
+            expenseNumber,
+            expenseDate: effectiveExpenseDate,
+            category: parsed.category.toUpperCase().replace(/\s+/g, "_"),
+            payee: parsed.payee.trim(),
+            amount: parsed.amount,
+            taxAmount: parsed.taxAmount,
+            paymentMode: parsed.paymentMode,
+            paymentRef: parsed.paymentRef?.trim() || null,
+            description: parsed.description?.trim() || null,
+            notes: parsed.notes?.trim() || null,
+          },
+        });
 
-      // Post balanced double-entry accounting entry
-      await postExpenseAccounting(context.tenantId, created, tx);
+        // Post balanced double-entry accounting entry
+        await postExpenseAccounting(context.tenantId, created, tx);
 
-      return created;
+        return created;
+      },
     });
 
-    if (result) {
+    const result = outcome.result;
+
+    if (!outcome.isDuplicate && result) {
       publishAutomationEvent(
         {
           tenantId: context.tenantId,
@@ -158,11 +181,16 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(
       {
         success: true,
+        isDuplicate: outcome.isDuplicate,
         expense: result,
       },
-      { status: 201 }
+      { status: outcome.isDuplicate ? 200 : 201 }
     );
   } catch (error: unknown) {
+    const idempErr = getIdempotencyHttpError(error);
+    if (idempErr) {
+      return NextResponse.json(idempErr.body, { status: idempErr.status });
+    }
     if (error instanceof z.ZodError) {
       return NextResponse.json(
         {

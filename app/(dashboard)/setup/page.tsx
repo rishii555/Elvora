@@ -55,7 +55,7 @@ const TEMPLATE_CARDS: {
     id: "apparel",
     name: "Clothing & Apparel",
     desc: "Fashion garments, footwear, 2D Size × Color variant matrix & tags",
-    iconBg: "bg-purple-500",
+    iconBg: "bg-[#3A6B4C]",
   },
   {
     id: "hardware",
@@ -67,7 +67,7 @@ const TEMPLATE_CARDS: {
     id: "wholesale",
     name: "Wholesale & B2B",
     desc: "Bulk trading, carton packs, MOQ, credit limits & tiered pricing",
-    iconBg: "bg-indigo-500",
+    iconBg: "bg-[#1D1D1D]",
   },
   {
     id: "manufacturing",

@@ -4,6 +4,7 @@ import { requireTenantContext, TenantAuthorizationError } from "@/lib/tenant/con
 import { requirePermission } from "@/lib/auth/permissions";
 import { createCreditNoteForInvoice } from "@/lib/invoices/service";
 import { DatabaseTransactionUnavailableError } from "@/lib/db/prisma";
+import { getIdempotencyHttpError } from "@/lib/db/idempotency";
 
 const CreditNoteSchema = z.object({
   reason: z.string().min(3, "Reason is required"),
@@ -16,6 +17,7 @@ const CreditNoteSchema = z.object({
       })
     )
     .min(1, "At least one item must be returned"),
+  idempotencyKey: z.string().optional(),
 });
 
 export async function POST(
@@ -36,15 +38,23 @@ export async function POST(
       reason: validated.reason,
       items: validated.items,
       userId: context.userId,
+      idempotencyKey: validated.idempotencyKey || req.headers.get("idempotency-key") || undefined,
     });
 
     return NextResponse.json({
       success: true,
-      message: `Credit Note #${result.creditNote.noteNumber} issued successfully`,
+      isDuplicate: result.isDuplicate,
+      message: result.isDuplicate
+        ? `Credit Note #${result.creditNote.noteNumber} already issued (idempotent)`
+        : `Credit Note #${result.creditNote.noteNumber} issued successfully`,
       creditNote: result.creditNote,
       salesReturn: result.salesReturn,
     });
   } catch (error: unknown) {
+    const idempErr = getIdempotencyHttpError(error);
+    if (idempErr) {
+      return NextResponse.json(idempErr.body, { status: idempErr.status });
+    }
     if (error instanceof TenantAuthorizationError) {
       return NextResponse.json({ success: false, error: error.message }, { status: 401 });
     }

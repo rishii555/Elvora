@@ -4,6 +4,7 @@ import { requireTenantContext, TenantAuthorizationError } from "@/lib/tenant/con
 import { requirePermission } from "@/lib/auth/permissions";
 import { recordSupplierPayment } from "@/lib/purchases/service";
 import { DatabaseTransactionUnavailableError } from "@/lib/db/prisma";
+import { getIdempotencyHttpError } from "@/lib/db/idempotency";
 
 const SupplierPaymentSchema = z.object({
   supplierId: z.string().min(1, "Supplier ID is required"),
@@ -13,6 +14,7 @@ const SupplierPaymentSchema = z.object({
   paymentMode: z.enum(["CASH", "BANK_TRANSFER", "UPI", "CHEQUE"]).default("BANK_TRANSFER"),
   referenceNumber: z.string().optional(),
   notes: z.string().optional(),
+  idempotencyKey: z.string().optional(),
 });
 
 export async function POST(req: NextRequest) {
@@ -29,10 +31,11 @@ export async function POST(req: NextRequest) {
       supplierId: validated.supplierId,
       purchaseInvoiceId: validated.purchaseInvoiceId,
       amount: validated.amount,
-      paymentDate: validated.paymentDate ? new Date(validated.paymentDate) : new Date(),
+      paymentDate: validated.paymentDate ? new Date(validated.paymentDate) : undefined,
       paymentMode: validated.paymentMode,
       referenceNumber: validated.referenceNumber,
       notes: validated.notes,
+      idempotencyKey: validated.idempotencyKey || req.headers.get("idempotency-key") || undefined,
     });
 
     return NextResponse.json({
@@ -41,6 +44,10 @@ export async function POST(req: NextRequest) {
       payment,
     });
   } catch (error: unknown) {
+    const idempErr = getIdempotencyHttpError(error);
+    if (idempErr) {
+      return NextResponse.json(idempErr.body, { status: idempErr.status });
+    }
     if (error instanceof TenantAuthorizationError) {
       return NextResponse.json({ success: false, error: error.message }, { status: 401 });
     }

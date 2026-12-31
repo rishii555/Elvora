@@ -566,21 +566,35 @@ export async function executeWarehouseTransfer(
       const variant = variantMap.get(consolidated.variantId)!;
       const qty = consolidated.totalQuantityNumber;
 
-      // Check if source location stock record exists. If missing, and it is the default location,
-      // self-heal/seed it from variant.currentStock.
+      // Check if source location stock record exists. If missing, allow legacy initialization
+      // ONLY when source is the active default location AND no LocationStock rows exist anywhere for this variant.
       let srcStockRecord = await tx.locationStock.findUnique({
         where: { locationId_variantId: { locationId: sourceLocationId, variantId: consolidated.variantId } },
       });
 
       if (!srcStockRecord && sourceLocation.isDefault && variant.currentStock > 0) {
-        srcStockRecord = await tx.locationStock.create({
-          data: {
-            tenantId,
-            locationId: sourceLocationId,
-            variantId: consolidated.variantId,
-            stock: variant.currentStock,
-          },
-        });
+        const existingAnyLocationStockCount =
+          typeof tx.locationStock.count === "function"
+            ? await tx.locationStock.count({
+                where: { tenantId, variantId: consolidated.variantId },
+              })
+            : (
+                await tx.locationStock.findMany({
+                  where: { tenantId, variantId: consolidated.variantId },
+                  take: 1,
+                })
+              ).length;
+
+        if (existingAnyLocationStockCount === 0) {
+          srcStockRecord = await tx.locationStock.create({
+            data: {
+              tenantId,
+              locationId: sourceLocationId,
+              variantId: consolidated.variantId,
+              stock: variant.currentStock,
+            },
+          });
+        }
       }
 
       // Atomic conditional decrement from source location stock

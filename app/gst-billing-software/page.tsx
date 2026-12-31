@@ -146,8 +146,8 @@ export default function GstBillingPage() {
 
             <div className="rounded-xl border border-[#E3E1DC] bg-white p-6 flex flex-col justify-between">
               <div>
-                <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-purple-50 text-purple-600 border border-purple-100">
-                  <Printer className="h-5 w-5" />
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#E5F0E5] text-[#3A6B4C] border border-[#C6DBD0]">
+                  <Printer className="h-5 w-5" strokeWidth={1.6} />
                 </div>
                 <h3 className="mt-4 text-base font-bold text-[#1A1B19]">Thermal & A4 Formats</h3>
                 <p className="mt-2 text-xs sm:text-sm text-[#5B5D57] leading-relaxed">
@@ -191,15 +191,15 @@ export default function GstBillingPage() {
 
             <div className="rounded-xl border border-[#E3E1DC] bg-white p-6 flex flex-col justify-between">
               <div>
-                <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 border border-indigo-100">
-                  <Calculator className="h-5 w-5" />
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#EEECE7] text-[#1A1B19] border border-[#DCDAD3]">
+                  <Calculator className="h-5 w-5" strokeWidth={1.6} />
                 </div>
                 <h3 className="mt-4 text-base font-bold text-[#1A1B19]">Double-Entry General Ledger</h3>
                 <p className="mt-2 text-xs sm:text-sm text-[#5B5D57] leading-relaxed">
                   Every bill automatically credits Output Tax Liability and Sales Revenue while debiting Cash or Accounts Receivable in real time.
                 </p>
               </div>
-              <div className="mt-4 pt-3 border-t border-[#ECEAE4] text-xs font-semibold text-indigo-600">
+              <div className="mt-4 pt-3 border-t border-[#ECEAE4] text-xs font-medium text-[#3A6B4C]">
                 Automatic Balance Sheet sync
               </div>
             </div>

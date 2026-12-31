@@ -3,8 +3,9 @@ import { z } from "zod";
 import { requireTenantContext, TenantAuthorizationError } from "@/lib/tenant/context";
 import { requirePermission, PermissionDeniedError } from "@/lib/auth/permissions";
 import { recordCustomerPayment } from "@/lib/invoices/service";
-import { CrossTenantAccessDeniedError } from "@/lib/tenant/isolation";
+import { CrossTenantAccessDeniedError, CrossTenantReferenceError } from "@/lib/tenant/isolation";
 import { DatabaseTransactionUnavailableError } from "@/lib/db/prisma";
+import { getIdempotencyHttpError } from "@/lib/db/idempotency";
 
 const CustomerPaymentSchema = z.object({
   amount: z.coerce.number().positive("Payment amount must be greater than zero"),
@@ -12,6 +13,7 @@ const CustomerPaymentSchema = z.object({
   paymentDate: z.string().optional(),
   referenceNumber: z.string().optional(),
   notes: z.string().optional(),
+  idempotencyKey: z.string().optional(),
 });
 
 export async function POST(
@@ -31,21 +33,28 @@ export async function POST(
       invoiceId: id,
       amount: validated.amount,
       paymentMode: validated.paymentMode,
-      paymentDate: validated.paymentDate ? new Date(validated.paymentDate) : new Date(),
+      paymentDate: validated.paymentDate ? new Date(validated.paymentDate) : undefined,
       referenceNumber: validated.referenceNumber,
       notes: validated.notes,
+      idempotencyKey: validated.idempotencyKey || req.headers.get("idempotency-key") || undefined,
     });
 
     return NextResponse.json({
       success: true,
-      message: `Payment #${result.payment.paymentNumber} of ₹${result.appliedAmount} recorded successfully`,
+      message: result.isDuplicate
+        ? `Payment #${result.payment.paymentNumber} already recorded (idempotent)`
+        : `Payment #${result.payment.paymentNumber} of ₹${result.appliedAmount} recorded successfully`,
       ...result,
     });
   } catch (error: unknown) {
+    const idempErr = getIdempotencyHttpError(error);
+    if (idempErr) {
+      return NextResponse.json(idempErr.body, { status: idempErr.status });
+    }
     if (error instanceof TenantAuthorizationError) {
       return NextResponse.json({ success: false, error: error.message }, { status: 401 });
     }
-    if (error instanceof PermissionDeniedError) {
+    if (error instanceof PermissionDeniedError || error instanceof CrossTenantReferenceError) {
       return NextResponse.json({ success: false, error: error.message }, { status: 403 });
     }
     if (error instanceof CrossTenantAccessDeniedError) {

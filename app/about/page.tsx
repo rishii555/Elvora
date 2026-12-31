@@ -170,7 +170,7 @@ export default function AboutPage() {
             <div className="pt-2 flex justify-center gap-4">
               <Link
                 href="/register"
-                className="rounded-lg bg-[#1D1D1D] px-6 py-3 text-xs sm:text-sm font-bold text-white shadow-sm hover:bg-blue-500 transition-colors"
+                className="rounded-lg bg-[#1D1D1D] px-6 py-3 text-xs sm:text-sm font-medium text-white shadow-sm hover:bg-[#3A6B4C] transition-colors duration-150"
               >
                 Get Started Today
               </Link>

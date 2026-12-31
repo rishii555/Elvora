@@ -4,6 +4,7 @@ import { requireTenantContext, TenantAuthorizationError } from "@/lib/tenant/con
 import { requirePermission } from "@/lib/auth/permissions";
 import { recordStockAdjustment, InsufficientStockError } from "@/lib/inventory/service";
 import { DatabaseTransactionUnavailableError } from "@/lib/db/prisma";
+import { getIdempotencyHttpError } from "@/lib/db/idempotency";
 
 const AdjustStockSchema = z.object({
   variantId: z.string().min(1, "Variant ID is required"),
@@ -19,6 +20,7 @@ const AdjustStockSchema = z.object({
   notes: z.string().optional(),
   locationId: z.string().optional(),
   unitCost: z.coerce.number().optional(),
+  idempotencyKey: z.string().optional(),
 });
 
 export async function POST(req: NextRequest) {
@@ -38,6 +40,7 @@ export async function POST(req: NextRequest) {
       reason: validated.reason,
       notes: validated.notes,
       unitCost: validated.unitCost,
+      idempotencyKey: validated.idempotencyKey || req.headers.get("idempotency-key") || undefined,
     });
 
     return NextResponse.json({
@@ -47,6 +50,10 @@ export async function POST(req: NextRequest) {
       movement: result.movement,
     });
   } catch (error: unknown) {
+    const idempErr = getIdempotencyHttpError(error);
+    if (idempErr) {
+      return NextResponse.json(idempErr.body, { status: idempErr.status });
+    }
     if (error instanceof TenantAuthorizationError) {
       return NextResponse.json({ success: false, error: error.message }, { status: 401 });
     }

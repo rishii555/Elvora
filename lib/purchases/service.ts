@@ -1,5 +1,8 @@
-import prisma, { runInTransaction } from "@/lib/db/prisma";
+import prisma, { runTransactionWithRetry } from "@/lib/db/prisma";
+import { executeIdempotentTransaction } from "@/lib/db/idempotency";
 import {
+  Decimal,
+  allocateAdditionalDiscountToItems,
   calculateInvoiceItem,
   calculateInvoiceSummary,
   getIndianFinancialYear,
@@ -12,6 +15,7 @@ import {
   postPurchaseInvoiceAccounting,
   postSupplierPaymentAccounting,
   postPurchaseReturnAccounting,
+  reverseJournalEntry,
 } from "@/lib/accounting/service";
 import { clearTenantDashboardMetricsCache } from "@/lib/dashboard/metrics";
 import { publishAutomationEvent } from "@/lib/automation/events";
@@ -52,6 +56,7 @@ export interface CreatePurchaseInvoiceParams {
   paymentMode?: "CASH" | "BANK_TRANSFER" | "UPI" | "CHEQUE";
   paymentReference?: string;
   notes?: string;
+  idempotencyKey?: string;
 }
 
 export interface RecordSupplierPaymentParams {
@@ -64,6 +69,7 @@ export interface RecordSupplierPaymentParams {
   paymentMode: "CASH" | "BANK_TRANSFER" | "UPI" | "CHEQUE";
   referenceNumber?: string;
   notes?: string;
+  idempotencyKey?: string;
 }
 
 export interface CreatePurchaseReturnParams {
@@ -76,6 +82,7 @@ export interface CreatePurchaseReturnParams {
     quantity: number;
     unitCost?: number;
   }>;
+  idempotencyKey?: string;
 }
 
 export interface CancelPurchaseInvoiceParams {
@@ -181,13 +188,31 @@ export async function createPurchaseInvoice(
     paymentMode = "BANK_TRANSFER",
     paymentReference,
     notes,
+    idempotencyKey,
   } = params;
 
   if (!items || items.length === 0) {
     throw new Error("Purchase invoice must contain at least one line item");
   }
 
-  const invoice = await runInTransaction(client, async (tx: any) => {
+  const outcome = await executeIdempotentTransaction<any>({
+    client,
+    tenantId,
+    idempotencyKey,
+    action: "CREATE_PURCHASE_INVOICE",
+    payload: {
+      supplierId,
+      invoiceNumber: invoiceNumber.trim(),
+      invoiceDate,
+      dueDate: dueDate || null,
+      items,
+      freightAmount,
+      additionalDiscount,
+      paidAmount,
+      paymentMode,
+      paymentReference: paymentReference || null,
+    },
+    execute: async (tx: any) => {
     // 1. Validate Supplier & Tenant
     const [supplier, tenant] = await Promise.all([
       tx.supplier.findFirst({ where: { id: supplierId, tenantId } }),
@@ -282,6 +307,21 @@ export async function createPurchaseInvoice(
         purchasePrice: it.unitCost,
         supplierItemCode: it.supplierItemCode,
         uom: variant.product.uom,
+      });
+    }
+
+    if (additionalDiscount > 0) {
+      const { items: reconciledItems } = allocateAdditionalDiscountToItems(
+        calculatedItemsForSummary,
+        additionalDiscount
+      );
+      reconciledItems.forEach((adj, idx) => {
+        processedItems[idx].taxableAmount = Number(adj.taxableAmount);
+        processedItems[idx].cgstAmount = Number(adj.cgstAmount);
+        processedItems[idx].sgstAmount = Number(adj.sgstAmount);
+        processedItems[idx].igstAmount = Number(adj.igstAmount);
+        processedItems[idx].taxAmount = Number(adj.totalTaxAmount);
+        processedItems[idx].totalAmount = Number(adj.totalAmount);
       });
     }
 
@@ -407,9 +447,12 @@ export async function createPurchaseInvoice(
 
     clearTenantDashboardMetricsCache(tenantId);
     return invoice;
+    },
   });
 
-  if (invoice) {
+  const invoice = outcome.result;
+
+  if (!outcome.isDuplicate && invoice) {
     publishAutomationEvent(
       {
         tenantId,
@@ -419,7 +462,7 @@ export async function createPurchaseInvoice(
         payload: {
           invoiceNumber: invoice.invoiceNumber,
           supplierId: invoice.supplierId,
-          totalAmount: invoice.totalAmount,
+          totalAmount: invoice.grandTotal ?? invoice.totalAmount,
           balanceAmount: invoice.balanceAmount,
           status: invoice.status,
         },
@@ -443,17 +486,32 @@ export async function recordSupplierPayment(
     supplierId,
     purchaseInvoiceId,
     amount,
-    paymentDate = new Date(),
+    paymentDate,
     paymentMode,
     referenceNumber,
     notes,
+    idempotencyKey,
   } = params;
 
   if (amount <= 0) {
     throw new Error("Payment amount must be greater than zero");
   }
 
-  return await runInTransaction(client, async (tx: any) => {
+  const outcome = await executeIdempotentTransaction<any>({
+    client,
+    tenantId,
+    idempotencyKey,
+    action: "RECORD_SUPPLIER_PAYMENT",
+    payload: {
+      supplierId,
+      purchaseInvoiceId: purchaseInvoiceId || null,
+      amount,
+      paymentDate: params.paymentDate ? new Date(params.paymentDate) : null,
+      paymentMode,
+      referenceNumber: referenceNumber || null,
+      notes: notes || null,
+    },
+    execute: async (tx: any) => {
     const supplier = await tx.supplier.findFirst({
       where: { id: supplierId, tenantId },
     });
@@ -462,7 +520,8 @@ export async function recordSupplierPayment(
       throw new CrossTenantReferenceError(`Supplier '${supplierId}' not found for tenant`);
     }
 
-    const fiscalYear = getIndianFinancialYear();
+    const effectivePaymentDate = paymentDate ? new Date(paymentDate) : new Date();
+    const fiscalYear = getIndianFinancialYear(effectivePaymentDate);
     const paymentNumber = await getNextSequentialNumber(
       tenantId,
       "SUPPLIER_PAYMENT",
@@ -476,7 +535,7 @@ export async function recordSupplierPayment(
         tenantId,
         paymentNumber,
         paymentType: "SUPPLIER_PAYMENT",
-        paymentDate,
+        paymentDate: effectivePaymentDate,
         supplierId,
         amount,
         paymentMode,
@@ -501,6 +560,24 @@ export async function recordSupplierPayment(
           },
           orderBy: { invoiceDate: "asc" },
         });
+
+    if (purchaseInvoiceId) {
+      if (targetBills.length === 0) {
+        throw new Error(`Purchase bill '${purchaseInvoiceId}' not found for supplier '${supplier.name}'`);
+      }
+      const targetBill = targetBills[0];
+      if (targetBill.status === "CANCELLED") {
+        throw new Error(`Cannot record payment against CANCELLED purchase bill #${targetBill.invoiceNumber}`);
+      }
+      if (targetBill.balanceAmount <= 0.01) {
+        throw new Error(`Purchase bill #${targetBill.invoiceNumber} is already fully paid`);
+      }
+      if (amount > targetBill.balanceAmount + 0.01) {
+        throw new Error(
+          `Payment amount (₹${amount}) exceeds remaining balance (₹${targetBill.balanceAmount}) on bill #${targetBill.invoiceNumber}`
+        );
+      }
+    }
 
     for (const bill of targetBills) {
       if (remainingAmountToAllocate <= 0) break;
@@ -548,7 +625,10 @@ export async function recordSupplierPayment(
     }
 
     return payment;
+    },
   });
+
+  return outcome.result;
 }
 
 /**
@@ -559,13 +639,19 @@ export async function createPurchaseReturn(
   params: CreatePurchaseReturnParams,
   client: any = prisma
 ) {
-  const { tenantId, userId, purchaseInvoiceId, reason, items } = params;
+  const { tenantId, userId, purchaseInvoiceId, reason, items, idempotencyKey } = params;
 
   if (!items || items.length === 0) {
     throw new Error("Must select at least one item to return");
   }
 
-  return await runInTransaction(client, async (tx: any) => {
+  const outcome = await executeIdempotentTransaction<any>({
+    client,
+    tenantId,
+    idempotencyKey,
+    action: "CREATE_PURCHASE_RETURN",
+    payload: { purchaseInvoiceId, reason, items },
+    execute: async (tx: any) => {
     const invoice = await tx.purchaseInvoice.findFirst({
       where: { id: purchaseInvoiceId, tenantId },
       include: { items: true, supplier: true },
@@ -573,6 +659,61 @@ export async function createPurchaseReturn(
 
     if (!invoice) {
       throw new CrossTenantAccessDeniedError(`Purchase bill '${purchaseInvoiceId}' not found`);
+    }
+
+    if (invoice.status !== "RECEIVED") {
+      throw new Error(
+        `Cannot issue debit note against ${invoice.status} purchase bill #${invoice.invoiceNumber}`
+      );
+    }
+
+    // Validate items & enforce cumulative return qty <= original purchased qty inside tx
+    const purchasedByVariant = new Map<string, Decimal>();
+    for (const line of invoice.items || []) {
+      const prev = purchasedByVariant.get(line.variantId) || new Decimal(0);
+      purchasedByVariant.set(line.variantId, prev.plus(line.quantity || 0));
+    }
+
+    const alreadyReturnedByVariant = new Map<string, Decimal>();
+    if (typeof tx.purchaseReturn?.findMany === "function") {
+      const priorReturns = await tx.purchaseReturn.findMany({
+        where: { tenantId, purchaseInvoiceId: invoice.id },
+        include: { items: true },
+      });
+      for (const ret of priorReturns) {
+        for (const retItem of ret.items || []) {
+          const prev = alreadyReturnedByVariant.get(retItem.variantId) || new Decimal(0);
+          alreadyReturnedByVariant.set(retItem.variantId, prev.plus(retItem.quantity || 0));
+        }
+      }
+    }
+
+    const requestedByVariant = new Map<string, Decimal>();
+    for (const it of items) {
+      if (it.quantity <= 0) {
+        throw new Error("Return quantity must be greater than zero");
+      }
+      if (!purchasedByVariant.has(it.variantId)) {
+        throw new Error(
+          `Item '${it.variantId}' does not exist on original purchase bill #${invoice.invoiceNumber}`
+        );
+      }
+      const nextReq = (requestedByVariant.get(it.variantId) || new Decimal(0)).plus(it.quantity);
+      requestedByVariant.set(it.variantId, nextReq);
+    }
+
+    for (const [variantId, reqQty] of requestedByVariant.entries()) {
+      const purchasedQty = purchasedByVariant.get(variantId) || new Decimal(0);
+      const returnedQty = alreadyReturnedByVariant.get(variantId) || new Decimal(0);
+      const remainingReturnable = purchasedQty.minus(returnedQty);
+      if (reqQty.gt(remainingReturnable)) {
+        throw new Error(
+          `Return quantity (${reqQty.toNumber()}) exceeds remaining returnable quantity (${Math.max(
+            0,
+            remainingReturnable.toNumber()
+          )}) for variant '${variantId}'.`
+        );
+      }
     }
 
     const fiscalYear = getIndianFinancialYear();
@@ -584,8 +725,11 @@ export async function createPurchaseReturn(
       tx
     );
 
-    let subtotal = 0;
-    let taxTotal = 0;
+    let subtotalDec = new Decimal(0);
+    let taxTotalDec = new Decimal(0);
+    let cgstDec = new Decimal(0);
+    let sgstDec = new Decimal(0);
+    let igstDec = new Decimal(0);
     const returnItems: any[] = [];
     const stockItems: any[] = [];
 
@@ -601,8 +745,11 @@ export async function createPurchaseReturn(
         isInterState: invoice.isInterState,
       });
 
-      subtotal += Number(calc.taxableAmount);
-      taxTotal += Number(calc.totalTaxAmount);
+      subtotalDec = subtotalDec.plus(calc.taxableAmount);
+      taxTotalDec = taxTotalDec.plus(calc.totalTaxAmount);
+      cgstDec = cgstDec.plus(calc.cgstAmount);
+      sgstDec = sgstDec.plus(calc.sgstAmount);
+      igstDec = igstDec.plus(calc.igstAmount);
 
       returnItems.push({
         tenantId,
@@ -620,7 +767,16 @@ export async function createPurchaseReturn(
       });
     }
 
-    const grandTotal = Math.round(subtotal + taxTotal);
+    const subtotal = subtotalDec.toDecimalPlaces(2).toNumber();
+    const taxTotal = taxTotalDec.toDecimalPlaces(2).toNumber();
+    const cgstAmt = invoice.isInterState ? 0 : cgstDec.toDecimalPlaces(2).toNumber();
+    const sgstAmt = invoice.isInterState ? 0 : sgstDec.toDecimalPlaces(2).toNumber();
+    const igstAmt = invoice.isInterState ? igstDec.toDecimalPlaces(2).toNumber() : 0;
+    const grandTotal = subtotalDec.plus(taxTotalDec).round().toNumber();
+    const returnRoundOff = new Decimal(grandTotal)
+      .minus(new Decimal(subtotal).plus(cgstAmt).plus(sgstAmt).plus(igstAmt))
+      .toDecimalPlaces(2)
+      .toNumber();
 
     // 1. Create PurchaseReturn
     const purchaseReturn = await tx.purchaseReturn.create({
@@ -646,7 +802,9 @@ export async function createPurchaseReturn(
         originalPurchaseInvoiceId: invoice.id,
         noteType: "DEBIT_NOTE",
         noteNumber: debitNoteNumber,
-        amount: grandTotal,
+        subtotal,
+        taxAmount: taxTotal,
+        grandTotal,
         reason,
         createdByUserId: userId,
       },
@@ -680,11 +838,6 @@ export async function createPurchaseReturn(
 
     // Double-entry accounting for purchase return (debit note)
     if (tx.ledgerAccount) {
-      const cgstAmt = invoice.isInterState ? 0 : Math.round((taxTotal / 2) * 100) / 100;
-      const sgstAmt = invoice.isInterState ? 0 : Math.round((taxTotal / 2) * 100) / 100;
-      const igstAmt = invoice.isInterState ? taxTotal : 0;
-      const returnTotal = Math.round((subtotal + cgstAmt + sgstAmt + igstAmt) * 100) / 100;
-
       await postPurchaseReturnAccounting(
         tenantId,
         {
@@ -694,7 +847,8 @@ export async function createPurchaseReturn(
           cgstAmount: cgstAmt,
           sgstAmount: sgstAmt,
           igstAmount: igstAmt,
-          totalAmount: returnTotal,
+          roundOff: returnRoundOff,
+          totalAmount: grandTotal,
           createdAt: debitNote.createdAt,
         },
         tx
@@ -702,7 +856,13 @@ export async function createPurchaseReturn(
     }
 
     return { purchaseReturn, debitNote };
+    },
   });
+
+  return {
+    ...outcome.result,
+    isDuplicate: outcome.isDuplicate,
+  };
 }
 
 /**
@@ -719,7 +879,7 @@ export async function cancelPurchaseInvoice(
     throw new Error("A cancellation reason is required");
   }
 
-  return await runInTransaction(client, async (tx: any) => {
+  return await runTransactionWithRetry(client, async (tx: any) => {
     const invoice = await tx.purchaseInvoice.findFirst({
       where: { id: purchaseInvoiceId, tenantId },
       include: { items: true, supplier: true },
@@ -733,22 +893,91 @@ export async function cancelPurchaseInvoice(
       throw new Error(`Purchase invoice #${invoice.invoiceNumber} is already cancelled`);
     }
 
-    // Revert received stock
-    const returnItems = invoice.items.map((it: any) => ({
-      variantId: it.variantId,
-      quantity: it.quantity,
-      unitCost: it.unitCost,
-    }));
+    if (typeof tx.paymentAllocation?.findMany === "function") {
+      const allocations = await tx.paymentAllocation.findMany({
+        where: { tenantId, purchaseInvoiceId: invoice.id },
+      });
+      if (allocations.length > 0) {
+        throw new Error(
+          `Cannot cancel purchase bill #${invoice.invoiceNumber} because supplier payments have been allocated against it. Issue a Debit Note instead.`
+        );
+      }
+    }
 
-    await processStockReturn(
-      {
-        tenantId,
-        returnId: invoice.id,
-        returnType: "PURCHASE_RETURN",
-        items: returnItems,
-      },
-      tx
-    );
+    // Deduct already-returned quantities from reversal so prior returns are never double-reversed
+    const returnedByVariant = new Map<string, Decimal>();
+    let priorReturnsCount = 0;
+    if (typeof tx.purchaseReturn?.findMany === "function") {
+      const priorReturns = await tx.purchaseReturn.findMany({
+        where: { tenantId, purchaseInvoiceId: invoice.id },
+        include: { items: true },
+      });
+      priorReturnsCount = priorReturns.length;
+      for (const ret of priorReturns) {
+        for (const retItem of ret.items || []) {
+          const prev = returnedByVariant.get(retItem.variantId) || new Decimal(0);
+          returnedByVariant.set(retItem.variantId, prev.plus(retItem.quantity || 0));
+        }
+      }
+    }
+
+    const purchasedByVariant = new Map<string, { qty: Decimal; unitCost: number }>();
+    for (const it of invoice.items || []) {
+      const prev = purchasedByVariant.get(it.variantId);
+      const qty = (prev?.qty || new Decimal(0)).plus(it.quantity || 0);
+      purchasedByVariant.set(it.variantId, { qty, unitCost: it.unitCost });
+    }
+
+    const returnItems: Array<{ variantId: string; quantity: number; unitCost: number }> = [];
+    for (const [variantId, info] of purchasedByVariant.entries()) {
+      const returned = returnedByVariant.get(variantId) || new Decimal(0);
+      const remaining = info.qty.minus(returned);
+      if (remaining.gt(0)) {
+        returnItems.push({
+          variantId,
+          quantity: remaining.toNumber(),
+          unitCost: info.unitCost,
+        });
+      }
+    }
+
+    if (tx.ledgerAccount && typeof tx.journalEntry?.findFirst === "function") {
+      const origJournal = await tx.journalEntry.findFirst({
+        where: {
+          tenantId,
+          referenceType: "PURCHASE_INVOICE",
+          referenceId: invoice.id,
+        },
+      });
+      if (origJournal) {
+        if (priorReturnsCount > 0 && returnItems.length > 0) {
+          throw new Error(
+            `Cannot cancel purchase bill #${invoice.invoiceNumber} with existing partial Debit Notes when GL entries exist; issue a Debit Note for remaining items instead.`
+          );
+        }
+        if (priorReturnsCount === 0) {
+          await reverseJournalEntry(
+            tenantId,
+            origJournal.id,
+            new Date(),
+            `Cancelled purchase bill #${invoice.invoiceNumber}: ${cancelReason.trim()}`,
+            tx
+          );
+        }
+      }
+    }
+
+    if (returnItems.length > 0) {
+      await processStockReturn(
+        {
+          tenantId,
+          returnId: invoice.id,
+          returnType: "PURCHASE_RETURN",
+          items: returnItems,
+        },
+        tx
+      );
+    }
 
     // Revert supplier balance if unpaid balance existed
     if (invoice.balanceAmount > 0) {

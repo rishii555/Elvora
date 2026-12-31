@@ -1,5 +1,6 @@
 import { PrismaClient } from "@prisma/client";
 import { registerPrismaClient } from "@/lib/auth/session";
+import { registerAdminPrismaClient } from "@/lib/admin/auth";
 
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
@@ -31,6 +32,7 @@ export const prisma =
 (globalThis as any).__elvora_prisma = prisma;
 try {
   registerPrismaClient(() => prisma);
+  registerAdminPrismaClient(() => prisma);
 } catch {}
 
 /**
