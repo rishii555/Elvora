@@ -1,252 +1,192 @@
-# Elvora — Cloud-Native Multi-Tenant GST Billing & Accounting ERP
+# Elvora — Multi-Tenant GST Billing, Inventory & Accounting SaaS
 
 <div align="center">
 
-![Elvora Banner](https://img.shields.io/badge/Elvora-ERP%20%26%20Billing-2563EB?style=for-the-badge&logo=appveyor&logoColor=white)
+![Elvora Banner](https://img.shields.io/badge/Elvora-GST%20%26%20Business%20ERP-3A6B4C?style=for-the-badge&logo=appveyor&logoColor=white)
 <br />
 *Simpler Business. Smarter Growth.*
 
-[![Next.js](https://img.shields.io/badge/Next.js-15.3-black?style=flat-square&logo=next.js)](https://nextjs.org/)
+[![Next.js](https://img.shields.io/badge/Next.js-15.5-black?style=flat-square&logo=next.js)](https://nextjs.org/)
 [![React](https://img.shields.io/badge/React-19.0-61DAFB?style=flat-square&logo=react)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6?style=flat-square&logo=typescript)](https://www.typescriptlang.org/)
 [![Prisma](https://img.shields.io/badge/Prisma-6.19-2D3748?style=flat-square&logo=prisma)](https://www.prisma.io/)
-[![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-47A248?style=flat-square&logo=mongodb)](https://www.mongodb.com/)
+[![MongoDB](https://img.shields.io/badge/MongoDB-Atlas%20Replica%20Set-47A248?style=flat-square&logo=mongodb)](https://www.mongodb.com/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind-3.4-38B2AC?style=flat-square&logo=tailwind-css)](https://tailwindcss.com/)
-[![Vitest](https://img.shields.io/badge/Tests-120%20Passed-4EAA25?style=flat-square&logo=vitest)](https://vitest.dev/)
-[![License](https://img.shields.io/badge/License-Proprietary-blue?style=flat-square)](#)
+[![Vitest](https://img.shields.io/badge/Vitest-44%20Suites-4EAA25?style=flat-square&logo=vitest)](https://vitest.dev/)
+[![License](https://img.shields.io/badge/License-Proprietary-3A6B4C?style=flat-square)](#)
 
 </div>
 
 ---
 
-## 📌 Overview
+## Overview
 
-**Elvora** is a modern, high-performance, multi-tenant SaaS Enterprise Resource Planning (ERP) platform designed specifically for Indian retailers, wholesalers, distributors, and service providers. It combines lightning-fast Point of Sale (POS) counter billing, full Indian GST compliance, multi-variant inventory management, purchase & vendor accounting, automated double-entry general ledger posting, and financial intelligence reports into a unified, zero-lag web application.
-
----
-
-## 🚀 Key Highlights & Architectural Features
-
-### ⚡ Ultra-Fast, Zero-Lag Architecture (SWR Client Caching)
-- **Instant Tab Transitions**: Centralized SWR state caching eliminates round-trip database queries when switching between tabs (`Customers`, `Inventory`, `POS`, `Purchases`, `Reports`). Loaded data renders in **< 1ms** from RAM with stale-while-revalidate background sync.
-- **Request Deduplication**: Redundant server calls within a 4000ms window are automatically coalesced.
-- **Optimistic UI & Skeleton States**: Fluid non-blocking UI with specialized skeletons (`TableSkeleton`, `CardsSkeleton`, `CatalogGridSkeleton`) ensures uninterrupted workflow during cold fetches.
-
-### 🏢 Strict Multi-Tenant Isolation
-- **Server-Derived Context**: Tenant identity is resolved strictly from encrypted HTTP-only JWT session cookies (`requireTenantContext`). Client-supplied tenant IDs in request bodies are ignored.
-- **Database Scope & Compound Indexing**: Every database query is scoped to the authorized `tenantId`. Compound MongoDB indexes (e.g. `{ tenantId: 1, invoiceNumber: 1 }`, `{ tenantId: 1, sku: 1 }`) guarantee complete cross-tenant isolation and millisecond lookup times.
-- **Clean Tenant Initialization**: Newly registered businesses start with a pristine workspace; no cross-tenant sample data or test accounts are ever leaked.
-
-### 🧾 Complete Indian GST Engine (`Decimal.js`)
-- **Zero Floating-Point Drift**: Exact financial calculations using Banker's rounding (`Decimal.ROUND_HALF_UP`) via Decimal.js.
-- **Intra-State vs Inter-State Logic**: Automatically selects CGST + SGST (Local) or IGST (Inter-State) based on 2-digit Indian State Codes (`01` to `38`).
-- **Reverse Charge & HSN/SAC**: Supports item-level HSN/SAC codes, tiered tax rates (0%, 5%, 12%, 18%, 28%), and reverse charge mechanisms.
-- **GSTR-Ready Exports**: Instant export of sales, tax liabilities, and ITC breakdowns ready for GSTR-1 and GSTR-3B filings.
-
-### 🛒 Point of Sale (POS) Counter & Invoicing
-- **Fast-Paced Counter Checkout**: Barcode scanning, category filtering, instant stock lookup, hotkeys, and multi-mode settlements (Cash, UPI, Bank Transfer, Cheque, Split Payment).
-- **Dual Invoice Printing**:
-  - **A4 Standard Invoices**: Professional corporate layout with terms, bank details, and signature blocks.
-  - **3-Inch (80mm) Thermal Receipts**: Compact, high-speed receipt format optimized for POS thermal printers.
-- **Dynamic UPI QR Code**: Generates real-time NPCI-compliant UPI payment QR codes on invoices for instant scan-to-pay counter settlements.
-
-### 📦 Multi-Variant Inventory & Stock Ledgers
-- **Variant Tracking**: Track SKUs by color, size, finish, and attributes with individual cost and selling prices.
-- **Valuation Methods**: Accurate real-time stock valuation with low-stock alerts, out-of-stock indicators, and negative stock prevention rules.
-- **Audit-Trailed Stock Adjustments**: Every movement (Sale, Purchase receipt, Vendor return, Damage, Audit write-off) is logged with timestamp, user ID, and reason.
-
-### 🤝 Purchases & Vendor Khata (Procurement)
-- **Purchase Bills Receipting**: Inward stock reconciliation with automatic purchase price updates and GST Input Tax Credit (ITC) booking.
-- **Vendor Debit Notes**: Controlled return to supplier workflow with automatic inventory and payable balance reversals.
-- **Vendor Statements**: Comprehensive statement ledger tracking invoices, debit notes, settlements, and net pending dues.
-
-### 👥 Customers & Udhar Khata (Receivables)
-- **Credit Balance Management**: Real-time tracking of customer balances, credit limits, and overdue invoices.
-- **Counter Collections & Receipts**: Single-click collection recording with receipt generation and automatic balance deductions.
-
-### 📒 Automated Double-Entry General Ledger
-- **Automatic Journal Entries**: Real-time posting of balanced double-entry vouchers upon transaction completion (Sales, COGS, Inventory, Cash/Bank, Accounts Receivable/Payable).
-- **Trial Balance Verification**: Instant Trial Balance report with debits-equals-credits validation (`totalDebits === totalCredits`).
-- **Subledger Reconciliation**: Automatic verification between General Ledger control accounts and customer/vendor subledger totals.
-
-### 📊 Financial Intelligence & Business Reports
-- **Sales Intelligence**: Turnover, profit margins, breakdowns by product, brand, category, and client.
-- **Profit & Loss (P&L)**: Real-time revenue, cost of goods sold, operating expenses, and net profit calculations.
-- **Tax Reports**: Output GST collected vs Input GST credit breakdown for seamless monthly tax compliance.
-
-### 💳 Commercial SaaS & Multi-Tier Subscriptions
-- **Subscription Tiers**: Built-in support for Starter, Growth, and Enterprise plans with quota enforcement (SKU limits, monthly invoice caps, staff seats).
-- **Platform Administration**: Dedicated admin dashboard for tenant monitoring, subscription management, and system analytics.
+**Elvora** is a multi-tenant GST billing, inventory, counter POS, and double-entry accounting SaaS built for Indian retail stores, wholesalers, distributors, and service businesses. It unifies fast walk-in billing, HSN/GST tax compliance, multi-warehouse variant inventory, customer credit (*Udhar Khata*), supplier payables, automated double-entry ledgers, multilingual support (English, Hindi, Hinglish), and the **Elvori** business assistant inside one workspace.
 
 ---
 
-## 🛠️ Tech Stack
+## Key Architecture & Features
+
+### Multi-Tenant Isolation & Security Hardening
+- **Server-Derived Auth Context**: Tenant identity and RBAC roles (`OWNER`, `MANAGER`, `BILLER`, `ACCOUNTANT`, `STAFF`) are verified strictly from signed HTTP-only JWT session cookies (`requireTenantContext`); client-supplied tenant IDs are ignored.
+- **Persistent Session & Admin Revocation**: User logout and platform admin logout persist SHA-256 token hashes into `RevokedToken` in MongoDB. Platform admin authentication requires a dedicated `ADMIN_SESSION_SECRET`, verifies active status (`isActive`) and role from the database on every request, and enforces role-based route authorization.
+- **Webhook & Onboarding Protection**: Billing webhooks fail closed in production without configured provider signing verification, and tenant onboarding routes enforce `EDIT_SHOP_PROFILE` permissions, GSTIN validation, and audit logging (`AuditLog`).
+- **Reverse-Proxy CSRF & Security Headers**: Middleware validates origin/host against `x-forwarded-host` and `NEXT_PUBLIC_APP_URL`, blocks indexing on private routes (`X-Robots-Tag`), and configures CSP/HSTS headers in `next.config.ts`.
+
+### Financial Integrity & MongoDB Replica-Set Transactions
+- **ACID Transactions & Retry Protection**: Multi-document mutations (`runInTransaction` / `runTransactionWithRetry`) fail closed on non-replica standalone MongoDB instances and retry transient `WriteConflict` / `TransientTransactionError` errors with jitter.
+- **Transaction-Scoped Invoice Sequences**: Invoice numbering executes inside the active transaction client (`tx`) so failed transactions never leak or corrupt sequence counters.
+- **Database-Level Idempotency (`IdempotencyRecord`)**: Financial mutations (sales invoices, customer payments, purchase bills, supplier payments, expenses, credit/debit notes, stock adjustments, journal entries/reversals) verify deterministic request hashes inside transactions, reject payload mismatches (`409`), safely handle stale `PENDING` records, and block silent re-execution on malformed `COMPLETED` records.
+- **Precision GST & Discount Engine (`Decimal.js`)**: Exact arithmetic (`ROUND_HALF_UP`) across 0%, 5%, 12%, 18%, and 28% GST slabs, intra-state CGST+SGST vs. inter-state IGST routing, proportional two-pass clamped `additionalDiscount`, legal round-off, and INR amount-in-words conversion.
+
+### Counter POS, Inventory & Accounting Modules
+- **Counter POS (`F2` Search · `F8` Print)**: Barcode scanning, keyboard-first checkout, Cash/UPI/Card/Credit tenders, dynamic UPI QR codes, 80mm thermal receipts, and A4 tax invoices.
+- **Multi-Warehouse Inventory & Atomic Reservations**: Variant SKU tracking, warehouse-isolated `LocationStock`, anti-fabrication legacy stock preservation, and compare-and-swap (CAS) `StockReservation` handling with automatic overdue reservation expiry.
+- **Customer & Supplier Khata**: Credit limits, receivables aging, vendor purchase bills, debit notes, credit notes, return quantity caps, and double-entry cancellation/reversal checks.
+- **Double-Entry General Ledger & Analytics**: Automated balanced voucher posting, Trial Balance, Profit & Loss, Balance Sheet, Cash/Bank ledgers, tax reports (GSTR-1 / GSTR-3B ready), and SWR-cached dashboard metrics.
+- **Multilingual UI & Elvori Assistant**: Reactive English (`en`), Hindi (`hi`), and Hinglish (`hi-Latn`) localization across public and app routes, plus dual-mode Elvori assistant (public product guidance + authenticated RBAC-checked business tools).
+
+---
+
+## Tech Stack
 
 | Layer | Technologies |
 | :--- | :--- |
-| **Frontend Framework** | Next.js 15.3.2 (App Router), React 19.0 |
-| **Language & Typing** | TypeScript 5.8 (Strict Mode) |
-| **Styling & Icons** | Tailwind CSS 3.4, Lucide React |
-| **State & Caching** | SWR 2.5 (Client-side stale-while-revalidate caching) |
-| **Database & ORM** | MongoDB Atlas, Prisma ORM 6.19 |
-| **Authentication** | Jose (Stateless JWT), Bcrypt.js, HTTP-Only Cookies |
-| **Financial Calculations** | Decimal.js (Banker's precision arithmetic) |
-| **Testing** | Vitest 3.2, React Testing Library (120 tests across 15 suites) |
+| **Framework** | Next.js `15.5.28` (App Router), React `19.0`, TypeScript `5.8` |
+| **Styling & UI** | Tailwind CSS `3.4`, Lucide React, Warm Stone & Forest Sage design system |
+| **Data & Caching** | SWR `2.5` (client cache), Zod `3.24` (validation) |
+| **Database & ORM** | MongoDB Atlas (Replica Set), Prisma ORM `6.19` |
+| **Auth & Security** | Jose (`HS256` JWT), Bcrypt (`bcryptjs`), persistent `RevokedToken` store |
+| **Financial Math** | `Decimal.js` `10.6` |
+| **Testing** | Vitest `3.1`, React Testing Library (`@testing-library/react` `16.2`) |
 
 ---
 
-## 📁 Repository Structure
+## Repository Structure
 
 ```text
 ├── app/
-│   ├── (auth)/                  # Authentication (Login, Register, Password Reset)
-│   ├── (dashboard)/             # Main Authenticated Application
-│   │   ├── layout.tsx           # Global SWR Config, Navigation Sidebar & Header
-│   │   ├── dashboard/           # Real-Time Financial & Sales KPIs
-│   │   ├── pos/                 # High-Speed POS Counter Billing
-│   │   ├── invoices/            # Sales Invoices, History, Credit Notes, Printing
-│   │   ├── inventory/           # Products, SKUs, Stock Movements & Adjustments
-│   │   ├── purchases/           # Vendor Bills, Debit Notes & Supplier Statements
-│   │   ├── customers/           # Client Directory & Udhar Khata Ledgers
-│   │   ├── payments/            # Counter Receipts & Due Collections
-│   │   ├── expenses/            # Cashbook & Operating Expense Vouchers
-│   │   ├── reports/             # P&L, Sales, GST Filing & Trial Balance
-│   │   ├── settings/            # Business Profile, Print Formats & Staff Seats
-│   │   └── setup/               # New Business Onboarding Wizard
-│   ├── admin/                   # Platform SaaS Administrator Console
-│   └── api/                     # RESTful Serverless API Handlers (Tenant-Isolated)
+│   ├── (auth)/                  # Login, Register, Forgot/Reset Password
+│   ├── (dashboard)/             # Authenticated Workspace (Dashboard, POS, Invoices,
+│   │                            # Inventory, Purchases, Customers, Payments, Expenses,
+│   │                            # Accounting, Analytics, Automations, Reports, Setup, Settings, Assistant)
+│   ├── admin/                   # Platform Admin Console & Login
+│   ├── api/                     # Tenant-isolated Next.js API Route Handlers
+│   ├── page.tsx                 # Public Landing Page (Asymmetric Split + Interactive Previews)
+│   └── ...                      # SEO Solution Pages, Free Invoice Generator, Blog & Guides
 ├── components/
-│   ├── ui/                      # Reusable Design System (Table, Modal, Skeleton, Button)
-│   └── invoice/                 # A4 & Thermal 3-Inch Invoice Print Templates
+│   ├── ui/                      # Design System Primitives (Button, Card, Table, Dialog, Badge)
+│   ├── previews/                # Interactive Dashboard & Counter POS Preview Frames
+│   ├── hero-hairline-ledger.tsx # Interactive Isometric SVG Ledger Component
+│   ├── assistant/               # Elvori Assistant Launcher, Rich Cards & Safe Markdown
+│   └── auth/                    # Reusable Auth Layout & Form Controls
 ├── lib/
-│   ├── auth/                    # JWT Sessions, RBAC Permissions & Role Checks
-│   ├── billing/                 # Subscription Tiers & Quota Middleware
-│   ├── db/                      # Prisma Client Singleton with MongoDB Connection Pooling
-│   ├── finance/                 # Decimal.js GST Engine & Rounding Math
-│   ├── tenant/                  # Tenant Authorization & Multi-Tenant Scoping
-│   └── swr-config.ts            # Centralized SWR Fetcher & Cache Rules
+│   ├── accounting/              # Chart of Accounts, Journal Entries, P&L, Balance Sheet
+│   ├── admin/                   # Platform Admin JWT Auth, RBAC & Revocation
+│   ├── api/                     # Request Security, Pagination & Error Redaction
+│   ├── assistant/               # Intent Engine, Business Tools & Knowledge Base
+│   ├── auth/                    # Session JWT, Permissions & Rate Limiting
+│   ├── billing/                 # Subscription Tiers & Webhook Guards
+│   ├── db/                      # Prisma Client, Replica-Set Transactions & Idempotency
+│   ├── finance/                 # Decimal.js GST, Discount & Round-Off Calculations
+│   ├── i18n/                    # English, Hindi & Hinglish Dictionaries & Formatters
+│   ├── inventory/               # Variant Inventory, Warehouses & Atomic Reservations
+│   ├── invoices/                # Sales Invoices, Returns, Cancellations & Collections
+│   ├── purchases/               # Purchase Bills, Supplier Payments & Debit Notes
+│   └── tenant/                  # Strict Tenant Isolation & Ownership Validation
 ├── prisma/
-│   ├── schema.prisma            # MongoDB Data Models, Enums & Compound Indexes
-│   └── seed.ts                  # Test Seeding Utilities
-└── tests/                       # 15 Vitest Suites (Security, Tenant Isolation, Accounting, GST)
+│   └── schema.prisma            # MongoDB Models, Enums & Compound Indexes
+└── tests/                       # 44 Vitest Suites (Unit, Security, Financial Safety, UI & Replica-Set)
 ```
 
 ---
 
-## 🚦 Getting Started
+## Local Development Setup
 
 ### Prerequisites
+- **Node.js** v20+ / v22+
+- **MongoDB Replica Set** (MongoDB Atlas or local `mongod --replSet rs0`, required for Prisma multi-document transactions)
 
-- **Node.js**: v20.x or v22.x LTS (tested on v24.x)
-- **npm** or **pnpm**
-- **MongoDB**: A MongoDB Atlas Cluster or local MongoDB instance (v6.0+)
-
-### 1. Clone the Repository
-
-```bash
-git clone https://github.com/rishii555/Elvora.git
-cd Elvora
-```
-
-### 2. Install Dependencies
-
+### 1. Install Dependencies
 ```bash
 npm install
 ```
 
-### 3. Configure Environment Variables
-
-Create a `.env` file in the root directory:
+### 2. Configure Environment Variables
+Copy `.env.example` to `.env.local` (or `.env`) and fill in values:
 
 ```env
-# Database Connection (MongoDB Atlas)
-DATABASE_URL="mongodb+srv://<username>:<password>@cluster0.mongodb.net/elvora?retryWrites=true&w=majority"
-
-# Authentication Secrets
-JWT_SECRET="your-super-secure-32-character-secret-key"
-JWT_EXPIRES_IN="7d"
-
-# App URL Configuration
-NEXT_PUBLIC_APP_URL="http://localhost:3000"
-
-# Node Environment
 NODE_ENV="development"
+NEXT_PUBLIC_APP_URL="http://localhost:3000"
+DATABASE_URL="mongodb+srv://<username>:<password>@<cluster>.mongodb.net/<dbname>?retryWrites=true&w=majority"
+
+# Required in production (distinct 64+ char random hex secrets)
+SESSION_SECRET="your-64-char-session-secret"
+ADMIN_SESSION_SECRET="your-distinct-64-char-admin-session-secret"
+
+# Optional billing / email / distributed rate-limiting
+BILLING_PROVIDER="mock"
+# RAZORPAY_KEY_ID=""
+# RAZORPAY_KEY_SECRET=""
+# RAZORPAY_WEBHOOK_SECRET=""
+# RESEND_API_KEY=""
+# REDIS_URL=""
 ```
 
-### 4. Push Prisma Schema to MongoDB
-
+### 3. Sync Prisma Schema & Start Dev Server
 ```bash
-npx prisma db push
 npx prisma generate
-```
-
-### 5. Run the Development Server
-
-```bash
+npx prisma db push
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser to explore Elvora.
+Open [http://localhost:3000](http://localhost:3000).
 
 ---
 
-## 🧪 Testing & Verification
-
-Elvora includes an extensive automated test suite covering multi-tenant isolation, adversarial security, GST precision, and double-entry reconciliation:
+## Verification & Testing
 
 ```bash
-# Run all 120 automated tests
-npm test
-
-# Run TypeScript type verification
+# TypeScript strict check
 npm run type-check
 
-# Run production build
+# ESLint check
+npm run lint
+
+# Offline unit/integration suite (43 mocked suites = 553 tests pass; 1 replica-set file skipped by default)
+npm test
+
+# Production Next.js build
 npm run build
 ```
 
-### Test Coverage Highlights
+### Opt-In Real MongoDB Replica-Set Concurrency Tests
+`tests/phase2a-replica-set-concurrency.test.ts` (`4` concurrency tests) runs only against a dedicated non-production MongoDB replica set when explicitly enabled:
 
-- ✅ **`multi-tenant-isolation-adversarial.test.ts`**: Verifies that Tenant B cannot access, read, alter, or delete Tenant A's products, invoices, or ledger records under any condition.
-- ✅ **`gst-calculator.test.ts`**: Validates decimal precision on intra-state and inter-state invoices with mixed tax slabs.
-- ✅ **`accounting-foundation.test.ts`**: Verifies double-entry ledger balance (`Debits === Credits`) across sales, purchases, and cancellations.
-- ✅ **`inventory-management.test.ts`**: Verifies multi-variant stock movements, FIFO/Average valuation, and negative inventory guards.
-
----
-
-## 🌐 Production Deployment Guide
-
-### Vercel / Railway Deployment
-
-1. **Database Proximity (Critical for Low Latency)**:
-   - If your MongoDB Atlas cluster is hosted in **AWS Mumbai (`ap-south-1`)**, configure your Vercel or Railway deployment region to **Mumbai (ap-south-1) / Asia South**.
-   - Colocating the serverless runtime with MongoDB drops database latency from ~300ms down to **~5–10ms**.
-
-2. **Environment Variables**:
-   - Set `DATABASE_URL`, `JWT_SECRET`, and `NEXT_PUBLIC_APP_URL` in your production environment settings.
-
-3. **Build Command**:
-   ```bash
-   npx prisma generate && next build
-   ```
+```powershell
+$env:RUN_REPLICA_SET_TESTS="1"
+$env:TEST_REPLICA_SET_DATABASE_URL="mongodb://127.0.0.1:27017/elvora_test?replicaSet=rs0"
+npx vitest run tests/phase2a-replica-set-concurrency.test.ts
+```
 
 ---
 
-## 🛡️ Security & Privacy
+## Deployment Notes (Netlify)
 
-- **Stateless Encrypted Sessions**: Session tokens are signed using high-entropy HMAC-SHA256 (`HS256`) and stored in HTTP-Only, SameSite cookies.
-- **Passwords**: Hashed with salted Bcrypt (`bcryptjs` with standard salt rounds).
-- **Zero Cross-Tenant Leakage**: No tenant query can execute without strict server-level tenant scoping.
+Elvora ships with `netlify.toml` (`@netlify/plugin-nextjs`) and requires no dedicated VPS server for standard SSR + API serverless workloads:
 
----
-
-## 📄 License
-
-This software is proprietary and confidential. Unauthorized copying, modification, distribution, or use of this software, via any medium, is strictly prohibited without the express written permission of the copyright holder.
+1. **Base Directory**: If deploying from a parent workspace repository containing `shopledger/`, set Netlify's **Base directory** to `shopledger`.
+2. **Required Environment Variables**: Configure `DATABASE_URL`, `NEXT_PUBLIC_APP_URL`, `SESSION_SECRET`, and a separate `ADMIN_SESSION_SECRET` in Netlify Site Settings. Configure real `RAZORPAY_*` or `STRIPE_*` keys when enabling paid billing webhooks.
+3. **Database Sync & Network**: Allow serverless egress in MongoDB Atlas Network Access (`0.0.0.0/0` with strong credentials) and run `npx prisma db push` against your cluster before rolling out schema changes.
+4. **Scheduled Jobs / Rate Limiting**: For automated recurring jobs (`/api/automations/run`) without manual triggers, wire Netlify Scheduled Functions or an external cron caller; optionally configure Upstash `REDIS_URL` for cross-instance rate limiting.
 
 ---
+
+## License
+
+Proprietary and confidential. Unauthorized copying, distribution, or modification without explicit permission is prohibited.
 
 <div align="center">
-  <b>Built with precision for Indian Commerce.</b><br />
-  <sub>Elvora ERP © 2026. All rights reserved.</sub>
+  <b>Built for Indian Commerce.</b><br />
+  <sub>Elvora © 2026. All rights reserved.</sub>
 </div>
